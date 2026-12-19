@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 7: Packages, Crates and Modules, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 7 additions ---------- */
+.mtree ul { list-style:none; margin:0; padding-left:24px; border-left:2px dashed #b0bec5; }
+.mtree > ul { border-left:none; padding-left:0; }
+.mtree li { margin:2px 0; }
+.mn { display:inline-flex; align-items:center; gap:6px; margin:3px 0; padding:2px 10px; border:3px solid #455a64; border-radius:10px; background:#fff; font:700 13px ui-monospace,monospace; cursor:default; transition:background .3s; }
+.mn.click { cursor:pointer; }
+.mn.crate { border-color:var(--rust); background:#fff3e0; }
+.mn.mod { border-color:#1565c0; background:#e3f2fd; }
+.mn.fn { border-color:#2e7d32; background:#e8f5e9; }
+.mn.struct, .mn.enum { border-color:#6a1b9a; background:#f3e5f5; }
+.mn.file { border-color:#8d6e63; background:#fff8e1; }
+.mn.sel { box-shadow:0 0 0 4px #f9a825; }
+.mn.here { outline:3px solid #c4401f; outline-offset:2px; }
+.mn.pathhit { background:#c8e6c9; }
+.mn.pathbad { background:#ffcdd2; animation:shake .4s; }
+.mn .pubb { font:700 10px system-ui; background:#2e7d32; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .priv { font:700 10px system-ui; background:#90a4ae; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .rel { font:700 10px system-ui; background:#f9a825; color:#222; border-radius:8px; padding:0 6px; }
+.mn .hereb { font:700 10px system-ui; background:#c4401f; color:#fff; border-radius:8px; padding:0 6px; }
+.mn label.tg { font:700 11px system-ui; display:inline-flex; align-items:center; gap:3px; color:#2e7d32; cursor:pointer; }
+.pstep { display:flex; gap:10px; align-items:flex-start; border:3px solid #cfd8dc; border-radius:10px; padding:4px 10px; margin:5px 0; background:#fafafa; }
+.pstep.ok { border-color:#66bb6a; background:#e8f5e9; } .pstep.bad { border-color:#ef5350; background:#ffebee; }
+.pstep b.seg { font:700 13px ui-monospace,monospace; background:#fff; border:2px solid #455a64; border-radius:8px; padding:0 8px; white-space:nowrap; }
+.pstep .ic { font-weight:700; font-size:18px; }
+.fl { display:block; font:13px ui-monospace,monospace; padding:1px 8px; border-radius:6px; white-space:pre; }
+.fl.on { background:#ffd54f; font-weight:700; } .fl.new { background:#c8e6c9; font-weight:700; } .fl.bad { background:#ffcdd2; font-weight:700; }
+.fcard { border:2px solid var(--line); border-radius:10px; margin:6px 0; background:#fff; overflow:hidden; }
+.fcard > h5 { margin:0; padding:3px 10px; background:#fff3e0; font:700 12px ui-monospace,monospace; }
+.fcard.chg > h5 { background:#ffd54f; } .fcard.err > h5 { background:#ffcdd2; }
+.nest { border:3px solid var(--rust); border-radius:14px; padding:8px 10px 10px; background:#fff3e0; }
+.nest > b { font:700 13px system-ui; color:var(--rust); display:block; margin-bottom:4px; }
+.nest .nest { border-color:#1565c0; background:#e3f2fd; } .nest .nest > b { color:#1565c0; }
+.nest .nest .nest { border-color:#6a1b9a; background:#f3e5f5; } .nest .nest .nest > b { color:#6a1b9a; }
+.nest .nest .nest .nest { border-color:#2e7d32; background:#e8f5e9; } .nest .nest .nest .nest > b { color:#2e7d32; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.vgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.nm { display:inline-block; background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:0 10px; font:700 13px ui-monospace,monospace; margin:2px 3px; }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 7: Packages, Crates, and Modules</h1>
+  <p>Walk the module tree, follow a path one step at a time, and see exactly which doors <code>pub</code> opens. Every example is from the book.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">As programs grow you need to organise code, decide what is <b>public</b> and what is a <b>private detail</b>, and control which <b>names are in scope</b>. Rust's <b>module system</b> does all of this.</p>
+
+  <div class="card">
+    <h3>Like Russian dolls</h3>
+    <div class="two even">
+      <div id="nestPic"></div>
+      <table>
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td><b>Package</b></td><td>A Cargo feature that lets you build, test and share crates</td></tr>
+        <tr><td><b>Crate</b></td><td>A tree of modules that produces a library or an executable</td></tr>
+        <tr><td><b>Modules and <code>use</code></b></td><td>Control organisation, scope and privacy</td></tr>
+        <tr><td><b>Paths</b></td><td>A way of naming an item</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>The modules cheat sheet (from the book)</h3>
+    <table>
+      <tr><td><b>Start from the crate root</b></td><td>The compiler first looks in <code>src/lib.rs</code> (library) or <code>src/main.rs</code> (binary).</td></tr>
+      <tr><td><b>Declare modules</b></td><td><code>mod garden;</code> in the root. Code is found inline, in <code>src/garden.rs</code>, or in <code>src/garden/mod.rs</code>.</td></tr>
+      <tr><td><b>Declare submodules</b></td><td><code>mod vegetables;</code> in <code>src/garden.rs</code>: found in <code>src/garden/vegetables.rs</code> (or inline, or <code>.../vegetables/mod.rs</code>).</td></tr>
+      <tr><td><b>Paths</b></td><td><code>crate::garden::vegetables::Asparagus</code>, usable from anywhere in the crate if privacy allows.</td></tr>
+      <tr><td><b>Private vs public</b></td><td>Code in a module is private from its parents by default. Use <code>pub mod</code> and <code>pub</code> before items.</td></tr>
+      <tr><td><b><code>use</code></b></td><td>Creates a shortcut within a scope: <code>use crate::garden::vegetables::Asparagus;</code>, then just write <code>Asparagus</code>.</td></tr>
+    </table>
+  </div>
+
+  <div class="map">
+    <div class="card" data-tab-go="pkg"><h3>Packages &amp; Crates</h3><p>Binary or library? What Cargo builds.</p></div>
+    <div class="card" data-tab-go="mod"><h3>Modules</h3><p>The module tree and how nodes relate.</p></div>
+    <div class="card" data-tab-go="path"><h3>Paths &amp; pub</h3><p>Follow a path step by step, with privacy.</p></div>
+    <div class="card" data-tab-go="use"><h3>The use keyword</h3><p>Shortcuts, <code>as</code>, <code>pub use</code>, nested paths, glob.</p></div>
+    <div class="card" data-tab-go="files"><h3>Separate files</h3><p>How modules map to files.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Will it compile?</p></div>
+  </div>
+</section>
+
+<!-- ======================= PACKAGES & CRATES ======================= -->
+<section id="p-pkg" class="panel" hidden>
+  <h2>Packages and Crates</h2>
+  <p class="lead">A <b>crate</b> is the smallest amount of code the compiler considers at a time. A <b>package</b> is a bundle of one or more crates, described by a <code>Cargo.toml</code>.</p>
+
+  <div class="card">
+    <h3>1. Build a package</h3>
+    <p>Tick the files in <code>src/</code>. Cargo finds the crates by <b>convention</b>, not because <code>Cargo.toml</code> lists them.</p>
+    <label>package name <input type="text" id="pkName" value="my-project" size="14"></label>
+    <div style="margin:6px 0">
+      <label style="margin-right:12px"><input type="checkbox" id="pk_main" checked> src/main.rs</label>
+      <label style="margin-right:12px"><input type="checkbox" id="pk_lib"> src/lib.rs</label>
+      <label style="margin-right:12px"><input type="checkbox" id="pk_a"> src/bin/tool.rs</label>
+      <label><input type="checkbox" id="pk_b"> src/bin/server.rs</label>
+    </div>
+    <div class="two even"><div id="pkTree"></div><div id="pkCrates"></div></div>
+    <div id="pkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Binary or library?</h3>
+    <div id="crateQuiz"></div>
+    <div class="msgline" id="crateScore"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Best practice: a thin binary on top of a library</h3>
+    <div class="two even">
+      <div><h4>src/lib.rs (defines the module tree)</h4><div class="code"><div class="ln"><span class="no">1</span><span class="tx"><span class="kw">pub</span> <span class="kw">fn</span> run() { <span class="cm">// the real work</span> }</span></div></div></div>
+      <div><h4>src/main.rs (just starts it)</h4><div class="code"><div class="ln"><span class="no">1</span><span class="tx"><span class="kw">fn</span> main() { my_project::run(); }</span></div></div></div>
+    </div>
+    <p>Put just enough in the binary to start the program and call the library. Other projects can then reuse the library, and the binary becomes a <b>user of the public API</b>, just like any external crate. That helps you design a good API: you are the author and a client.</p>
+  </div>
+</section>
+
+<!-- ======================= MODULES ======================= -->
+<section id="p-mod" class="panel" hidden>
+  <h2>Control Scope and Privacy with Modules</h2>
+  <p class="lead">Modules group related code and name why it is related. A restaurant has a <b>front of house</b> (hosting, serving) and a <b>back of house</b> (kitchen).</p>
+
+  <div class="card">
+    <h3>The module tree (Listings 7-1 and 7-2)</h3>
+    <p>The contents of <code>src/lib.rs</code> and <code>src/main.rs</code> form a module named <code>crate</code> at the root. Click a node to see how everything else relates to it.</p>
+    <div class="two even"><div id="mtCode"></div><div id="mtTree"></div></div>
+    <div class="msgline" id="mtMsg"></div>
+    <div class="remember"><b>Remember:</b> just like folders in a filesystem, modules nest. And like files in a directory, you need a <b>way to find them</b>: that is what paths are for.</div>
+  </div>
+</section>
+
+<!-- ======================= PATHS ======================= -->
+<section id="p-path" class="panel" hidden>
+  <h2>Paths and Privacy</h2>
+  <p class="lead">A <b>path</b> names an item, like a filesystem path. It is <b>absolute</b> (starts at <code>crate</code>) or <b>relative</b> (starts in the current module with <code>self</code>, <code>super</code> or a name). Private items are hidden from parent modules by default.</p>
+
+  <div class="card">
+    <h3>1. Follow a path, one segment at a time (Listings 7-3 to 7-8)</h3>
+    <p>Tick <b>pub</b> on tree nodes, choose who is calling, and pick or type a path. Each segment is checked against the privacy rules.</p>
+    <div class="seg" style="margin-right:12px"><button data-rp="n3">Listing 7-3 (nothing pub)</button><button data-rp="n5">7-5 (hosting pub)</button><button data-rp="n7">7-7 (hosting + function pub)</button></div>
+    <div class="seg"><span class="pic" style="align-self:center">caller:</span><button data-rc="eat" class="on">eat_at_restaurant (crate root)</button><button data-rc="fix">fix_incorrect_order (in back_of_house)</button></div>
+    <div class="seg" id="rsPaths"></div><br>
+    <label>path <input type="text" id="rsInput" size="52"></label>
+    <div class="two even" style="margin-top:8px"><div id="rsTree"></div><div id="rsCode"></div></div>
+    <div id="rsSteps"></div>
+    <div id="rsVerdict"></div>
+    <div class="remember"><b>The rule:</b> an item is visible from where you stand if it is <b>pub</b>, <b>or</b> you are inside the module that defines it (or one of its descendants). So a parent cannot see into a child's private items, but a child can see everything in its ancestors. Making a <b>module</b> pub only lets ancestors <b>name</b> it, not use its inner items.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Absolute or relative? Move things around</h3>
+    <p>Which path survives a reorganisation? The book prefers <b>absolute</b> paths, because definitions and callers are likely to move independently.</p>
+    <div class="seg"><button data-mv="orig" class="on">Original</button><button data-mv="cust">Move both into customer_experience</button><button data-mv="dining">Move only the caller into dining</button></div>
+    <div class="two even"><div id="mvTree"></div><div id="mvOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>3. <code>pub</code> on structs and enums (Listings 7-9 and 7-10)</h3>
+    <p>A <code>pub</code> struct keeps its fields <b>private</b> unless each is marked. A <code>pub</code> enum makes <b>all variants</b> public. Toggle the keywords, then try each line from outside the module.</p>
+    <div style="margin:6px 0">
+      <label style="margin-right:10px"><input type="checkbox" id="pb_structPub"> pub struct</label>
+      <label style="margin-right:10px"><input type="checkbox" id="pb_toast"> pub toast</label>
+      <label style="margin-right:10px"><input type="checkbox" id="pb_fruit"> pub seasonal_fruit</label>
+      <label style="margin-right:10px"><input type="checkbox" id="pb_ctor"> pub fn summer</label>
+      <label><input type="checkbox" id="pb_enumPub"> pub enum</label>
+    </div>
+    <div id="pbCode"></div>
+    <div id="pbBtns" style="margin-top:8px"></div>
+    <div id="pbOut"></div>
+    <div class="remember"><b>Remember:</b> structs are useful with private fields, so fields are private by default. Enums are useless without public variants, so variants are public by default.</div>
+  </div>
+</section>
+
+<!-- ======================= USE ======================= -->
+<section id="p-use" class="panel" hidden>
+  <h2>Bringing Paths into Scope with <code>use</code></h2>
+  <p class="lead">Writing full paths every time is repetitive. <code>use</code> creates a <b>shortcut</b>, like a symbolic link in a filesystem. But a shortcut only applies in the <b>scope where it is written</b>.</p>
+
+  <div class="card">
+    <h3>1. Where does the shortcut work? (Listings 7-11, 7-12, 7-13)</h3>
+    <div class="seg"><span class="pic" style="align-self:center">import:</span><button data-us="imp:module" class="on">the module (hosting)</button><button data-us="imp:function">the function</button></div>
+    <div class="seg"><span class="pic" style="align-self:center">use written in:</span><button data-us="useAt:root" class="on">crate root</button><button data-us="useAt:customer">mod customer</button></div>
+    <div class="seg"><span class="pic" style="align-self:center">call lives in:</span><button data-us="callAt:root" class="on">crate root</button><button data-us="callAt:customer">mod customer</button></div>
+    <div class="seg"><span class="pic" style="align-self:center">call written as:</span><button data-us="via:short" class="on">short name</button><button data-us="via:super">with super::</button></div>
+    <div id="usCode"></div><div id="usOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Idiomatic <code>use</code> paths (Listings 7-11, 7-13, 7-14)</h3>
+    <div id="idiomQuiz"></div>
+    <div class="msgline" id="idiomScore"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Same name, two places: parent modules or <code>as</code> (Listings 7-15, 7-16)</h3>
+    <div class="seg" id="asSeg"></div>
+    <div id="asCode"></div><div id="asOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Re-exporting with <code>pub use</code> (Listing 7-17)</h3>
+    <p>A plain <code>use</code> is private to its scope. <code>pub use</code> also makes the name available to <b>others</b>, so you can organise code one way and expose a different structure.</p>
+    <div class="seg"><button data-pu="kind:use" class="on">use</button><button data-pu="kind:pub">pub use</button></div>
+    <div class="seg"><button data-pu="front:priv" class="on">mod front_of_house (private)</button><button data-pu="front:pub">pub mod front_of_house</button></div>
+    <div id="puCode"></div><div id="puOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. External packages and <code>std</code></h3>
+    <div class="seg" id="exSeg"></div>
+    <div class="two even"><div id="exToml"></div><div id="exRs"></div></div>
+    <div id="exOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>6. Nested paths and the glob operator (Listings 7-18 to 7-20)</h3>
+    <div class="seg" id="npSeg"></div>
+    <div id="npCode"></div><div id="npOut"></div>
+  </div>
+</section>
+
+<!-- ======================= FILES ======================= -->
+<section id="p-files" class="panel" hidden>
+  <h2>Separating Modules into Different Files</h2>
+  <p class="lead">When modules get big, move them into their own files. The file and directory layout <b>mirrors the module tree</b>. And <code>mod</code> is <b>not</b> an "include": you declare each module once, and other code reaches it by path.</p>
+
+  <div class="card">
+    <h3>1. Where does the compiler look for a module?</h3>
+    <div class="seg"><button data-fw="root" class="on">mod garden; (in the crate root)</button><button data-fw="garden">mod vegetables; (in src/garden.rs)</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="fwBoth"> create <b>both</b> file styles</label>
+    <div class="two even"><div id="fwDecl"></div><div id="fwPlaces"></div></div>
+    <div id="fwOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Extract modules into files (Listings 7-21 and 7-22)</h3>
+    <div class="two even"><div id="exFiles"></div><div id="exTree"></div></div>
+    <div class="msgline" id="exMsg"></div>
+    <div id="exErr"></div>
+    <div id="exBtns"></div>
+    <div class="remember"><b>Remember:</b> the module tree stays the same, and so does <code>pub use crate::front_of_house::hosting;</code>. <code>use</code> has no effect on which files are compiled. <code>mod</code> declares modules.</div>
+  </div>
+
+  <div class="card">
+    <h3>3. The <code>backyard</code> crate: follow the compiler</h3>
+    <div class="two even"><div id="byTree"></div><div id="byFiles"></div></div>
+    <div class="msgline" id="byMsg"></div>
+    <div id="byOut"></div>
+    <div id="byBtns"></div>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Will it compile?</h2>
+  <p class="lead">Decide for each snippet. Ask: who is calling, and is every step of the path visible from there?</p>
+  <div class="card">
+    <div id="finalQuiz"></div>
+    <div class="msgline" id="finalScore"></div>
+  </div>
+  <div class="remember"><b>Summary:</b> split a package into crates and a crate into modules, refer to items with absolute or relative paths, shorten them with <code>use</code>, and make things public with <code>pub</code>. Module code is private by default. Next in the book: common collections (Chapter 8).</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['pkg', 'Packages & Crates'], ['mod', 'Modules'], ['path', 'Paths & pub'], ['use', 'use'], ['files', 'Files'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 7: highlighter + module tree + path resolver ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|enum|impl|match|self|Self|pub|use|mod|as|crate|super)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str)$/.test(id) || /^[A-Z][A-Za-z0-9_]*$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const one = s => `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(s)}</span></div></div>`;
+
+/* ---- module tree model ---- */
+function nd(n, k, pub, ch, body) { const o = { n, k, pub: !!pub, ch: ch || [], body }; o.ch.forEach(c => { c.parent = o; }); return o; }
+const within = (a, m) => { for (let x = a; x; x = x.parent) if (x === m) return true; return false; };
+const pathOf = n => { const a = []; for (let x = n; x && x.parent; x = x.parent) a.unshift(x.n); return a.length ? 'crate::' + a.join('::') : 'crate'; };
+function walk(n, f) { f(n); n.ch.forEach(c => walk(c, f)); }
+function byName(root, name) { let r = null; walk(root, x => { if (x.n === name) r = x; }); return r; }
+const KIND = { mod: 'module', fn: 'function', struct: 'struct', enum: 'enum' };
+
+function restaurant() {
+  return nd('crate', 'crate', true, [
+    nd('front_of_house', 'mod', false, [
+      nd('hosting', 'mod', false, [nd('add_to_waitlist', 'fn', false), nd('seat_at_table', 'fn', false)]),
+      nd('serving', 'mod', false, [nd('take_order', 'fn', false), nd('serve_order', 'fn', false), nd('take_payment', 'fn', false)])]),
+    nd('back_of_house', 'mod', false, [nd('fix_incorrect_order', 'fn', false), nd('cook_order', 'fn', false)]),
+    nd('deliver_order', 'fn', false),
+    nd('eat_at_restaurant', 'fn', true)]);
+}
+
+/* Resolve a path from a caller module, one segment at a time, applying the privacy rules. */
+function resolve(root, caller, path) {
+  const segs = path.split('::').map(s => s.trim()).filter(Boolean), steps = [], visited = [];
+  let cur, i = 0, failed = null, err = '';
+  const fail = (seg, msg, e) => { steps.push({ seg, ok: false, msg }); failed = seg; err = e; };
+  if (!segs.length) { return { steps: [{ seg: '?', ok: false, msg: 'Type a path.' }], ok: false, err: '', visited, failedNode: null }; }
+  if (segs[0] === 'crate') { cur = root; steps.push({ seg: 'crate', ok: true, msg: 'Absolute path: start at the <b>crate root</b>, like <code>/</code> in a filesystem.' }); visited.push(root); i = 1; }
+  else if (segs[0] === 'self') { cur = caller; steps.push({ seg: 'self', ok: true, msg: 'Start in the <b>current module</b>.' }); visited.push(caller); i = 1; }
+  else if (segs[0] === 'super') { cur = caller; }
+  else { cur = caller; steps.push({ seg: '(here)', ok: true, msg: `A path that starts with a name is <b>relative</b>: look inside the current module, <code>${esc(caller.n)}</code>.` }); visited.push(caller); }
+  let failedNode = null;
+  for (; i < segs.length && !failed; i++) {
+    const s = segs[i];
+    if (s === 'super') {
+      if (!cur.parent) { fail(s, 'The crate root has no parent module.', 'error[E0433]: there are too many leading `super` keywords'); break; }
+      cur = cur.parent; visited.push(cur); steps.push({ seg: 'super', ok: true, msg: `Go up to the <b>parent</b> module (<code>${esc(cur.n)}</code>), like <code>..</code> in a filesystem.` }); continue;
+    }
+    const child = cur.ch.find(c => c.n === s);
+    if (!child) {
+      fail(s, `There is no item named <code>${esc(s)}</code> inside <code>${esc(cur.n)}</code>.`, i === 0 ? `error[E0433]: failed to resolve: use of unresolved module or unlinked crate \`${s}\`` : `error[E0425]: cannot find \`${s}\` in \`${cur.n}\``); break;
+    }
+    const inside = within(caller, cur);
+    if (child.pub || inside) {
+      steps.push({ seg: s, ok: true, msg: child.pub
+        ? `<code>${esc(s)}</code> is <b>pub</b>, and we can reach its parent <code>${esc(cur.n)}</code>, so we may use it.`
+        : `<code>${esc(s)}</code> is private, but we are inside <code>${esc(cur.n)}</code> (its parent), and code can always see items in its <b>own module and its ancestors</b>.` });
+      cur = child; visited.push(child);
+    } else {
+      failedNode = child;
+      fail(s, `<code>${esc(s)}</code> is <b>private</b> to <code>${esc(cur.n)}</code>, and we are outside of it. Private items cannot be used by code in a <b>parent or sibling</b> module.`, `error[E0603]: ${KIND[child.k] || 'item'} \`${s}\` is private`);
+    }
+  }
+  return { steps, ok: !failed, err, visited, failedNode, node: cur };
+}
+
+/* ---- render helpers ---- */
+function treeCode(n, ind) {
+  ind = ind || 0; const pad = '    '.repeat(ind), out = [];
+  n.ch.forEach(c => {
+    if (c.k === 'mod') { out.push(`${pad}${c.pub ? 'pub ' : ''}mod ${c.n} {`); out.push(...treeCode(c, ind + 1)); out.push(`${pad}}`); }
+    else if (c.k === 'fn') {
+      if (c.body) { out.push(`${pad}${c.pub ? 'pub ' : ''}fn ${c.n}() {`); c.body.forEach(b => out.push(`${pad}    ${b}`)); out.push(`${pad}}`); }
+      else out.push(`${pad}${c.pub ? 'pub ' : ''}fn ${c.n}() {}`);
+    }
+  });
+  return out;
+}
+/* opts: sel (node), here (node), hit (array), bad (node), rel (Map node->text), toggle (bool), click (bool), hideLeaves (bool) */
+function treeHTML(root, o) {
+  o = o || {};
+  const item = n => {
+    const cls = ['mn', n.k, o.click ? 'click' : '', o.sel === n ? 'sel' : '', o.here === n ? 'here' : '', o.hit && o.hit.includes(n) ? 'pathhit' : '', o.bad === n ? 'pathbad' : ''].filter(Boolean).join(' ');
+    let badge = '';
+    if (n.parent && n.k !== 'crate') {
+      if (o.toggle && n !== o.fixedPub) badge = `<label class="tg"><input type="checkbox" data-pub="${esc(pathOf(n))}" ${n.pub ? 'checked' : ''}>pub</label>`;
+      else badge = n.pub ? '<span class="pubb">pub</span>' : '<span class="priv">private</span>';
+    }
+    const rel = o.rel && o.rel.get(n) ? `<span class="rel">${o.rel.get(n)}</span>` : '';
+    const hereb = o.here === n ? '<span class="hereb">caller</span>' : '';
+    const kids = n.ch.length ? `<ul>${n.ch.map(c => `<li>${item(c)}</li>`).join('')}</ul>` : '';
+    return `<span class="${cls}" data-p="${esc(pathOf(n))}">${esc(n.n)}${n.k === 'fn' ? '()' : ''}${badge}${rel}${hereb}</span>${kids}`;
+  };
+  return `<div class="mtree"><ul><li>${item(root)}</li></ul></div>`;
+}
+
+/* ===== Overview: nested boxes ===== */
+$('nestPic').innerHTML = `<div class="nest"><b>Package (has a Cargo.toml)</b><div class="nest"><b>Crate (binary or library)</b><div class="nest"><b>Module</b><div class="nest"><b>Items: functions, structs, enums...</b></div></div></div></div>`;
+
+/* ===== 1. package builder ===== */
+(function () {
+  const files = { main: 'src/main.rs', lib: 'src/lib.rs', a: 'src/bin/tool.rs', b: 'src/bin/server.rs' };
+  function draw() {
+    const name = $('pkName').value.trim() || 'my-project';
+    const on = k => $('pk_' + k).checked;
+    const lines = [{ t: name + '/', c: '' }, { t: '  Cargo.toml', c: 'new' }, { t: '  src/', c: '' }];
+    Object.keys(files).forEach(k => { if (on(k)) lines.push({ t: '    ' + files[k].replace('src/', ''), c: 'on' }); });
+    $('pkTree').innerHTML = lines.map(l => `<span class="fl ${l.c}">${esc(l.t)}</span>`).join('');
+    const crates = [];
+    if (on('main')) crates.push({ kind: 'binary', name, root: files.main });
+    if (on('lib')) crates.push({ kind: 'library', name, root: files.lib });
+    if (on('a')) crates.push({ kind: 'binary', name: 'tool', root: files.a });
+    if (on('b')) crates.push({ kind: 'binary', name: 'server', root: files.b });
+    $('pkCrates').innerHTML = crates.length ? crates.map(c => `<div class="card" style="margin:6px 0;padding:8px 12px"><b>${c.kind === 'binary' ? 'Binary' : 'Library'} crate</b> <span class="chip">${esc(c.name)}</span><br><span class="pic">crate root: <code>${esc(c.root)}</code>. ${c.kind === 'binary' ? 'Has a <code>main</code> function and compiles to an <b>executable</b>.' : 'No <code>main</code>. Shares functionality with other projects.'}</span></div>`).join('') : '';
+    const libs = crates.filter(c => c.kind === 'library').length, bins = crates.length - libs;
+    $('pkMsg').innerHTML = !crates.length
+      ? '<div class="err">error: failed to parse manifest\n\nCaused by:\n  no targets specified in the manifest\n  either src/lib.rs, src/main.rs, a [lib] section, or [[bin]] section must be present</div><p>A package must contain <b>at least one crate</b>.</p>'
+      : `<div class="okbox">This package has <b>${bins}</b> binary crate${bins === 1 ? '' : 's'} and <b>${libs}</b> library crate. ${on('main') && on('lib') ? 'With both <code>main.rs</code> and <code>lib.rs</code>, the binary and the library both take the <b>package name</b>.' : ''}</div><p class="pic">Cargo.toml never mentions <code>src/main.rs</code>: Cargo follows the convention that <code>src/main.rs</code> is a binary crate root and <code>src/lib.rs</code> a library crate root. A package can have <b>any number</b> of binary crates but <b>at most one</b> library crate.</p>`;
+  }
+  ['pkName'].forEach(i => $(i).oninput = draw); Object.keys(files).forEach(k => $('pk_' + k).onchange = draw);
+  draw();
+})();
+
+classify('crateQuiz', [
+  { c: 'A crate with a function called main', a: 'bin', why: 'Binary crates must have a <code>main</code> function that defines what happens when the executable runs.' },
+  { c: 'The rand crate (random numbers)', a: 'lib', why: 'It defines functionality to be <b>shared</b> by many projects. Most of the time "crate" means library crate.' },
+  { c: 'A command line program or a server', a: 'bin', why: 'Programs you can compile to an executable and run are binary crates.' },
+  { c: 'src/lib.rs', a: 'lib', why: '<code>src/lib.rs</code> is the crate root of a <b>library</b> crate with the package name.' },
+  { c: 'src/main.rs', a: 'bin', why: '<code>src/main.rs</code> is the crate root of a <b>binary</b> crate with the package name.' }
+], [['bin', 'Binary crate', 'green'], ['lib', 'Library crate', 'sec']], 'crateScore');
+
+/* ===== 2. module tree explorer (Listings 7-1, 7-2) ===== */
+(function () {
+  const root = nd('crate', 'crate', true, [nd('front_of_house', 'mod', false, [
+    nd('hosting', 'mod', false, [nd('add_to_waitlist', 'fn'), nd('seat_at_table', 'fn')]),
+    nd('serving', 'mod', false, [nd('take_order', 'fn'), nd('serve_order', 'fn'), nd('take_payment', 'fn')])])]);
+  const lines = ['mod front_of_house {', '    mod hosting {', '        fn add_to_waitlist() {}', '', '        fn seat_at_table() {}', '    }', '', '    mod serving {', '        fn take_order() {}', '', '        fn serve_order() {}', '', '        fn take_payment() {}', '    }', '}'];
+  const LN = { front_of_house: [0, 14], hosting: [1, 5], add_to_waitlist: [2, 2], seat_at_table: [4, 4], serving: [7, 13], take_order: [8, 8], serve_order: [10, 10], take_payment: [12, 12] };
+  let sel = null;
+  function rel(s, t) {
+    if (s === t) return 'selected';
+    if (t.ch.includes(s)) return 'parent';
+    if (within(s, t)) return 'ancestor';
+    if (s.ch.includes(t)) return 'child';
+    if (within(t, s)) return 'descendant';
+    if (s.parent && s.parent === t.parent) return 'sibling';
+    return 'other branch';
+  }
+  function draw() {
+    const m = new Map(); if (sel) walk(root, t => { if (t !== sel) m.set(t, rel(sel, t)); });
+    $('mtTree').innerHTML = treeHTML(root, { sel, rel: m, click: true });
+    const hot = []; if (sel && LN[sel.n]) for (let i = LN[sel.n][0]; i <= LN[sel.n][1]; i++) hot.push(i);
+    $('mtCode').innerHTML = code(lines, hot);
+    $('mtMsg').innerHTML = sel ? `<b>${esc(sel.n)}</b> is selected. Orange tags show how every other node is related to it. If module A is inside module B, A is the <b>child</b> and B the <b>parent</b>. Modules defined in the same module are <b>siblings</b>.` : 'Click any node in the tree. The matching code lights up on the left.';
+    $('mtTree').querySelectorAll('.mn').forEach(el => el.onclick = () => { const p = el.dataset.p; walk(root, t => { if (pathOf(t) === p) sel = t; }); draw(); });
+  }
+  draw();
+})();
+
+/* ===== 3. path resolver (Listings 7-3 .. 7-8) ===== */
+(function () {
+  let root = restaurant(), caller = 'eat', pathStr = 'crate::front_of_house::hosting::add_to_waitlist';
+  const PRESETS = {
+    eat: [['absolute', 'crate::front_of_house::hosting::add_to_waitlist'], ['relative', 'front_of_house::hosting::add_to_waitlist']],
+    fix: [['super::deliver_order', 'super::deliver_order'], ['crate::deliver_order', 'crate::deliver_order'], ['cook_order (sibling)', 'cook_order'], ['super::front_of_house::hosting::add_to_waitlist', 'super::front_of_house::hosting::add_to_waitlist'], ['front_of_house::hosting::add_to_waitlist', 'front_of_house::hosting::add_to_waitlist']]
+  };
+  const setPub = list => { walk(root, n => { if (n.parent && n !== byName(root, 'eat_at_restaurant')) n.pub = list.includes(n.n); }); };
+  function callerNode() { return byName(root, caller === 'eat' ? 'eat_at_restaurant' : 'fix_incorrect_order'); }
+  function draw() {
+    const cn = callerNode(), cm = cn.parent;
+    walk(root, n => { n.body = undefined; }); cn.body = [pathStr + '();'];
+    document.querySelectorAll('[data-rc]').forEach(b => b.classList.toggle('on', b.dataset.rc === caller));
+    $('rsPaths').innerHTML = PRESETS[caller].map(([l, p]) => `<button class="${p === pathStr ? 'on' : ''}" data-p="${esc(p)}">${esc(l)}</button>`).join('');
+    $('rsPaths').querySelectorAll('button').forEach(b => b.onclick = () => { pathStr = b.dataset.p; draw(); });
+    if (document.activeElement !== $('rsInput')) $('rsInput').value = pathStr;
+    const r = resolve(root, cm, pathStr);
+    $('rsTree').innerHTML = treeHTML(root, { toggle: true, here: cn, hit: r.visited, bad: r.failedNode, fixedPub: byName(root, 'eat_at_restaurant') });
+    $('rsTree').querySelectorAll('input[data-pub]').forEach(c => c.onchange = () => { walk(root, n => { if (pathOf(n) === c.dataset.pub) n.pub = c.checked; }); draw(); });
+    $('rsCode').innerHTML = code(treeCode(root));
+    $('rsSteps').innerHTML = r.steps.map(s => `<div class="pstep ${s.ok ? 'ok' : 'bad'}"><span class="ic" style="color:${s.ok ? '#2e7d32' : '#c62828'}">${s.ok ? '&#10003;' : '&#10007;'}</span><b class="seg">${esc(s.seg)}</b><span>${s.msg}</span></div>`).join('');
+    $('rsVerdict').innerHTML = r.ok ? `<div class="okbox"><b>Compiles.</b> The path reaches <code>${esc(pathOf(r.node))}</code>.</div>` : `<div class="err">${esc(r.err)}\n  |\n  |     ${esc(pathStr)}();</div>`;
+  }
+  document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { caller = b.dataset.rc; pathStr = PRESETS[caller][0][1]; draw(); });
+  document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const L = { n3: [], n5: ['hosting'], n7: ['hosting', 'add_to_waitlist'] }[b.dataset.rp]; setPub(L); caller = 'eat'; pathStr = PRESETS.eat[0][1]; draw(); });
+  $('rsInput').oninput = () => { pathStr = $('rsInput').value; draw(); };
+  setPub([]); draw();
+})();
+
+/* ===== 4. moving code: absolute vs relative ===== */
+(function () {
+  const S = {
+    orig: { label: 'Original', build: () => { const r = nd('crate', 'crate', true, [nd('front_of_house', 'mod', false, [nd('hosting', 'mod', true, [nd('add_to_waitlist', 'fn', true)])]), nd('eat_at_restaurant', 'fn', true)]); return [r, r]; }, note: 'Both paths work.' },
+    cust: { label: 'Move front_of_house + eat_at_restaurant into customer_experience', build: () => { const r = nd('crate', 'crate', true, [nd('customer_experience', 'mod', true, [nd('front_of_house', 'mod', false, [nd('hosting', 'mod', true, [nd('add_to_waitlist', 'fn', true)])]), nd('eat_at_restaurant', 'fn', true)])]); return [r, byName(r, 'customer_experience')]; }, note: 'They moved <b>together</b>, so the <b>relative</b> path still works, but the <b>absolute</b> path must be updated.' },
+    dining: { label: 'Move only eat_at_restaurant into dining', build: () => { const r = nd('crate', 'crate', true, [nd('front_of_house', 'mod', false, [nd('hosting', 'mod', true, [nd('add_to_waitlist', 'fn', true)])]), nd('dining', 'mod', true, [nd('eat_at_restaurant', 'fn', true)])]); return [r, byName(r, 'dining')]; }, note: 'The caller moved <b>alone</b>, so the <b>absolute</b> path still works, but the <b>relative</b> path must be updated.' }
+  };
+  let cur = 'orig';
+  function draw() {
+    const [root, cm] = S[cur].build(); const e = byName(root, 'eat_at_restaurant');
+    document.querySelectorAll('[data-mv]').forEach(b => b.classList.toggle('on', b.dataset.mv === cur));
+    $('mvTree').innerHTML = treeHTML(root, { here: e });
+    const abs = 'crate::front_of_house::hosting::add_to_waitlist', relp = 'front_of_house::hosting::add_to_waitlist';
+    const ra = resolve(root, e.parent, abs), rr = resolve(root, e.parent, relp);
+    const row = (l, p, r) => `<tr><td>${l}</td><td><code>${esc(p)}</code></td><td><span class="pill ${r.ok ? 'y' : 'n'}">${r.ok ? 'works' : 'needs updating'}</span></td></tr>`;
+    $('mvOut').innerHTML = `<table><tr><th></th><th>Path from eat_at_restaurant</th><th></th></tr>${row('Absolute', abs, ra)}${row('Relative', relp, rr)}</table><div class="msgline">${S[cur].note}</div>`;
+  }
+  document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { cur = b.dataset.mv; draw(); });
+  draw();
+})();
+
+/* ===== 5. pub on structs and enums (Listings 7-9, 7-10) ===== */
+(function () {
+  const st = { structPub: true, toast: true, fruit: false, ctor: true, enumPub: true };
+  const q = id => $(id).checked;
+  function code1() {
+    return ['mod back_of_house {', `    ${st.structPub ? 'pub ' : ''}struct Breakfast {`, `        ${st.toast ? 'pub ' : ''}toast: String,`, `        ${st.fruit ? 'pub ' : ''}seasonal_fruit: String,`, '    }', '', '    impl Breakfast {', `        ${st.ctor ? 'pub ' : ''}fn summer(toast: &str) -> Breakfast {`, '            Breakfast {', '                toast: String::from(toast),', '                seasonal_fruit: String::from("peaches"),', '            }', '        }', '    }', '', `    ${st.enumPub ? 'pub ' : ''}enum Appetizer {`, '        Soup,', '        Salad,', '    }', '}'];
+  }
+  const ACT = {
+    summer: { c: 'let mut meal = back_of_house::Breakfast::summer("Rye");', f: () => !st.structPub ? 'error[E0603]: struct `Breakfast` is private' : !st.ctor ? 'error[E0624]: associated function `summer` is private' : null, ok: 'Compiles. The public constructor builds a Breakfast and sets the private field for us.' },
+    toast: { c: 'meal.toast = String::from("Wheat");', f: () => !st.toast ? 'error[E0616]: field `toast` of struct `Breakfast` is private' : null, ok: 'Compiles. <code>toast</code> is a public field, so the customer can read and write it.' },
+    fruit: { c: 'meal.seasonal_fruit = String::from("blueberries");', f: () => !st.fruit ? 'error[E0616]: field `seasonal_fruit` of struct `Breakfast` is private' : null, ok: 'Compiles, because you made <code>seasonal_fruit</code> public. (In the book it is private, so this line is the one you must not uncomment.)' },
+    lit: { c: 'let meal = back_of_house::Breakfast { toast: String::from("Rye"), seasonal_fruit: String::from("peaches") };', f: () => !st.structPub ? 'error[E0603]: struct `Breakfast` is private' : (!st.toast || !st.fruit) ? `error[E0451]: field \`${!st.fruit ? 'seasonal_fruit' : 'toast'}\` of struct \`Breakfast\` is private` : null, ok: 'Compiles. With <b>every</b> field public, the struct can be built directly. That is why a struct with a private field needs a public constructor.' },
+    soup: { c: 'let order1 = back_of_house::Appetizer::Soup;', f: () => !st.enumPub ? 'error[E0603]: enum `Appetizer` is private' : null, ok: 'Compiles. Making the enum <code>pub</code> makes <b>all its variants</b> public too. Variants have no separate <code>pub</code>.' }
+  };
+  let out = '';
+  function draw() {
+    $('pbCode').innerHTML = code(code1());
+    $('pbOut').innerHTML = out;
+  }
+  ['structPub', 'toast', 'fruit', 'ctor', 'enumPub'].forEach(k => { $('pb_' + k).checked = st[k]; $('pb_' + k).onchange = () => { st[k] = $('pb_' + k).checked; out = ''; draw(); }; });
+  $('pbBtns').innerHTML = Object.keys(ACT).map(k => `<button class="btn${k === 'fruit' || k === 'lit' ? ' sec' : ''}" data-k="${k}">${esc(ACT[k].c.length > 44 ? ACT[k].c.slice(0, 41) + '...' : ACT[k].c)}</button>`).join('');
+  $('pbBtns').querySelectorAll('button').forEach(b => b.onclick = () => { const a = ACT[b.dataset.k]; const e = a.f(); out = `<div class="code" style="margin-top:8px"><div class="ln"><span class="no"></span><span class="tx">${hl(a.c)}</span></div></div>` + (e ? `<div class="err">${esc(e)}</div>` : `<div class="okbox">${a.ok}</div>`); draw(); });
+  draw();
+})();
+
+/* ===== use: scope lab (Listings 7-11, 7-12, 7-13) ===== */
+(function () {
+  const S = { imp: 'module', useAt: 'root', callAt: 'root', via: 'short' };
+  function draw() {
+    const mod = S.imp === 'module';
+    document.querySelectorAll('[data-us]').forEach(b => b.classList.toggle('on', S[b.dataset.us.split(':')[0]] === b.dataset.us.split(':')[1]));
+    const useLine = mod ? 'use crate::front_of_house::hosting;' : 'use crate::front_of_house::hosting::add_to_waitlist;';
+    const call = S.via === 'super' ? (mod ? 'super::hosting::add_to_waitlist();' : 'super::add_to_waitlist();') : (mod ? 'hosting::add_to_waitlist();' : 'add_to_waitlist();');
+    const L = ['mod front_of_house {', '    pub mod hosting {', '        pub fn add_to_waitlist() {}', '    }', '}', ''];
+    const hot = [];
+    if (S.useAt === 'root') { L.push(useLine); hot.push(L.length - 1); L.push(''); }
+    const fn = (ind) => { L.push(`${ind}pub fn eat_at_restaurant() {`); L.push(`${ind}    ${call}`); hot.push(L.length - 1); L.push(`${ind}}`); };
+    if (S.callAt === 'customer') {
+      L.push('mod customer {'); if (S.useAt === 'customer') { L.push('    ' + useLine); hot.push(L.length - 1); L.push(''); } fn('    '); L.push('}');
+    } else fn('');
+    $('usCode').innerHTML = code(L, hot);
+    const inScope = S.useAt === S.callAt;
+    const viaSuper = S.via === 'super' && S.callAt === 'customer' && S.useAt === 'root';
+    let out;
+    if (S.via === 'super' && S.callAt === 'root') out = '<div class="err">error[E0433]: too many leading `super` keywords\n  |\n  |     super::...\n  |     ^^^^^ there are too many leading `super` keywords</div><p>The crate root has no parent module.</p>';
+    else if (S.via === 'super' && !viaSuper) out = `<div class="err">${S.useAt === 'customer' ? `error[E0432]: unresolved import / cannot find \`${mod ? 'hosting' : 'add_to_waitlist'}\` in the parent module` : 'error: cannot resolve the path'}\n  |\n  = the <code>use</code> must be in the <b>parent</b> module for <code>super::</code> to find it</div>`;
+    else if (inScope || viaSuper) out = `<div class="okbox"><b>Compiles.</b> ${viaSuper ? 'The <code>use</code> lives in the parent module, and <code>super::</code> reaches the shortcut from the child.' : 'The <code>use</code> and the call are in the <b>same scope</b>, so the shortcut applies.'}</div>` + (!mod && !viaSuper ? '<p class="pic">Works, but is <b>unidiomatic</b> (Listing 7-13): from <code>add_to_waitlist()</code> alone you cannot tell it is not defined locally. For functions, bring the <b>parent module</b> into scope.</p>' : '');
+    else out = `<div class="err">${mod ? 'error[E0433]: cannot find module or crate `hosting` in this scope\n  |\n  |         hosting::add_to_waitlist();\n  |         ^^^^^^^ use of unresolved module or unlinked crate `hosting`' : 'error[E0425]: cannot find function `add_to_waitlist` in this scope\n  |\n  |         add_to_waitlist();\n  |         ^^^^^^^^^^^^^^^ not found in this scope'}\n\nwarning: unused import: \`${mod ? 'crate::front_of_house::hosting' : 'crate::front_of_house::hosting::add_to_waitlist'}\`</div><p><code>use</code> only creates the shortcut for the <b>particular scope</b> it is in. A child module is a different scope. Fix: move the <code>use</code> into <code>customer</code>, or call <code>super::${mod ? 'hosting::' : ''}add_to_waitlist()</code>.</p>`;
+    $('usOut').innerHTML = out;
+  }
+  document.querySelectorAll('[data-us]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.us.split(':'); S[k] = v; draw(); });
+  draw();
+})();
+
+classify('idiomQuiz', [
+  { c: 'use crate::front_of_house::hosting;\n// ...\nhosting::add_to_waitlist();', a: 'idiom', why: 'Idiomatic for <b>functions</b>: bring in the parent module, so the call shows that the function is not local. (Listing 7-11)' },
+  { c: 'use crate::front_of_house::hosting::add_to_waitlist;\n// ...\nadd_to_waitlist();', a: 'unidiom', why: 'It works, but you cannot tell where <code>add_to_waitlist</code> is defined. (Listing 7-13)' },
+  { c: 'use std::collections::HashMap;\n// ...\nlet mut map = HashMap::new();', a: 'idiom', why: 'For <b>structs and enums</b>, the idiom is the full path. It is just a convention that emerged. (Listing 7-14)' },
+  { c: 'use std::fmt::Result;\nuse std::io::Result;', a: 'err', why: 'Two items named <code>Result</code> in one scope: error E0252. Use the parent modules (<code>fmt::Result</code>) or rename one with <code>as</code>.' },
+  { c: 'use std::fmt::Result;\nuse std::io::Result as IoResult;', a: 'idiom', why: '<code>as</code> gives the second one a new local name, so there is no clash. (Listing 7-16)' }
+], [['idiom', 'Idiomatic', 'green'], ['unidiom', 'Works, but unidiomatic', 'sec'], ['err', 'Error']], 'idiomScore');
+
+/* name clash and as (7-15, 7-16) */
+(function () {
+  const V = {
+    parents: { label: 'parent modules (7-15)', code: ['use std::fmt;', 'use std::io;', '', 'fn function1() -> fmt::Result {', '    // --snip--', '    Ok(())', '}', '', 'fn function2() -> io::Result<()> {', '    // --snip--', '    Ok(())', '}'], ok: 'Compiles. <code>fmt::Result</code> and <code>io::Result</code> are told apart by their parent module.' },
+    as: { label: 'as IoResult (7-16)', code: ['use std::fmt::Result;', 'use std::io::Result as IoResult;', '', 'fn function1() -> Result {', '    // --snip--', '    Ok(())', '}', '', 'fn function2() -> IoResult<()> {', '    // --snip--', '    Ok(())', '}'], ok: 'Compiles. The alias <code>IoResult</code> will not conflict with <code>Result</code> from <code>std::fmt</code>.' },
+    clash: { label: 'both named Result (error)', code: ['use std::fmt::Result;', 'use std::io::Result;', '', 'fn function1() -> Result {', '    Ok(())', '}'], err: 'error[E0252]: the name `Result` is defined multiple times\n  |\n  | use std::fmt::Result;\n  |     ---------------- previous import of the type `Result` here\n  | use std::io::Result;\n  |     ^^^^^^^^^^^^^^^ `Result` reimported here' }
+  };
+  let cur = 'parents';
+  function draw() {
+    $('asSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('asSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $('asCode').innerHTML = code(V[cur].code);
+    $('asOut').innerHTML = V[cur].err ? `<div class="err">${esc(V[cur].err)}</div><p>Rust would not know which <code>Result</code> you meant.</p>` : `<div class="okbox">${V[cur].ok}</div>`;
+  }
+  draw();
+})();
+
+/* pub use (7-17) */
+(function () {
+  const S = { kind: 'use', front: 'priv' };
+  function draw() {
+    document.querySelectorAll('[data-pu]').forEach(b => b.classList.toggle('on', S[b.dataset.pu.split(':')[0]] === b.dataset.pu.split(':')[1]));
+    const re = S.kind === 'pub';
+    $('puCode').innerHTML = code([`${S.front === 'pub' ? 'pub ' : ''}mod front_of_house {`, '    pub mod hosting {', '        pub fn add_to_waitlist() {}', '    }', '}', '', `${re ? 'pub ' : ''}use crate::front_of_house::hosting;`, '', 'pub fn eat_at_restaurant() {', '    hosting::add_to_waitlist();', '}'], [0, 6]);
+    const A = S.front === 'pub', B = re;
+    const row = (p, ok, why) => `<tr><td><code>${esc(p)}</code></td><td><span class="pill ${ok ? 'y' : 'n'}">${ok ? 'works' : 'error'}</span></td><td>${why}</td></tr>`;
+    $('puOut').innerHTML = `<h4>External code (another crate) wants to call add_to_waitlist</h4><table><tr><th>Path</th><th></th><th>Why</th></tr>
+      ${row('restaurant::front_of_house::hosting::add_to_waitlist()', A, A ? '<code>front_of_house</code> is public.' : 'E0603: module <code>front_of_house</code> is private.')}
+      ${row('restaurant::hosting::add_to_waitlist()', B, B ? '<code>pub use</code> <b>re-exported</b> <code>hosting</code> from the root.' : 'E0603: module import <code>hosting</code> is private (a plain <code>use</code> is private to its scope).')}</table>`;
+  }
+  document.querySelectorAll('[data-pu]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.pu.split(':'); S[k] = v; draw(); });
+  draw();
+})();
+
+/* external packages */
+(function () {
+  const V = {
+    dep: { label: 'rand listed in Cargo.toml', toml: ['[dependencies]', 'rand = "0.10.1"'], rs: ['use rand::prelude::*;', '', 'fn main() {', '    let secret_number = rand::rng().random_range(1..=100);', '}'], ok: 'Compiles. Cargo downloads <code>rand</code> (and its dependencies) from crates.io, and <code>use rand::...</code> brings items into scope. Two steps: list it in <code>Cargo.toml</code>, then <code>use</code> it.' },
+    nodep: { label: 'rand NOT listed', toml: ['[dependencies]'], rs: ['use rand::prelude::*;', '', 'fn main() {', '    let secret_number = rand::rng().random_range(1..=100);', '}'], err: 'error[E0432]: unresolved import `rand`\n  |\n1 | use rand::prelude::*;\n  |     ^^^^ use of unresolved module or unlinked crate `rand`\n  |\n  = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`' },
+    std: { label: 'std (no Cargo.toml entry)', toml: ['[dependencies]'], rs: ['use std::collections::HashMap;', '', 'fn main() {', '    let mut map = HashMap::new();', '    map.insert(1, 2);', '}'], ok: 'Compiles. <code>std</code> ships with Rust, so <b>no Cargo.toml change</b> is needed, but you still need <code>use</code> to bring its items into scope. It is an absolute path starting with the crate name <code>std</code>.' },
+    nouse: { label: 'std but no use', toml: ['[dependencies]'], rs: ['fn main() {', '    let mut map = HashMap::new();', '}'], err: 'error[E0433]: failed to resolve: use of undeclared type `HashMap`\n  |\n  |     let mut map = HashMap::new();\n  |                   ^^^^^^^ use of undeclared type `HashMap`\n  |\nhelp: consider importing this struct\n  |\n  | use std::collections::HashMap;' }
+  };
+  let cur = 'dep';
+  function draw() {
+    $('exSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('exSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $('exToml').innerHTML = '<h4>Cargo.toml</h4><div class="code">' + V[cur].toml.map((l, i) => `<div class="ln"><span class="no">${i + 1}</span><span class="tx">${esc(l)}</span></div>`).join('') + '</div>';
+    $('exRs').innerHTML = '<h4>src/main.rs</h4>' + code(V[cur].rs);
+    $('exOut').innerHTML = V[cur].err ? `<div class="err">${esc(V[cur].err)}</div>` : `<div class="okbox">${V[cur].ok}</div>`;
+  }
+  draw();
+})();
+
+/* nested paths and glob */
+(function () {
+  const V = {
+    two: { label: 'two lines (before)', code: ['use std::cmp::Ordering;', 'use std::io;'], names: ['Ordering', 'io'] },
+    nested: { label: 'nested path (7-18)', code: ['use std::{cmp::Ordering, io};'], names: ['Ordering', 'io'], note: 'Common prefix <code>std::</code>, then curly brackets around the parts that differ. Same result, one line.' },
+    sub: { label: 'a path and its subpath (7-19)', code: ['use std::io;', 'use std::io::Write;'], names: ['io', 'Write'] },
+    self: { label: 'merged with self (7-20)', code: ['use std::io::{self, Write};'], names: ['io', 'Write'], note: '<code>self</code> stands for the common path itself (<code>std::io</code>), so this brings <code>std::io</code> <b>and</b> <code>std::io::Write</code> into scope.' },
+    glob: { label: 'glob * ', code: ['use std::collections::*;'], names: ['HashMap', 'HashSet', 'BTreeMap', 'BTreeSet', 'VecDeque', 'BinaryHeap', 'LinkedList', '... every public item'], note: 'The glob operator brings in <b>all public items</b>. Be careful: it makes it harder to see which names are in scope and where they came from, and if the dependency adds a name that clashes with yours, an upgrade can break your build. It is often used in tests and the prelude pattern.' }
+  };
+  let cur = 'two';
+  function draw() {
+    $('npSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('npSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $('npCode').innerHTML = code(V[cur].code);
+    $('npOut').innerHTML = `<h4>Names now in scope</h4><div>${V[cur].names.map(n => `<span class="nm">${esc(n)}</span>`).join('')}</div>` + (V[cur].note ? `<div class="msgline">${V[cur].note}</div>` : '');
+  }
+  draw();
+})();
+
+/* ===== files ===== */
+(function () { /* where does the compiler look? */
+  const S = { where: 'root', both: false };
+  function draw() {
+    document.querySelectorAll('[data-fw]').forEach(b => b.classList.toggle('on', S.where === b.dataset.fw));
+    const root = S.where === 'root';
+    const mod = root ? 'garden' : 'vegetables', declIn = root ? 'src/main.rs (the crate root)' : 'src/garden.rs', dir = root ? 'src/' : 'src/garden/';
+    const places = [
+      ['Inline: right after <code>mod ' + mod + '</code>, in curly brackets instead of the semicolon', 'mod ' + mod + ' { ... }', 'inline'],
+      [`<code>${dir}${mod}.rs</code> <span class="pill y">idiomatic</span>`, dir + mod + '.rs', 'modern'],
+      [`<code>${dir}${mod}/mod.rs</code> <span class="pill n">older style, still supported</span>`, dir + mod + '/mod.rs', 'old']
+    ];
+    $('fwDecl').innerHTML = code([`// in ${declIn}`, `mod ${mod};`]);
+    $('fwPlaces').innerHTML = '<h4>The compiler looks, in order, for</h4>' + places.map((p, i) => `<div class="pstep ${S.both && i > 0 ? 'bad' : ''}"><b class="seg">${i + 1}</b><span>${p[0]}</span></div>`).join('');
+    $('fwOut').innerHTML = S.both
+      ? `<div class="err">error[E0761]: file for module \`${mod}\` found at both "${dir}${mod}.rs" and "${dir}${mod}/mod.rs"\n  |\n  | mod ${mod};\n  | ^^^^^^^^^^^</div><p>Using <b>both</b> styles for the <b>same</b> module is an error. Mixing styles for <b>different</b> modules is allowed but can be confusing. Many files named <code>mod.rs</code> are also confusing in an editor.</p>`
+      : '<div class="okbox">One file found, so the module is loaded from it.</div>';
+  }
+  document.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { S.where = b.dataset.fw; draw(); });
+  $('fwBoth').onchange = () => { S.both = $('fwBoth').checked; draw(); };
+  draw();
+})();
+
+(function () { /* extracting modules (7-17 .. 7-22) */
+  const LIB0 = ['mod front_of_house {', '    pub mod hosting {', '        pub fn add_to_waitlist() {}', '    }', '}', '', 'pub use crate::front_of_house::hosting;', '', 'pub fn eat_at_restaurant() {', '    hosting::add_to_waitlist();', '}'];
+  const LIBD = ['mod front_of_house;', '', 'pub use crate::front_of_house::hosting;', '', 'pub fn eat_at_restaurant() {', '    hosting::add_to_waitlist();', '}'];
+  const steps = [
+    { files: [{ p: 'src/lib.rs', c: LIB0 }], msg: 'Listing 7-17: everything in <b>one file</b>, the crate root.' },
+    { files: [{ p: 'src/lib.rs', c: LIBD, chg: true }, { p: 'src/front_of_house.rs', c: ['pub mod hosting {', '    pub fn add_to_waitlist() {}', '}'], chg: true }], msg: 'Listings 7-21 and 7-22: remove the body of <code>front_of_house</code>, leaving only <code>mod front_of_house;</code>. The code moves to <code>src/front_of_house.rs</code>. The compiler knows to look there because it met the declaration in the crate root.' },
+    { files: [{ p: 'src/lib.rs', c: LIBD }, { p: 'src/front_of_house.rs', c: ['pub mod hosting;'], chg: true }, { p: 'src/front_of_house/hosting.rs', c: ['pub fn add_to_waitlist() {}'], chg: true }], msg: '<code>hosting</code> is a child of <code>front_of_house</code>, not of the root. Its file goes in a directory <b>named after its parent</b>: <code>src/front_of_house/hosting.rs</code>.' },
+    { files: [{ p: 'src/lib.rs', c: LIBD }, { p: 'src/front_of_house.rs', c: ['pub mod hosting;'] }, { p: 'src/hosting.rs', c: ['pub fn add_to_waitlist() {}'], err: true }], msg: 'Mistake: the file put directly in <code>src/</code>. The compiler would expect it for a <code>hosting</code> module declared in the <b>crate root</b>, not for the child of <code>front_of_house</code>. The directories and files mirror the module tree.', error: 'error[E0583]: file not found for module `hosting`\n --> src/front_of_house.rs:1:1\n  |\n1 | pub mod hosting;\n  | ^^^^^^^^^^^^^^^^\n  |\n  = help: to create the module `hosting`, create file "src/front_of_house/hosting.rs" or "src/front_of_house/hosting/mod.rs"' }
+  ];
+  const tree = restaurant();
+  const slim = nd('crate', 'crate', true, [nd('front_of_house', 'mod', false, [nd('hosting', 'mod', true, [nd('add_to_waitlist', 'fn', true)])]), nd('eat_at_restaurant', 'fn', true)]);
+  makeStepper($('exBtns'), steps.length, i => {
+    const s = steps[i];
+    $('exFiles').innerHTML = s.files.map(f => `<div class="fcard ${f.err ? 'err' : f.chg ? 'chg' : ''}"><h5>${esc(f.p)}${f.chg ? ' (changed)' : ''}</h5>${code(f.c)}</div>`).join('');
+    $('exTree').innerHTML = '<h4>Module tree (never changes)</h4>' + treeHTML(slim, {});
+    $('exMsg').innerHTML = s.msg;
+    $('exErr').innerHTML = s.error ? `<div class="err">${esc(s.error)}</div>` : '';
+  }).reset();
+})();
+
+(function () { /* backyard walkthrough */
+  const F = { 'src/main.rs': ['use crate::garden::vegetables::Asparagus;', '', 'pub mod garden;', '', 'fn main() {', '    let plant = Asparagus {};', '    println!("I\'m growing {plant:?}!");', '}'], 'src/garden.rs': ['pub mod vegetables;'], 'src/garden/vegetables.rs': ['#[derive(Debug)]', 'pub struct Asparagus {}'] };
+  const steps = [
+    { show: ['src/main.rs'], hot: { 'src/main.rs': [0, 2, 4] }, msg: 'The compiler <b>starts at the crate root</b>, <code>src/main.rs</code> (a binary crate).' },
+    { show: ['src/main.rs', 'src/garden.rs'], hot: { 'src/main.rs': [2], 'src/garden.rs': [0] }, msg: '<code>pub mod garden;</code> says: include the code you find in <code>src/garden.rs</code>.' },
+    { show: ['src/main.rs', 'src/garden.rs', 'src/garden/vegetables.rs'], hot: { 'src/garden.rs': [0], 'src/garden/vegetables.rs': [0, 1] }, msg: 'In <code>garden.rs</code>, <code>pub mod vegetables;</code> includes <code>src/garden/vegetables.rs</code>: the directory is named after the parent module.' },
+    { show: ['src/main.rs', 'src/garden.rs', 'src/garden/vegetables.rs'], hot: { 'src/main.rs': [0], 'src/garden/vegetables.rs': [1] }, msg: '<code>use crate::garden::vegetables::Asparagus;</code> is an <b>absolute path</b> to the struct. Every step is public, so the path works and <code>Asparagus</code> can now be written on its own.' },
+    { show: ['src/main.rs'], hot: { 'src/main.rs': [5, 6] }, msg: '<code>main</code> builds an <code>Asparagus</code> and prints it using the derived <code>Debug</code>.', out: ["I'm growing Asparagus!"] }
+  ];
+  makeStepper($('byBtns'), steps.length, i => {
+    const s = steps[i];
+    $('byTree').innerHTML = '<div class="mtree"><ul><li><span class="mn crate">backyard</span><ul><li><span class="mn file">Cargo.toml</span></li><li><span class="mn file">src</span><ul>' +
+      ['main.rs', 'garden.rs', 'garden'].map(n => `<li><span class="mn file${s.show.includes('src/' + n) ? ' pathhit' : ''}">${n}</span>${n === 'garden' ? `<ul><li><span class="mn file${s.show.includes('src/garden/vegetables.rs') ? ' pathhit' : ''}">vegetables.rs</span></li></ul>` : ''}</li>`).join('') + '</ul></li></ul></li></ul></div>';
+    $('byFiles').innerHTML = s.show.map(p => `<div class="fcard"><h5>${esc(p)}</h5>${code(F[p], (s.hot[p] || []))}</div>`).join('');
+    $('byMsg').innerHTML = s.msg;
+    $('byOut').innerHTML = s.out ? `<div class="console">${esc(s.out.join('\n'))}</div>` : '';
+  }).reset();
+})();
+
+/* ===== quiz ===== */
+classify('finalQuiz', [
+  { c: 'mod front_of_house { mod hosting { fn add_to_waitlist() {} } }\npub fn eat_at_restaurant() {\n    crate::front_of_house::hosting::add_to_waitlist();\n}', a: 'err', why: 'E0603: module <code>hosting</code> is private. <code>eat_at_restaurant</code> may see <code>front_of_house</code> (a sibling) but not the private contents of that module.' },
+  { c: 'mod front_of_house { pub mod hosting { fn add_to_waitlist() {} } }\npub fn eat_at_restaurant() {\n    front_of_house::hosting::add_to_waitlist();\n}', a: 'err', why: 'Making the <b>module</b> public does not make its <b>contents</b> public: <code>add_to_waitlist</code> is still private.' },
+  { c: 'mod front_of_house { pub mod hosting { pub fn add_to_waitlist() {} } }\npub fn eat_at_restaurant() {\n    front_of_house::hosting::add_to_waitlist();\n}', a: 'ok', why: 'Listing 7-7. <code>front_of_house</code> is a private sibling (visible), and <code>hosting</code> and the function are <code>pub</code>.' },
+  { c: 'fn deliver_order() {}\nmod back_of_house {\n    fn fix_incorrect_order() {\n        super::deliver_order();\n    }\n}', a: 'ok', why: 'Child modules can use items in their ancestor modules, even private ones. <code>super</code> goes up to the parent.' },
+  { c: '// outside back_of_house\nlet mut meal = back_of_house::Breakfast::summer("Rye");\nmeal.seasonal_fruit = String::from("blueberries");', a: 'err', why: 'E0616: <code>seasonal_fruit</code> is a private field of a public struct. Fields are private unless marked <code>pub</code>.' },
+  { c: '// outside back_of_house, Breakfast has a private field\nlet meal = back_of_house::Breakfast {\n    toast: String::from("Rye"),\n    seasonal_fruit: String::from("peaches"),\n};', a: 'err', why: 'E0451: a struct with a private field cannot be built from outside. That is why it provides a public constructor like <code>summer</code>.' },
+  { c: 'mod back_of_house {\n    pub enum Appetizer { Soup, Salad }\n}\nlet order = back_of_house::Appetizer::Soup;', a: 'ok', why: 'A <code>pub</code> enum makes <b>all</b> of its variants public.' },
+  { c: 'use crate::front_of_house::hosting;\n\nmod customer {\n    pub fn eat_at_restaurant() {\n        hosting::add_to_waitlist();\n    }\n}', a: 'err', why: '<code>use</code> only applies in the scope where it is written. <code>customer</code> is a different scope.' },
+  { c: 'use std::fmt::Result;\nuse std::io::Result;', a: 'err', why: 'E0252: the name <code>Result</code> is defined multiple times in one scope.' },
+  { c: 'use std::io::{self, Write};', a: 'ok', why: 'Nested path with <code>self</code>: brings in <code>std::io</code> and <code>std::io::Write</code>.' },
+  { c: '// src/front_of_house.rs AND src/front_of_house/mod.rs both exist\nmod front_of_house;', a: 'err', why: 'E0761: using <b>both</b> file styles for the same module is a compiler error.' },
+  { c: '// a package with only Cargo.toml and no src/main.rs or src/lib.rs', a: 'err', why: 'A package must contain <b>at least one crate</b>.' }
+], [['ok', 'Compiles', 'green'], ['err', 'Error', 'sec']], 'finalScore');
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>

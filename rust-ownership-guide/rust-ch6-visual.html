@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 6: Enums and Pattern Matching, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 6 additions ---------- */
+.ev { display:inline-flex; align-items:stretch; border:3px solid #6a1b9a; border-radius:12px; overflow:hidden; background:#fff; vertical-align:middle; margin:2px 4px; animation:pop .3s; }
+.ev .tag { background:#6a1b9a; color:#fff; font:700 14px ui-monospace,monospace; padding:8px 12px; display:flex; align-items:center; }
+.ev .pl { display:flex; }
+.ev .pc { padding:4px 12px; font:700 17px ui-monospace,monospace; border-left:2px solid #ce93d8; background:#f6eefa; text-align:center; word-break:break-all; }
+.ev .pc small { display:block; font:600 10px ui-monospace,monospace; color:#6a1b9a; }
+.ev.none { border-style:dashed; border-color:#9e9e9e; background:#fafafa; } .ev.none .tag { background:#9e9e9e; }
+.ev.plain { border-color:#1565c0; } .ev.plain .tag { background:#1565c0; } .ev.plain .pc { background:#e3f2fd; border-color:#90caf9; }
+.ev.sm .tag { padding:3px 8px; font-size:12px; } .ev.sm .pc { padding:2px 8px; font-size:13px; }
+.arm { border:3px solid #cfd8dc; border-radius:10px; padding:5px 12px; margin:5px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#fafafa; font:14px ui-monospace,monospace; }
+.arm .bd { margin-left:auto; font:700 12px system-ui; border-radius:12px; padding:0 10px; background:#cfd8dc; }
+.arm.no { border-color:#ef9a9a; background:#ffebee; } .arm.no .bd { background:#ef9a9a; }
+.arm.yes, .arm.run { border-color:#66bb6a; background:#e8f5e9; box-shadow:0 0 0 3px rgba(102,187,106,.4); } .arm.yes .bd, .arm.run .bd { background:#66bb6a; color:#fff; }
+.arm.skip { opacity:.45; }
+.arm.cur { box-shadow:0 0 0 3px #f9a825; }
+.tok { display:inline-block; background:#fff3e0; border:3px solid var(--rust); border-radius:30px; padding:2px 16px; font:700 16px ui-monospace,monospace; }
+.bnd { display:inline-block; background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:0 10px; font:700 13px ui-monospace,monospace; margin:2px 4px; }
+.tri { text-align:center; font-size:26px; color:var(--rust); line-height:1; }
+.depth { display:inline-block; background:#ffe0b2; border-radius:10px; padding:0 10px; font-weight:700; }
+.vgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.switch { display:inline-flex; border:3px solid #455a64; border-radius:30px; overflow:hidden; }
+.switch span { padding:6px 22px; font:700 18px ui-monospace,monospace; background:#eceff1; color:#90a4ae; }
+.switch span.on { background:#6a1b9a; color:#fff; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.var table.sfields { width:100%; border-collapse:collapse; font:12px ui-monospace,monospace; margin-top:2px; }
+.sfields td { border:1px solid #cfd8dc; padding:1px 6px; vertical-align:middle; }
+.var.struct { min-width:210px; }
+.slots { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.slot { border:3px solid #455a64; border-radius:10px; background:#fffde7; padding:2px 10px 4px; min-width:100px; }
+.slot b { display:block; font:700 12px ui-monospace,monospace; color:#6a1b9a; }
+.slot span { font:700 15px ui-monospace,monospace; }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 6: Enums and Pattern Matching</h1>
+  <p>Flip the switch, open the box, and drop values through the arms of a <code>match</code>. Every example is from the book.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch06-00-enums.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">An <b>enum</b> says a value is <b>one of</b> a fixed set of possibilities (its <b>variants</b>). A <b>struct</b> says a value has <b>all of</b> several fields. <code>match</code> then runs different code for each variant, and the compiler checks you did not forget one.</p>
+
+  <div class="card">
+    <h3>Struct = AND, enum = OR</h3>
+    <div class="pair">
+      <div><h4>struct Rectangle</h4><div class="slots" style="margin:0"><div class="slot"><b>width</b><span>30</span></div><div class="slot"><b>height</b><span>50</span></div></div><p>It has a <b>width AND a height</b>.</p></div>
+      <div><h4>enum IpAddrKind</h4><div class="switch"><span class="on">V4</span><span>V6</span></div><p>It is a <b>V4 OR a V6</b>, never both.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>The toolbox</h3>
+    <table>
+      <tr><th>Tool</th><th>Picture it as</th><th>Use it to</th></tr>
+      <tr><td><code>enum</code></td><td>a switch with named positions</td><td>define a type with a fixed set of variants, which can carry data</td></tr>
+      <tr><td><code>Option&lt;T&gt;</code></td><td>a box that may be empty</td><td>say "a value, or nothing" without null</td></tr>
+      <tr><td><code>match</code></td><td>a coin-sorting machine</td><td>run different code per pattern; <b>must cover every case</b></td></tr>
+      <tr><td><code>if let</code></td><td>a shortcut for one slot</td><td>handle <b>one</b> pattern and ignore the rest</td></tr>
+      <tr><td><code>let...else</code></td><td>a bouncer at the door</td><td>bind a value or <b>leave early</b>, staying on the happy path</td></tr>
+    </table>
+  </div>
+
+  <div class="map">
+    <div class="card" data-tab-go="def"><h3>Defining Enums</h3><p>Variants, attached data, <code>Message</code>.</p></div>
+    <div class="card" data-tab-go="opt"><h3>Option</h3><p>Why Rust has no null.</p></div>
+    <div class="card" data-tab-go="match"><h3>match</h3><p>A coin sorter, binding, exhaustiveness, catch-alls.</p></div>
+    <div class="card" data-tab-go="iflet"><h3>if let &amp; let...else</h3><p>Less boilerplate when you only care about one case.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Will it compile?</p></div>
+  </div>
+</section>
+
+<!-- ======================= DEFINING ENUMS ======================= -->
+<section id="p-def" class="panel" hidden>
+  <h2>Defining an Enum</h2>
+  <p class="lead">Any IP address is version four or version six, never both, and both are still "an IP address". That is exactly what an enum models.</p>
+
+  <div class="card">
+    <h3>1. Variants and values</h3>
+    <div class="two even">
+      <div><div id="ikCode"></div></div>
+      <div><h4>The value (click the switch)</h4><div id="ikSwitch"></div><div id="ikOut"></div><button class="btn" id="ikRoute">Call route(...)</button></div>
+    </div>
+    <div class="remember"><b>Remember:</b> variants are namespaced with <code>::</code>. <code>IpAddrKind::V4</code> and <code>IpAddrKind::V6</code> are the <b>same type</b>, so one function can accept either.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Putting data inside variants (Listing 6-1 and after)</h3>
+    <p>Pick a design, then build a value and see its shape: a <b>tag</b> (which variant) plus a <b>payload</b> (the data).</p>
+    <div class="seg" id="dlSeg"></div>
+    <div class="two even"><div id="dlDefs"></div><div><div id="dlForm" style="margin-bottom:6px"></div><div id="dlCode"></div><div id="dlCard"></div></div></div>
+    <div class="msgline" id="dlMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Many shapes in one type: <code>Message</code> (Listing 6-2)</h3>
+    <p>Each variant can look like a different kind of struct. Pick one and fill it in.</p>
+    <div class="seg" id="msVars"></div>
+    <div class="two even">
+      <div id="msDef"></div>
+      <div><div id="msForm" style="margin-bottom:6px"></div><div id="msCode"></div><div id="msCard"></div></div>
+    </div>
+    <div id="msEq" style="margin-top:8px"></div>
+    <h4 style="margin-top:12px">Why not four separate structs?</h4>
+    <div class="seg"><button data-mc="enum">one enum</button><button data-mc="structs">four structs</button></div>
+    <div id="msCmp"></div>
+    <h4 style="margin-top:12px">Enums can have methods too</h4>
+    <div id="msCall"></div>
+  </div>
+</section>
+
+<!-- ======================= OPTION ======================= -->
+<section id="p-opt" class="panel" hidden>
+  <h2>The <code>Option</code> Enum: no null</h2>
+  <p class="lead">Many languages have <b>null</b>: a value meaning "nothing here". Using a null as if it were a real value causes errors, and any variable can be null. Rust has no null. It has an ordinary enum instead:</p>
+  <div class="card">
+    <div class="two even">
+      <div>
+        <div class="code"><div class="ln"><span class="no">1</span><span class="tx"><span class="kw">enum</span> <span class="ty">Option</span>&lt;<span class="ty">T</span>&gt; {</span></div><div class="ln"><span class="no">2</span><span class="tx">    <span class="ty">None</span>,</span></div><div class="ln"><span class="no">3</span><span class="tx">    <span class="ty">Some</span>(<span class="ty">T</span>),</span></div><div class="ln"><span class="no">4</span><span class="tx">}</span></div></div>
+        <p class="pic">It is in the prelude, so you write <code>Some</code> and <code>None</code> directly. <code>&lt;T&gt;</code> means "any type" (generics, Chapter 10).</p>
+      </div>
+      <div><h4>Two possible values</h4><div id="optTwo"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1. An <code>Option&lt;T&gt;</code> is not a <code>T</code></h3>
+    <div class="seg"><button data-oy="some" class="on">y = Some(5)</button><button data-oy="none">y = None</button></div>
+    <div id="opCode"></div>
+    <div id="opPic" style="margin-top:6px"></div>
+    <button class="btn sec" id="opAdd">let sum = x + y;</button><button class="btn green" id="opOk">let sum = x + 1;</button><button class="btn" id="opFix">Convert y first (match)</button>
+    <div id="opOut"></div>
+    <div class="remember"><b>Remember:</b> everywhere a value is <b>not</b> an <code>Option</code>, you can safely assume it exists. Only values you <b>opt in</b> to with <code>Option&lt;T&gt;</code> can be absent, and the compiler makes you handle that case first.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Type inference with <code>Some</code> and <code>None</code></h3>
+    <div class="seg"><button data-in="num">Some(5)</button><button data-in="chr">Some('e')</button><button data-in="none">None</button><button data-in="ann">None with a type</button></div>
+    <div id="inCode"></div><div id="inOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Can this be absent?</h3>
+    <div id="nullQuiz"></div>
+    <div class="msgline" id="nullScore"></div>
+  </div>
+</section>
+
+<!-- ======================= MATCH ======================= -->
+<section id="p-match" class="panel" hidden>
+  <h2>The <code>match</code> Control Flow Construct</h2>
+  <p class="lead">Think of a <b>coin-sorting machine</b>: each coin falls through the <b>first hole it fits</b>. A <code>match</code> compares a value against patterns in order and runs the code of the first one that fits. Press <b>Next</b> to watch the value fall.</p>
+
+  <div class="card">
+    <h3>1. Coins (Listing 6-3)</h3>
+    <div id="sim-coin"></div>
+    <div class="remember"><b>Remember:</b> unlike <code>if</code>, the value can be <b>any</b> type, not just <code>bool</code>. Each arm is a pattern, <code>=&gt;</code>, then an expression. Use curly brackets for several lines.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Patterns that bind to values (Listing 6-4)</h3>
+    <p>The <code>Quarter</code> variant carries a <code>UsState</code>. The pattern <code>Coin::Quarter(state)</code> pulls it out into a variable.</p>
+    <div id="sim-quarter"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Matching <code>Option&lt;T&gt;</code> (Listing 6-5)</h3>
+    <div id="sim-plus"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Matches must be exhaustive</h3>
+    <p>Tick the arms you write. Leave one out and the compiler tells you <b>which</b> pattern is missing.</p>
+    <div class="seg"><button data-ex="opt" class="on">Option&lt;i32&gt;</button><button data-ex="coin">Coin</button></div>
+    <div id="exArms"></div>
+    <div class="two even" style="margin-top:8px"><div id="exCode"></div><div id="exOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>5. Catch-all patterns and <code>_</code></h3>
+    <p>Roll a <b>3</b>: get a hat. Roll a <b>7</b>: lose a hat. Anything else depends on the version. Pick a roll and a version, then watch it fall.</p>
+    <div id="sim-dice"></div>
+    <div class="remember"><b>Remember:</b> a variable name like <code>other</code> catches <b>and binds</b> the value. <code>_</code> catches it and ignores it (no unused-variable warning). <code>()</code> as the code means "do nothing".</div>
+  </div>
+</section>
+
+<!-- ======================= IF LET ======================= -->
+<section id="p-iflet" class="panel" hidden>
+  <h2>Concise Control Flow: <code>if let</code> and <code>let...else</code></h2>
+  <p class="lead">When a <code>match</code> only cares about <b>one</b> pattern, the <code>_ =&gt; ()</code> arm is boilerplate. <code>if let</code> removes it.</p>
+
+  <div class="card">
+    <h3>1. <code>match</code> vs <code>if let</code> (Listing 6-6)</h3>
+    <div class="seg"><button data-il="some" class="on">Some(3)</button><button data-il="none">None</button></div>
+    <div class="two even"><div><h4>match</h4><div id="ilMatch"></div></div><div><h4>if let</h4><div id="ilIf"></div></div></div>
+    <div id="ilOut"></div>
+    <div class="remember"><b>Remember:</b> <code>if let</code> is sugar for a <code>match</code> that runs code for one pattern and ignores the rest. You gain brevity but <b>lose exhaustive checking</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. <code>if let</code> with <code>else</code></h3>
+    <p>Count every coin that is not a quarter, and announce the state of quarters.</p>
+    <div class="seg"><button data-ic="Penny" class="on">Coin::Penny</button><button data-ic="Quarter">Coin::Quarter(Alaska)</button></div>
+    <div class="two even"><div><h4>match</h4><div id="icMatch"></div></div><div><h4>if let ... else</h4><div id="icIf"></div></div></div>
+    <div id="icOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Staying on the happy path with <code>let...else</code> (Listings 6-7, 6-8, 6-9)</h3>
+    <p>Same function, three styles. Choose a style and a coin. The highlighted lines are the ones that run.</p>
+    <div class="seg" id="leSeg"></div>
+    <div class="vgrid" id="leCoins"></div>
+    <div id="leCode"></div>
+    <div id="leOut" style="margin-top:6px"></div>
+    <div class="msgline" id="leMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Which tool?</h3>
+    <div id="pickQuiz"></div>
+    <div class="msgline" id="pickScore"></div>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Will it compile?</h2>
+  <p class="lead">Decide for each snippet.</p>
+  <div class="card">
+    <div id="finalQuiz"></div>
+    <div class="msgline" id="finalScore"></div>
+  </div>
+  <div class="remember"><b>Summary:</b> enums create types that are <b>one of</b> a set of variants. <code>Option&lt;T&gt;</code> uses the type system to prevent null errors. <code>match</code> and <code>if let</code> extract the data inside. With structs and enums you can model your problem domain and let the compiler check it. Next in the book: modules (Chapter 7).</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['def', 'Defining Enums'], ['opt', 'Option'], ['match', 'match'], ['iflet', 'if let & let...else'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 6: highlighter + enum helpers ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|enum|impl|match|self|Self|pub|use)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str)$/.test(id) || /^[A-Z][A-Za-z0-9_]*$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const one = (s) => `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(s)}</span></div></div>`;
+/* an enum value drawn as: [ variant tag | payload ... ] */
+function ev(tag, cells, cls) {
+  const pl = (cells || []).map(c => `<div class="pc">${c.l ? `<small>${esc(c.l)}</small>` : ''}${esc(c.v)}</div>`).join('');
+  return `<div class="ev ${cls || ''}"><div class="tag">${esc(tag)}</div>${pl ? `<div class="pl">${pl}</div>` : ''}</div>`;
+}
+
+/* ===== match simulator: a value falls through the arms in order ===== */
+function matchSim(mount, def) {
+  const root = $(mount), keys = Object.keys(def.variants);
+  let vk = keys[0], vi = def.defaultVal || 0, steps = [], stepper;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg" data-r="var"></div>' : '') + '<div class="banner" style="display:none"></div><div class="seg" data-r="vals"></div>' +
+    '<div class="two even"><div class="ms-code"></div><div class="ms-arms"></div></div><div class="msgline"></div><div class="ms-out"></div><div class="ms-btns"></div>';
+  const q = s => root.querySelector(s);
+  const vals = () => def.variants[vk].values || def.values;
+  function build() {
+    const V = def.variants[vk], val = vals()[Math.min(vi, vals().length - 1)];
+    steps = [{ line: 0, arm: -1, state: 'start', text: `The value is <span class="tok">${esc(val.label)}</span>. <code>match</code> compares it with each arm, <b>in order</b>.` }];
+    for (let i = 0; i < V.arms.length; i++) {
+      const a = V.arms[i], ok = a.test(val.v);
+      if (ok) {
+        const b = a.bind ? a.bind(val.v) : {}, res = a.res ? a.res(val.v, b) : null;
+        const bt = Object.keys(b).length ? ' It <b>binds</b> ' + Object.entries(b).map(([k, v]) => `<span class="bnd">${esc(k)} = ${esc(v)}</span>`).join(' ') + '.' : '';
+        const bt2 = Object.keys(b).length ? '<br>Bindings: ' + Object.entries(b).map(([k, v]) => `<span class="bnd">${esc(k)} = ${esc(v)}</span>`).join(' ') : '';
+        steps.push({ line: a.line, arm: i, state: 'yes', text: `<span class="tok">${esc(val.label)}</span> fits <code>${esc(a.pat)}</code>!${bt}`, bind: b });
+        steps.push({ line: a.bodyLine === undefined ? a.line : a.bodyLine, arm: i, state: 'run', bind: b, out: a.out ? a.out(val.v, b) : [], res,
+          text: `The arm's code runs: <code>${esc(a.body)}</code>${bt2}${res !== null ? `<br>The whole <code>match</code> is an expression, so its value is <b>${esc(res)}</b>.` : ''} The remaining arms are never looked at.` });
+        break;
+      }
+      steps.push({ line: a.line, arm: i, state: 'no', text: `Does <span class="tok">${esc(val.label)}</span> fit <code>${esc(a.pat)}</code>? <b>No</b>, so it falls to the next arm.` });
+    }
+  }
+  function render(i) {
+    const V = def.variants[vk], s = steps[i];
+    q('.ms-code').innerHTML = code(V.code, [s.line]);
+    q('.ms-arms').innerHTML = '<h4>Arms, checked top to bottom</h4>' + V.arms.map((a, k) => {
+      let st = 'skip', bd = 'not checked';
+      if (s.arm >= 0 && k < s.arm) { st = 'no'; bd = 'no match'; }
+      else if (k === s.arm) { st = s.state === 'no' ? 'no cur' : 'yes cur'; bd = s.state === 'no' ? 'no match' : s.state === 'yes' ? 'MATCH' : 'runs'; }
+      else if (s.state === 'start') { st = ''; bd = 'waiting'; }
+      return `<div class="arm ${st}"><span>${esc(a.pat)}</span> =&gt; <span>${esc(a.body)}</span><span class="bd">${bd}</span></div>`;
+    }).join('');
+    q('.msgline').innerHTML = s.text;
+    q('.ms-out').innerHTML = s.out && s.out.length ? `<div class="console">${esc(s.out.join('\n'))}</div>` : '';
+    const b = q('.banner'); b.style.display = V.banner ? '' : 'none'; b.className = 'banner' + (V.warn ? ' bad' : ''); b.innerHTML = V.banner || '';
+    q('[data-r=vals]').querySelectorAll('button').forEach((x, k) => x.classList.toggle('on', k === vi));
+  }
+  function drawVals() {
+    q('[data-r=vals]').innerHTML = '<span class="pic" style="align-self:center">value:</span> ' + vals().map((v, k) => `<button data-v="${k}">${esc(v.label)}</button>`).join('');
+    q('[data-r=vals]').querySelectorAll('button').forEach(b => b.onclick = () => { vi = +b.dataset.v; build(); stepper.reset(steps.length); });
+  }
+  function drawVars() {
+    const sg = q('[data-r=var]'); if (!sg) return;
+    sg.innerHTML = keys.map(k => `<button data-k="${k}" class="${k === vk ? 'on' : ''}">${esc(def.variants[k].label)}</button>`).join('');
+    sg.onclick = e => { if (e.target.dataset.k) { vk = e.target.dataset.k; drawVars(); drawVals(); build(); stepper.reset(steps.length); } };
+  }
+  build();
+  stepper = makeStepper(q('.ms-btns'), steps.length, render);
+  drawVars(); drawVals(); stepper.reset(steps.length);
+}
+
+/* ===== Defining enums ===== */
+/* 1. IpAddrKind switch */
+(function () {
+  let cur = 'V4', note = '';
+  function draw() {
+    $('ikSwitch').innerHTML = `<div class="switch"><span class="${cur === 'V4' ? 'on' : ''}" data-v="V4">V4</span><span class="${cur === 'V6' ? 'on' : ''}" data-v="V6">V6</span></div>`;
+    $('ikSwitch').querySelectorAll('span').forEach(s => s.onclick = () => { cur = s.dataset.v; note = ''; draw(); });
+    $('ikCode').innerHTML = code(['enum IpAddrKind {', '    V4,', '    V6,', '}', '', `let ip = IpAddrKind::${cur};`, '', 'fn route(ip_kind: IpAddrKind) {}', `route(IpAddrKind::${cur});`], [cur === 'V4' ? 1 : 2, 5, 8]);
+    $('ikOut').innerHTML = `<div style="margin:6px 0">${ev('IpAddrKind::' + cur, [], '')} <span class="chip">type: IpAddrKind</span></div>` + (note || '<p class="pic">An enum value is <b>exactly one</b> of its variants at a time, never both. Click the switch.</p>');
+  }
+  $('ikRoute').onclick = () => { note = `<div class="okbox"><code>route(IpAddrKind::${cur})</code> compiles. Both <code>IpAddrKind::V4</code> and <code>IpAddrKind::V6</code> have the <b>same type</b>, so one function can take either.</div>`; draw(); };
+  draw();
+})();
+
+/* 2. attach data to variants */
+(function () {
+  const D = {
+    A: { label: 'struct + enum (6-1)', defs: ['enum IpAddrKind { V4, V6 }', '', 'struct IpAddr {', '    kind: IpAddrKind,', '    address: String,', '}'], note: 'Works, but you need <b>two types</b> and have to keep <code>kind</code> and <code>address</code> together yourself.' },
+    B: { label: 'enum with Strings', defs: ['enum IpAddr {', '    V4(String),', '    V6(String),', '}'], note: 'More concise: the data goes <b>directly into each variant</b>. The variant name also becomes a <b>constructor function</b>: <code>IpAddr::V4(String) -&gt; IpAddr</code>.' },
+    C: { label: 'V4(u8,u8,u8,u8), V6(String)', defs: ['enum IpAddr {', '    V4(u8, u8, u8, u8),', '    V6(String),', '}'], note: 'Each variant can hold <b>different types and amounts</b> of data. A struct could not do this.' },
+    D: { label: 'standard library', defs: ['struct Ipv4Addr {', '    // --snip--', '}', '', 'struct Ipv6Addr {', '    // --snip--', '}', '', 'enum IpAddr {', '    V4(Ipv4Addr),', '    V6(Ipv6Addr),', '}'], note: 'The standard library does it like this: <b>any</b> kind of data fits in a variant (strings, numbers, structs, even another enum). Your own <code>IpAddr</code> does not clash with it, because the library one is not in scope (Chapter 7).' }
+  };
+  let cur = 'B', variant = 'V4';
+  function buildForm() {
+    $('dlSeg').innerHTML = Object.keys(D).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(D[k].label)}</button>`).join('');
+    $('dlSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; buildForm(); });
+    $('dlDefs').innerHTML = code(D[cur].defs);
+    const v4 = variant === 'V4';
+    const sel = `<label>variant <select id="dlSel"><option${v4 ? ' selected' : ''}>V4</option><option${v4 ? '' : ' selected'}>V6</option></select></label> `;
+    let f;
+    if (cur === 'A') f = sel + `<label>address <input type="text" id="dlA" value="${v4 ? '127.0.0.1' : '::1'}" size="14"></label>`;
+    else if (cur === 'B') f = sel + `<label>String <input type="text" id="dlA" value="${v4 ? '127.0.0.1' : '::1'}" size="14"></label>`;
+    else if (cur === 'C') f = sel + (v4 ? [127, 0, 0, 1].map((n, i) => `<input type="text" id="dlN${i}" value="${n}" size="3">`).join(' . ') : `<label>String <input type="text" id="dlA" value="::1" size="14"></label>`);
+    else f = '<span class="pic">Nothing to type here: this is the shape the standard library uses.</span>';
+    $('dlForm').innerHTML = f;
+    const sl = $('dlSel'); if (sl) sl.onchange = () => { variant = sl.value; buildForm(); };
+    $('dlForm').querySelectorAll('input').forEach(i => i.oninput = update);
+    update();
+  }
+  function update() {
+    const v4 = variant === 'V4'; let lines, card = '', err = '';
+    const a = $('dlA') ? $('dlA').value : '';
+    if (cur === 'A') {
+      lines = ['let ip = IpAddr {', `    kind: IpAddrKind::${variant},`, `    address: String::from("${a}"),`, '};'];
+      card = `<div class="var struct" style="display:inline-block"><div class="vn">ip <span class="ty">IpAddr</span></div><table class="sfields"><tr><td>kind</td><td>${ev('IpAddrKind::' + variant, [], 'sm')}</td></tr><tr><td>address</td><td>${esc(a)}</td></tr></table></div>`;
+    } else if (cur === 'B') {
+      lines = [`let ip = IpAddr::${variant}(String::from("${a}"));`]; card = ev('IpAddr::' + variant, [{ v: a, l: 'String' }]);
+    } else if (cur === 'C') {
+      if (v4) {
+        const nums = [0, 1, 2, 3].map(i => $('dlN' + i).value);
+        const bad = nums.findIndex(n => !/^\d+$/.test(n.trim()) || +n > 255);
+        lines = [`let home = IpAddr::V4(${nums.map(n => n.trim()).join(', ')});`];
+        if (bad >= 0) err = `<div class="err">error: literal out of range for \`u8\`\n  |\n  |     IpAddr::V4(${esc(nums.join(', '))})\n  |                ^^^ the literal \`${esc(nums[bad])}\` does not fit into the type \`u8\` whose range is \`0..=255\`</div>`;
+        else card = ev('IpAddr::V4', nums.map(n => ({ v: n.trim(), l: 'u8' })));
+      } else { lines = [`let loopback = IpAddr::V6(String::from("${a}"));`]; card = ev('IpAddr::V6', [{ v: a, l: 'String' }]); }
+    } else { lines = ['// IpAddr::V4(Ipv4Addr)  or  IpAddr::V6(Ipv6Addr)']; card = ev('IpAddr::V4', [{ v: 'Ipv4Addr { .. }', l: 'struct' }]) + ' or ' + ev('IpAddr::V6', [{ v: 'Ipv6Addr { .. }', l: 'struct' }]); }
+    $('dlCode').innerHTML = code(lines);
+    $('dlCard').innerHTML = err || (card ? `<div style="margin:8px 0">${card}</div>` : '');
+    $('dlMsg').innerHTML = D[cur].note;
+  }
+  buildForm();
+})();
+
+/* 3. Message enum */
+(function () {
+  const V = {
+    Quit: { def: 1, eq: 'struct QuitMessage; // unit struct', form: '<span class="pic">Quit has no data at all.</span>', build: () => ['Message::Quit', ev('Message::Quit', [])] },
+    Move: { def: 2, eq: 'struct MoveMessage {\n    x: i32,\n    y: i32,\n}', form: 'x <input type="text" id="msX" value="10" size="4"> y <input type="text" id="msY" value="20" size="4">', build: () => { const x = $('msX').value, y = $('msY').value; return [`Message::Move { x: ${x}, y: ${y} }`, ev('Message::Move', [{ l: 'x: i32', v: x }, { l: 'y: i32', v: y }])]; } },
+    Write: { def: 3, eq: 'struct WriteMessage(String); // tuple struct', form: 'text <input type="text" id="msW" value="hello" size="12">', build: () => { const t = $('msW').value; return [`Message::Write(String::from("${t}"))`, ev('Message::Write', [{ l: 'String', v: t }])]; } },
+    ChangeColor: { def: 4, eq: 'struct ChangeColorMessage(i32, i32, i32); // tuple struct', form: '<input type="text" id="msR" value="0" size="4"> <input type="text" id="msG" value="160" size="4"> <input type="text" id="msB" value="255" size="4">', build: () => { const a = ['msR', 'msG', 'msB'].map(i => $(i).value); return [`Message::ChangeColor(${a.join(', ')})`, ev('Message::ChangeColor', a.map(v => ({ l: 'i32', v })))]; } }
+  };
+  const DEF = ['enum Message {', '    Quit,', '    Move { x: i32, y: i32 },', '    Write(String),', '    ChangeColor(i32, i32, i32),', '}'];
+  let cur = 'Write', cmp = 'enum';
+  function buildForm() {
+    const v = V[cur];
+    $('msVars').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${k}</button>`).join('');
+    $('msVars').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; buildForm(); });
+    $('msDef').innerHTML = code(DEF, [v.def]);
+    $('msForm').innerHTML = v.form;
+    $('msForm').querySelectorAll('input').forEach(i => i.oninput = update);
+    $('msEq').innerHTML = '<h4>The same data as a separate struct</h4>' + code(v.eq.split('\n'));
+    update();
+  }
+  function update() {
+    const [src, card] = V[cur].build();
+    $('msCode').innerHTML = one(`let m = ${src};`);
+    $('msCard').innerHTML = `<div style="margin:8px 0">${card}</div>`;
+    document.querySelectorAll('[data-mc]').forEach(b => b.classList.toggle('on', b.dataset.mc === cmp));
+    $('msCmp').innerHTML = cmp === 'enum'
+      ? `${code(['fn process(msg: Message) {', '    // handles Quit, Move, Write and ChangeColor', '}'])}<div class="okbox">One function takes <b>any</b> message, because all four variants are one type: <code>Message</code>.</div>`
+      : `${code(['fn process_quit(msg: QuitMessage) { }', 'fn process_move(msg: MoveMessage) { }', 'fn process_write(msg: WriteMessage) { }', 'fn process_color(msg: ChangeColorMessage) { }'])}<div class="err">Each struct is its <b>own type</b>, so one function cannot easily accept all four. Passing a WriteMessage where a QuitMessage is expected is a type mismatch.</div>`;
+    $('msCall').innerHTML = `${code(['impl Message {', '    fn call(&self) {', '        // method body would be defined here', '    }', '}', '', `let m = ${src};`, 'm.call();'], [7])}<div class="msgline">Inside <code>call</code>, <code>self</code> is the value <code>m</code>: ${card}</div>`;
+  }
+  document.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { cmp = b.dataset.mc; update(); });
+  buildForm();
+})();
+
+/* ===== Option ===== */
+/* 4. Option<T> is a box that may be empty */
+(function () {
+  let y = 'some', out = '';
+  function draw() {
+    $('opPic').innerHTML = `<div class="pair"><div><h4>x : i8</h4>${ev('i8', [{ v: '5' }], 'plain')}<p class="pic">Always a valid value. Safe to use directly.</p></div>
+      <div><h4>y : Option&lt;i8&gt;</h4>${y === 'some' ? ev('Some', [{ v: '5', l: 'i8' }]) : ev('None', [], 'none')}<p class="pic">${y === 'some' ? 'A value is present, held inside Some.' : 'No value. Like null, but the type system knows.'}</p></div></div>`;
+    $('opCode').innerHTML = code(['let x: i8 = 5;', `let y: Option<i8> = ${y === 'some' ? 'Some(5)' : 'None'};`]);
+    document.querySelectorAll('[data-oy]').forEach(b => b.classList.toggle('on', b.dataset.oy === y));
+    $('opOut').innerHTML = out;
+  }
+  document.querySelectorAll('[data-oy]').forEach(b => b.onclick = () => { y = b.dataset.oy; out = ''; draw(); });
+  $('opAdd').onclick = () => { out = '<div class="err">error[E0277]: cannot add `Option<i8>` to `i8`\n --> src/main.rs:5:17\n  |\n5 |     let sum = x + y;\n  |                 ^ no implementation for `i8 + Option<i8>`\n  |\n  = help: the trait `Add<Option<i8>>` is not implemented for `i8`</div><p><code>i8</code> and <code>Option&lt;i8&gt;</code> are <b>different types</b>. Rust will not let you use a maybe-empty box as if it were definitely a number.</p>'; draw(); };
+  $('opOk').onclick = () => { out = `<div class="okbox">Compiles. Two plain <code>i8</code> values: <code>let sum = x + 1;</code> = <b>6</b>.</div>`; draw(); };
+  $('opFix').onclick = () => { const r = y === 'some' ? 'x + v = 10' : 'x = 5'; out = `<div class="okbox">${code(['let sum = match y {', '    Some(v) => x + v,', '    None => x,', '};']).replace('class="code"', 'class="code" style="margin-bottom:6px"')}You must <b>convert</b> the <code>Option&lt;i8&gt;</code> to an <code>i8</code> first, and handle both cases. With <code>${y === 'some' ? 'Some(5)' : 'None'}</code> the sum is <b>${y === 'some' ? 10 : 5}</b> (${r}). <span class="pic">(My own illustration, not from the book.)</span></div>`; draw(); };
+  draw();
+})();
+
+/* 5. inference */
+(function () {
+  const C = {
+    num: { c: ['let some_number = Some(5);'], r: '<div class="okbox"><code>some_number</code> has type <span class="chip">Option&lt;i32&gt;</span>. Rust infers it from the value inside <code>Some</code>.</div>' },
+    chr: { c: ["let some_char = Some('e');"], r: '<div class="okbox"><code>some_char</code> has type <span class="chip">Option&lt;char&gt;</span>, a <b>different type</b> from <code>Option&lt;i32&gt;</code>.</div>' },
+    none: { c: ['let absent_number = None;'], r: '<div class="err">error[E0282]: type annotations needed for `Option<_>`\n  |\n  |     let absent_number = None;\n  |         ^^^^^^^^^^^^^\n  |\nhelp: consider giving `absent_number` an explicit type</div><p>A bare <code>None</code> carries no value, so Rust cannot tell what <code>T</code> should be.</p>' },
+    ann: { c: ['let absent_number: Option<i32> = None;'], r: '<div class="okbox">Compiles. We told Rust we mean <span class="chip">Option&lt;i32&gt;</span>, so <code>None</code> is fine. <code>None</code> means we do not have a valid value.</div>' }
+  };
+  let cur = 'num';
+  function draw() {
+    document.querySelectorAll('[data-in]').forEach(b => b.classList.toggle('on', b.dataset.in === cur));
+    $('inCode').innerHTML = code(C[cur].c); $('inOut').innerHTML = C[cur].r;
+  }
+  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { cur = b.dataset.in; draw(); });
+  draw();
+})();
+
+classify('nullQuiz', [
+  { c: 'let a: i32 = 7;', a: 'safe', why: 'A plain <code>i32</code> is always a real number. Use it freely.' },
+  { c: 'let b: Option<i32> = None;', a: 'maybe', why: '<code>Option&lt;i32&gt;</code> may be <code>None</code>. The compiler makes you handle that before using the number.' },
+  { c: 'let c: String = String::from("hi");', a: 'safe', why: 'Not an <code>Option</code>, so it always holds a value.' },
+  { c: 'let d: Option<String> = Some(String::from("hi"));', a: 'maybe', why: 'Right now it is <code>Some</code>, but the <b>type</b> says it could be <code>None</code>, so you must handle both.' },
+  { c: 'let e: Option<char> = Some(\'e\');', a: 'maybe', why: 'Any <code>Option&lt;T&gt;</code> may be absent.' }
+], [['safe', 'Always has a value', 'green'], ['maybe', 'Might be None: must handle', 'sec']], 'nullScore');
+
+/* ===== match ===== */
+const arm = (line, pat, body, test, res, x) => Object.assign({ line, pat, body, test, res }, x || {});
+const COIN = ['Penny', 'Nickel', 'Dime', 'Quarter'], CENTS = { Penny: 1, Nickel: 5, Dime: 10, Quarter: 25 };
+const coinVals = COIN.map(c => ({ label: 'Coin::' + c, v: c }));
+const coinArm = (line, c, body) => arm(line, 'Coin::' + c, body || String(CENTS[c]), v => v === c, () => String(CENTS[c]));
+matchSim('sim-coin', { values: coinVals, variants: {
+  plain: { label: 'Listing 6-3', code: ['match coin {', '    Coin::Penny => 1,', '    Coin::Nickel => 5,', '    Coin::Dime => 10,', '    Coin::Quarter => 25,', '}'], arms: [coinArm(1, 'Penny'), coinArm(2, 'Nickel'), coinArm(3, 'Dime'), coinArm(4, 'Quarter')] },
+  lucky: { label: 'Penny arm with a block', code: ['match coin {', '    Coin::Penny => {', '        println!("Lucky penny!");', '        1', '    }', '    Coin::Nickel => 5,', '    Coin::Dime => 10,', '    Coin::Quarter => 25,', '}'], arms: [
+    arm(1, 'Coin::Penny', '{ println!("Lucky penny!"); 1 }', v => v === 'Penny', () => '1', { bodyLine: 2, out: () => ['Lucky penny!'] }), coinArm(5, 'Nickel'), coinArm(6, 'Dime'), coinArm(7, 'Quarter')] }
+} });
+
+matchSim('sim-quarter', { values: [
+  { label: 'Coin::Penny', v: { c: 'Penny' } }, { label: 'Coin::Nickel', v: { c: 'Nickel' } }, { label: 'Coin::Dime', v: { c: 'Dime' } },
+  { label: 'Coin::Quarter(UsState::Alabama)', v: { c: 'Quarter', s: 'Alabama' } }, { label: 'Coin::Quarter(UsState::Alaska)', v: { c: 'Quarter', s: 'Alaska' } }], defaultVal: 4,
+  variants: { main: { label: 'Patterns that bind', code: ['match coin {', '    Coin::Penny => 1,', '    Coin::Nickel => 5,', '    Coin::Dime => 10,', '    Coin::Quarter(state) => {', '        println!("State quarter from {state:?}!");', '        25', '    }', '}'], arms: [
+    arm(1, 'Coin::Penny', '1', v => v.c === 'Penny', () => '1'), arm(2, 'Coin::Nickel', '5', v => v.c === 'Nickel', () => '5'), arm(3, 'Coin::Dime', '10', v => v.c === 'Dime', () => '10'),
+    arm(4, 'Coin::Quarter(state)', '{ println!("State quarter from {state:?}!"); 25 }', v => v.c === 'Quarter', () => '25', { bodyLine: 5, bind: v => ({ state: 'UsState::' + v.s }), out: (v) => [`State quarter from ${v.s}!`] })] } } });
+
+matchSim('sim-plus', { values: [{ label: 'Some(5)', v: { s: 5 } }, { label: 'None', v: { n: 1 } }, { label: 'Some(41)', v: { s: 41 } }, { label: 'Some(-1)', v: { s: -1 } }], variants: { main: { label: 'Listing 6-5', code: ['fn plus_one(x: Option<i32>) -> Option<i32> {', '    match x {', '        None => None,', '        Some(i) => Some(i + 1),', '    }', '}'], arms: [
+  arm(2, 'None', 'None', v => !!v.n, () => 'None'),
+  arm(3, 'Some(i)', 'Some(i + 1)', v => v.s !== undefined, (v, b) => `Some(${b.i + 1})`, { bind: v => ({ i: v.s }) })] } } });
+
+const dv = [3, 7, 9, 12].map(n => ({ label: String(n), v: n }));
+const d3 = arm(1, '3', 'add_fancy_hat()', v => v === 3, () => 'calls add_fancy_hat()');
+const d7 = arm(2, '7', 'remove_fancy_hat()', v => v === 7, () => 'calls remove_fancy_hat()');
+matchSim('sim-dice', { values: dv, defaultVal: 2, variants: {
+  other: { label: 'other => move_player(other)', code: ['match dice_roll {', '    3 => add_fancy_hat(),', '    7 => remove_fancy_hat(),', '    other => move_player(other),', '}'], arms: [d3, d7, arm(3, 'other', 'move_player(other)', () => true, (v) => `calls move_player(${v})`, { bind: v => ({ other: v }) })] },
+  reroll: { label: '_ => reroll()', code: ['match dice_roll {', '    3 => add_fancy_hat(),', '    7 => remove_fancy_hat(),', '    _ => reroll(),', '}'], arms: [d3, d7, arm(3, '_', 'reroll()', () => true, () => 'calls reroll()')] },
+  unit: { label: '_ => ()', code: ['match dice_roll {', '    3 => add_fancy_hat(),', '    7 => remove_fancy_hat(),', '    _ => (),', '}'], arms: [d3, d7, arm(3, '_', '()', () => true, () => '() : nothing happens')] },
+  first: { label: 'catch-all FIRST (bug)', warn: true, banner: 'The catch-all matches everything, so the arms after it can never run. Rust warns: <code>unreachable pattern</code>. Always put the catch-all <b>last</b>.', code: ['match dice_roll {', '    other => move_player(other),', '    3 => add_fancy_hat(),', '    7 => remove_fancy_hat(),', '}'],
+    arms: [arm(1, 'other', 'move_player(other)', () => true, (v) => `calls move_player(${v})`, { bind: v => ({ other: v }) }), arm(2, '3', 'add_fancy_hat()', v => v === 3, () => 'calls add_fancy_hat()'), arm(3, '7', 'remove_fancy_hat()', v => v === 7, () => 'calls remove_fancy_hat()')] }
+} });
+
+/* exhaustiveness checker */
+(function () {
+  const K = {
+    coin: { head: 'match coin {', arms: [['Coin::Penny', '1'], ['Coin::Nickel', '5'], ['Coin::Dime', '10'], ['Coin::Quarter', '25']], wild: '_ => 0,', type: 'Coin' },
+    opt: { head: 'match x {', arms: [['None', 'None'], ['Some(i)', 'Some(i + 1)']], wild: '_ => None,', type: 'Option<i32>' }
+  };
+  let kind = 'opt'; let on = new Set([1]); let wild = false;
+  function list(a) { const q = a.map(x => '`' + x + '`'); if (q.length === 1) return q[0]; if (q.length <= 3) return q.slice(0, -1).join(', ') + ' and ' + q[q.length - 1]; return q.slice(0, 3).join(', ') + ' and ' + (q.length - 3) + ' more'; }
+  function draw() {
+    const k = K[kind];
+    document.querySelectorAll('[data-ex]').forEach(b => b.classList.toggle('on', b.dataset.ex === kind));
+    $('exArms').innerHTML = k.arms.map((a, i) => `<label style="margin-right:12px"><input type="checkbox" data-i="${i}" ${on.has(i) ? 'checked' : ''}> <code>${esc(a[0])}</code></label>`).join('') + `<label><input type="checkbox" id="exWild" ${wild ? 'checked' : ''}> <code>_</code> catch-all</label>`;
+    const lines = [k.head].concat(k.arms.filter((a, i) => on.has(i)).map(a => `    ${a[0]} => ${a[1]},`));
+    if (wild) lines.push('    ' + k.wild); lines.push('}');
+    $('exCode').innerHTML = code(lines);
+    const missing = wild ? [] : k.arms.filter((a, i) => !on.has(i)).map(a => a[0]);
+    if (missing.length) {
+      const l = list(missing);
+      $('exOut').innerHTML = `<div class="err">error[E0004]: non-exhaustive patterns: ${esc(l)} not covered\n --> src/main.rs:3:15\n  |\n3 |         match ${kind === 'coin' ? 'coin' : 'x'} {\n  |               ^ pattern${missing.length > 1 ? 's' : ''} ${esc(l)} not covered\n  |\n  = note: the matched value is of type \`${esc(k.type)}\`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern</div><p>Rust even tells you <b>which</b> pattern you forgot. Matches must be <b>exhaustive</b>.</p>`;
+    } else $('exOut').innerHTML = `<div class="okbox"><b>Compiles.</b> Every possible value is handled${wild ? ' (the <code>_</code> catches whatever is left)' : ''}.${wild && k.arms.every((a, i) => on.has(i)) ? ' (Rust would warn that <code>_</code> is unreachable here.)' : ''}</div>`;
+    $('exArms').querySelectorAll('input[data-i]').forEach(c => c.onchange = () => { c.checked ? on.add(+c.dataset.i) : on.delete(+c.dataset.i); draw(); });
+    $('exWild').onchange = e => { wild = e.target.checked; draw(); };
+  }
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { kind = b.dataset.ex; on = new Set(kind === 'coin' ? [0, 1, 2, 3] : [1]); wild = false; draw(); });
+  draw();
+})();
+
+/* ===== if let ===== */
+(function () { /* 6-6 */
+  let v = 3;
+  function draw() {
+    document.querySelectorAll('[data-il]').forEach(b => b.classList.toggle('on', b.dataset.il === (v === null ? 'none' : 'some')));
+    const lit = v === null ? 'None' : 'Some(3u8)';
+    $('ilMatch').innerHTML = code([`let config_max = ${lit};`, 'match config_max {', '    Some(max) => println!("The maximum is configured to be {max}"),', '    _ => (),', '}'], [3]);
+    $('ilIf').innerHTML = code([`let config_max = ${lit};`, 'if let Some(max) = config_max {', '    println!("The maximum is configured to be {max}");', '}']);
+    const o = v === null ? '' : 'The maximum is configured to be 3';
+    $('ilOut').innerHTML = `<div class="console">${o || ' '}</div><p class="pic">${v === null ? 'None: nothing printed, in both versions.' : 'Some(3): the same line is printed by both versions.'}</p>`;
+  }
+  document.querySelectorAll('[data-il]').forEach(b => b.onclick = () => { v = b.dataset.il === 'none' ? null : 3; draw(); });
+  draw();
+})();
+
+(function () { /* coin count */
+  let coin = 'Penny';
+  function draw() {
+    document.querySelectorAll('[data-ic]').forEach(b => b.classList.toggle('on', b.dataset.ic === coin));
+    const q = coin === 'Quarter';
+    const lit = q ? 'Coin::Quarter(UsState::Alaska)' : 'Coin::Penny';
+    $('icMatch').innerHTML = code([`let coin = ${lit};`, 'let mut count = 0;', 'match coin {', '    Coin::Quarter(state) => println!("State quarter from {state:?}!"),', '    _ => count += 1,', '}'], [q ? 3 : 4]);
+    $('icIf').innerHTML = code([`let coin = ${lit};`, 'let mut count = 0;', 'if let Coin::Quarter(state) = coin {', '    println!("State quarter from {state:?}!");', '} else {', '    count += 1;', '}'], q ? [2, 3] : [4, 5]);
+    $('icOut').innerHTML = `<div class="console">${q ? 'State quarter from Alaska!' : ' '}</div><p>After running: <span class="depth">count = ${q ? 0 : 1}</span> (both versions). <code>else</code> is the same block as the <code>_</code> arm.</p>`;
+  }
+  document.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => { coin = b.dataset.ic; draw(); });
+  draw();
+})();
+
+(function () { /* let else */
+  const L = {
+    nested: { label: 'nested if let (6-7)', code: ['fn describe_state_quarter(coin: Coin) -> Option<String> {', '    if let Coin::Quarter(state) = coin {', '        if state.existed_in(1900) {', '            Some(format!("{state:?} is pretty old, for America!"))', '        } else {', '            Some(format!("{state:?} is relatively new."))', '        }', '    } else {', '        None', '    }', '}'], hot: { none: [1, 7, 8], old: [1, 2, 3], new: [1, 2, 4, 5] }, depth: 3, msg: 'Everything is pushed <b>inside</b> the <code>if let</code> body. With more work, the branches get hard to follow.' },
+    value: { label: 'if let gives a value (6-8)', code: ['fn describe_state_quarter(coin: Coin) -> Option<String> {', '    let state = if let Coin::Quarter(state) = coin {', '        state', '    } else {', '        return None;', '    };', '', '    if state.existed_in(1900) {', '        Some(format!("{state:?} is pretty old, for America!"))', '    } else {', '        Some(format!("{state:?} is relatively new."))', '    }', '}'], hot: { none: [1, 3, 4], old: [1, 2, 7, 8], new: [1, 2, 7, 9, 10] }, depth: 2, msg: 'Flatter, but one branch <b>produces a value</b> while the other <b>returns from the function</b>. A bit awkward to follow.' },
+    letelse: { label: 'let...else (6-9)', code: ['fn describe_state_quarter(coin: Coin) -> Option<String> {', '    let Coin::Quarter(state) = coin else {', '        return None;', '    };', '', '    if state.existed_in(1900) {', '        Some(format!("{state:?} is pretty old, for America!"))', '    } else {', '        Some(format!("{state:?} is relatively new."))', '    }', '}'], hot: { none: [1, 2], old: [1, 5, 6], new: [1, 5, 7, 8] }, depth: 2, msg: 'If the pattern matches, <code>state</code> is bound in the <b>outer</b> scope. If not, the <code>else</code> arm must <b>return</b>. The main body stays on the <b>happy path</b>.' }
+  };
+  const C = { none: { label: 'Coin::Penny', r: 'None' }, old: { label: 'Coin::Quarter(UsState::Alabama)', r: 'Some("Alabama is pretty old, for America!")' }, new: { label: 'Coin::Quarter(UsState::Alaska)', r: 'Some("Alaska is relatively new.")' } };
+  let v = 'letelse', c = 'new';
+  function draw() {
+    $('leSeg').innerHTML = Object.keys(L).map(k => `<button data-k="${k}" class="${k === v ? 'on' : ''}">${esc(L[k].label)}</button>`).join('');
+    $('leSeg').querySelectorAll('button').forEach(b => b.onclick = () => { v = b.dataset.k; draw(); });
+    $('leCoins').innerHTML = '<span class="pic" style="align-self:center">call with:</span> ' + Object.keys(C).map(k => `<button data-c="${k}" class="${k === c ? 'on' : ''}">${C[k].label}</button>`).join('');
+    $('leCoins').querySelectorAll('button').forEach(b => b.onclick = () => { c = b.dataset.c; draw(); });
+    $('leCode').innerHTML = code(L[v].code, L[v].hot[c]);
+    $('leOut').innerHTML = `<div class="okbox">Returns <code>${esc(C[c].r)}</code> <span class="pic">(the highlighted lines are the ones that ran)</span></div>`;
+    $('leMsg').innerHTML = `${L[v].msg} Deepest nesting of the result lines: <span class="depth">${L[v].depth} levels</span>`;
+  }
+  draw();
+})();
+
+classify('pickQuiz', [
+  { c: 'Handle every variant of Coin differently', a: 'match', why: '<code>match</code> makes you cover <b>all</b> cases.' },
+  { c: 'Only run code for Some(max); ignore None', a: 'iflet', why: '<code>if let</code> avoids the <code>_ =&gt; ()</code> boilerplate.' },
+  { c: 'Be reminded by the compiler when I add a new variant later', a: 'match', why: 'Exhaustive checking is what <code>match</code> gives you. <code>if let</code> gives that up.' },
+  { c: 'Return None early unless it is a Quarter, then keep using the state', a: 'letelse', why: '<code>let...else</code> binds <code>state</code> for the rest of the function and keeps the happy path flat.' }
+], [['match', 'match', 'green'], ['iflet', 'if let', 'sec'], ['letelse', 'let...else']], 'pickScore');
+
+/* ===== quiz ===== */
+classify('finalQuiz', [
+  { c: 'let x: i8 = 5;\nlet y: Option<i8> = Some(5);\nlet sum = x + y;', a: 'err', why: 'E0277: <code>i8 + Option&lt;i8&gt;</code>. Different types: convert the Option first.' },
+  { c: 'let absent_number: Option<i32> = None;', a: 'ok', why: 'The type annotation tells Rust what <code>T</code> is.' },
+  { c: 'let absent_number = None;', a: 'err', why: 'A bare <code>None</code> gives Rust no way to infer <code>T</code>: type annotations needed.' },
+  { c: 'match x {\n    Some(i) => Some(i + 1),\n}', a: 'err', why: 'E0004: pattern <code>None</code> not covered. Matches must be exhaustive.' },
+  { c: 'match x {\n    None => None,\n    Some(i) => Some(i + 1),\n}', a: 'ok', why: 'Both variants are covered.' },
+  { c: 'match dice_roll {\n    3 => add_fancy_hat(),\n    7 => remove_fancy_hat(),\n    other => move_player(other),\n}', a: 'ok', why: 'The catch-all <code>other</code> covers every remaining number.' },
+  { c: 'match dice_roll {\n    3 => add_fancy_hat(),\n    7 => remove_fancy_hat(),\n}', a: 'err', why: 'Not exhaustive: a <code>u8</code> has many other values. Add <code>other</code> or <code>_</code>.' },
+  { c: 'enum Message { Write(String) }\nlet m = Message::Write("hello");', a: 'err', why: 'Mismatched types: <code>Write</code> wants a <code>String</code>, but <code>"hello"</code> is a <code>&amp;str</code>. Use <code>String::from("hello")</code>.' },
+  { c: 'enum IpAddr { V4(u8, u8, u8, u8), V6(String) }\nlet home = IpAddr::V4(127, 0, 0, 1);', a: 'ok', why: 'Four <code>u8</code> values, exactly what <code>V4</code> holds.' },
+  { c: 'enum IpAddr { V4(u8, u8, u8, u8), V6(String) }\nlet home = IpAddr::V4(String::from("127.0.0.1"));', a: 'err', why: '<code>V4</code> holds four <code>u8</code>s, not a <code>String</code>.' },
+  { c: 'let config_max = Some(3u8);\nif let Some(max) = config_max {\n    println!("The maximum is {max}");\n}', a: 'ok', why: '<code>if let</code> handles one pattern and ignores the rest.' },
+  { c: 'let Coin::Quarter(state) = coin else {\n    println!("not a quarter");\n};', a: 'err', why: 'The <code>else</code> block of <code>let...else</code> must <b>leave</b> (for example <code>return</code>). It cannot just continue.' }
+], [['ok', 'Compiles', 'green'], ['err', 'Error', 'sec']], 'finalScore');
+
+/* Option: the two values */
+$('optTwo').innerHTML = '<div style="margin:6px 0">' + ev('Some', [{ v: '5', l: 'i32' }]) + ' a value is present</div><div style="margin:6px 0">' + ev('None', [], 'none') + ' no value (this replaces null)</div><p class="pic"><code>Some(5)</code> is <code>Option&lt;i32&gt;</code> and <code>Some(\'e\')</code> is <code>Option&lt;char&gt;</code>: different types.</p>';
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>

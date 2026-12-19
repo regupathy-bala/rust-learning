@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 1: Getting Started, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 1 additions ---------- */
+.term { background:#101418; color:#e6e6e6; border-radius:10px; padding:10px 12px; font:13px ui-monospace,SFMono-Regular,Menlo,monospace; height:320px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
+.term .pr { color:#7ee787; font-weight:700; } .term .cm2 { color:#79c0ff; } .term .er { color:#ff7b72; } .term .ok2 { color:#a5d6a7; } .term .dm { color:#8b949e; }
+.termin { display:flex; align-items:center; gap:6px; background:#0b0e12; border-radius:0 0 10px 10px; padding:6px 10px; margin-top:-4px; }
+.termin span { color:#7ee787; font:700 13px ui-monospace,monospace; }
+.termin input { flex:1; background:transparent; border:none; outline:none; color:#fff; font:13px ui-monospace,monospace; padding:4px; }
+.qc { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+.qc button { font:600 12px ui-monospace,monospace; border:2px solid #455a64; background:#fff; color:#37474f; border-radius:8px; padding:2px 8px; cursor:pointer; }
+.qc button:hover { background:#fff3e0; border-color:var(--rust); }
+.ftr { font:13px ui-monospace,monospace; line-height:1.5; }
+.ftr .nd { display:block; padding:0 6px; border-radius:6px; cursor:default; white-space:pre; }
+.ftr .nd.file { cursor:pointer; } .ftr .nd.file:hover { background:#fff3e0; }
+.ftr .nd.dir { color:#1565c0; font-weight:700; } .ftr .nd.hid { color:#9e9e9e; } .ftr .nd.exe { color:#2e7d32; font-weight:700; }
+.ftr .nd.new { background:#c8e6c9; animation:pop .4s; }
+.ftr .nd.sel { background:#ffd54f; }
+.task { display:flex; gap:8px; align-items:center; padding:2px 6px; font-size:14px; }
+.task .bx { width:18px; height:18px; border:2px solid #90a4ae; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; color:#fff; flex:none; }
+.task.done .bx { background:#2e7d32; border-color:#2e7d32; } .task.done { color:#2e7d32; }
+.tok2 { cursor:pointer; border-bottom:2px dotted #f9a825; padding:0 1px; }
+.tok2:hover, .tok2.on { background:rgba(249,168,37,.35); }
+.tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.tool { border:3px solid #455a64; border-radius:12px; padding:8px; text-align:center; background:#fff; cursor:pointer; font-weight:700; }
+.tool small { display:block; font-weight:400; color:#555; }
+.tool.on { border-color:var(--rust); background:#fff3e0; }
+.tool.root { border-color:var(--rust); background:#fff3e0; }
+.flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; margin:8px 0; }
+.flow .box { border:3px solid #455a64; border-radius:10px; padding:6px 12px; background:#fff; font:700 13px ui-monospace,monospace; text-align:center; }
+.flow .box.go { border-color:#2e7d32; background:#e8f5e9; } .flow .box.src { border-color:#f9a825; background:#fffde7; }
+.flow .ar { font-size:24px; color:var(--rust); font-weight:700; }
+.bar2 { height:16px; border-radius:8px; background:#90caf9; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+
+/* ---------- chapter 7 additions ---------- */
+.mtree ul { list-style:none; margin:0; padding-left:24px; border-left:2px dashed #b0bec5; }
+.mtree > ul { border-left:none; padding-left:0; }
+.mtree li { margin:2px 0; }
+.mn { display:inline-flex; align-items:center; gap:6px; margin:3px 0; padding:2px 10px; border:3px solid #455a64; border-radius:10px; background:#fff; font:700 13px ui-monospace,monospace; cursor:default; transition:background .3s; }
+.mn.click { cursor:pointer; }
+.mn.crate { border-color:var(--rust); background:#fff3e0; }
+.mn.mod { border-color:#1565c0; background:#e3f2fd; }
+.mn.fn { border-color:#2e7d32; background:#e8f5e9; }
+.mn.struct, .mn.enum { border-color:#6a1b9a; background:#f3e5f5; }
+.mn.file { border-color:#8d6e63; background:#fff8e1; }
+.mn.sel { box-shadow:0 0 0 4px #f9a825; }
+.mn.here { outline:3px solid #c4401f; outline-offset:2px; }
+.mn.pathhit { background:#c8e6c9; }
+.mn.pathbad { background:#ffcdd2; animation:shake .4s; }
+.mn .pubb { font:700 10px system-ui; background:#2e7d32; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .priv { font:700 10px system-ui; background:#90a4ae; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .rel { font:700 10px system-ui; background:#f9a825; color:#222; border-radius:8px; padding:0 6px; }
+.mn .hereb { font:700 10px system-ui; background:#c4401f; color:#fff; border-radius:8px; padding:0 6px; }
+.mn label.tg { font:700 11px system-ui; display:inline-flex; align-items:center; gap:3px; color:#2e7d32; cursor:pointer; }
+.pstep { display:flex; gap:10px; align-items:flex-start; border:3px solid #cfd8dc; border-radius:10px; padding:4px 10px; margin:5px 0; background:#fafafa; }
+.pstep.ok { border-color:#66bb6a; background:#e8f5e9; } .pstep.bad { border-color:#ef5350; background:#ffebee; }
+.pstep b.seg { font:700 13px ui-monospace,monospace; background:#fff; border:2px solid #455a64; border-radius:8px; padding:0 8px; white-space:nowrap; }
+.pstep .ic { font-weight:700; font-size:18px; }
+.fl { display:block; font:13px ui-monospace,monospace; padding:1px 8px; border-radius:6px; white-space:pre; }
+.fl.on { background:#ffd54f; font-weight:700; } .fl.new { background:#c8e6c9; font-weight:700; } .fl.bad { background:#ffcdd2; font-weight:700; }
+.fcard { border:2px solid var(--line); border-radius:10px; margin:6px 0; background:#fff; overflow:hidden; }
+.fcard > h5 { margin:0; padding:3px 10px; background:#fff3e0; font:700 12px ui-monospace,monospace; }
+.fcard.chg > h5 { background:#ffd54f; } .fcard.err > h5 { background:#ffcdd2; }
+.nest { border:3px solid var(--rust); border-radius:14px; padding:8px 10px 10px; background:#fff3e0; }
+.nest > b { font:700 13px system-ui; color:var(--rust); display:block; margin-bottom:4px; }
+.nest .nest { border-color:#1565c0; background:#e3f2fd; } .nest .nest > b { color:#1565c0; }
+.nest .nest .nest { border-color:#6a1b9a; background:#f3e5f5; } .nest .nest .nest > b { color:#6a1b9a; }
+.nest .nest .nest .nest { border-color:#2e7d32; background:#e8f5e9; } .nest .nest .nest .nest > b { color:#2e7d32; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.vgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.nm { display:inline-block; background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:0 10px; font:700 13px ui-monospace,monospace; margin:2px 3px; }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 1: Getting Started</h1>
+  <p>Install Rust, print "Hello, world!", then grow up with Cargo. Type real commands into a pretend terminal and watch the files appear.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch01-00-getting-started.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">Every journey starts somewhere. This chapter covers three things: <b>installing</b> Rust, writing a program that prints <b>Hello, world!</b>, and using <b>Cargo</b>, Rust's package manager and build system.</p>
+  <div class="card"><h3>The journey</h3><div id="jrPic"></div></div>
+  <div class="map">
+    <div class="card" data-tab-go="inst"><h3>Installation</h3><p><code>rustup</code>, the linker, checking your install, updating, docs.</p></div>
+    <div class="card" data-tab-go="hello"><h3>Hello, World!</h3><p>Anatomy of a program, <code>rustc</code>, and "ahead-of-time compiled".</p></div>
+    <div class="card" data-tab-go="cargo"><h3>Hello, Cargo!</h3><p>A terminal you can play with, <code>Cargo.toml</code>, debug vs release.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Which command?</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Command line notation</h3>
+    <p>Lines you type in a terminal start with <code>$</code>. You do <b>not</b> type the <code>$</code>: it is the prompt. Lines without <code>$</code> are the <b>output</b> of the previous command. PowerShell examples use <code>&gt;</code> instead.</p>
+    <div id="notQuiz"></div><div class="msgline" id="notScore"></div>
+  </div>
+</section>
+
+<!-- ======================= INSTALL ======================= -->
+<section id="p-inst" class="panel" hidden>
+  <h2>Installation</h2>
+  <p class="lead">The first step is to install Rust. You download it through <code>rustup</code>, a command line tool for managing Rust versions and associated tools. You need an internet connection.</p>
+
+  <div class="card">
+    <h3>1. Install</h3>
+    <div class="seg"><button data-os="unix" class="on">Linux / macOS</button><button data-os="win">Windows</button></div>
+    <div id="inSteps"></div>
+    <button class="btn" id="inRun">Run the installer (pretend)</button>
+    <div id="inOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. What is a linker?</h3>
+    <p>A <b>linker</b> is a program Rust uses to <b>join its compiled outputs into one file</b>.</p>
+    <div id="lkPic"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. What you get</h3>
+    <p>Click a tool.</p>
+    <div class="tools" id="tlGrid"></div>
+    <div class="msgline" id="tlMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Check, update, read the docs, uninstall</h3>
+    <div id="rtBtns"></div><div id="rtOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. Troubleshooting: is Rust on your PATH?</h3>
+    <p>If <code>rustc --version</code> does not work, check your <b>PATH</b> (the list of folders the shell searches for programs).</p>
+    <div class="seg" id="pathSeg"></div>
+    <label style="margin-left:10px"><input type="checkbox" id="pathOn" checked> Rust's folder is on the PATH</label>
+    <div class="two even"><div><div id="pathCmd"></div><div id="pathOut"></div></div><div id="pathRes"></div></div>
+    <p class="pic">The paths shown are illustrative. rustup normally puts the tools in a <code>.cargo/bin</code> folder in your home directory (my note, not stated in the book).</p>
+  </div>
+
+  <div class="card">
+    <h3>6. Working offline</h3>
+    <p>Some examples use packages beyond the standard library. Download them ahead of time (the book explains the commands later), then add <code>--offline</code> to <code>cargo</code> commands to use the cached copies. You can delete the <code>get-dependencies</code> folder afterwards.</p>
+    <div id="offCode"></div>
+    <div class="remember"><b>Editors:</b> the book makes no assumptions about your tools. Any text editor works, and many editors and IDEs have built-in Rust support (<code>rust-analyzer</code>).</div>
+  </div>
+</section>
+
+<!-- ======================= HELLO WORLD ======================= -->
+<section id="p-hello" class="panel" hidden>
+  <h2>Hello, World!</h2>
+  <p class="lead">Time for the traditional first program: print <code>Hello, world!</code> to the screen. Rust files end in <code>.rs</code>.</p>
+
+  <div class="card">
+    <h3>1. The anatomy of a Rust program (Listing 1-1)</h3>
+    <div id="anCode"></div>
+    <div class="msgline" id="anMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Break it, and read the compiler</h3>
+    <p>Each change shows what the compiler complains about. (The book only shows the working program, so the error wording here is approximate.)</p>
+    <div class="seg" id="muSeg"></div>
+    <div class="two even"><div id="muCode"></div><div id="muOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Compile, then run</h3>
+    <div class="seg"><button data-ho="unix" class="on">Linux / macOS</button><button data-ho="win">Windows</button></div>
+    <div id="cmpFlow"></div>
+    <div class="two even"><div id="cmpList"></div><div class="msgline" id="cmpNote"></div></div>
+    <div class="remember"><b>Remember:</b> <code>rustc main.rs</code> is like <code>gcc</code> or <code>clang</code>. After compiling successfully, Rust outputs a <b>binary executable</b>. You compile and run as <b>two separate steps</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Ahead-of-time compiled</h3>
+    <p>Send something to a friend. What do they need?</p>
+    <div class="seg"><button data-fr="exe" class="on">the executable (main)</button><button data-fr="src">the source file (main.rs)</button><button data-fr="script">a script (.py / .rb / .js)</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="frHas"> <span id="frLabel">friend has Rust installed</span></label>
+    <div id="frOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. A naming convention</h3>
+    <div id="nameQuiz"></div><div class="msgline" id="nameScore"></div>
+    <p class="pic">Where you keep your code does not matter to Rust. The book suggests a <code>projects</code> directory in your home directory. Compiling with <code>rustc</code> alone is fine for simple programs, but as projects grow you want to manage options and share code: that is Cargo's job.</p>
+  </div>
+</section>
+
+<!-- ======================= CARGO ======================= -->
+<section id="p-cargo" class="panel" hidden>
+  <h2>Hello, Cargo!</h2>
+  <p class="lead"><b>Cargo</b> is Rust's build system and package manager. It builds your code, downloads the libraries you depend on, and builds those too. Nearly every Rust project uses it.</p>
+
+  <div class="card">
+    <h3>1. Play with a terminal</h3>
+    <p>This is a <b>pretend</b> computer with a tiny file system. Type commands, or press the buttons. The tree shows new files lighting up green. Work down the checklist.</p>
+    <div class="seg" style="margin-right:10px"><button data-tos="unix" class="on">Linux / macOS</button><button data-tos="win">Windows</button></div>
+    <button class="btn sec" id="tmCreate">Create main.rs here</button><button class="btn sec" id="tmEdit">Edit the message in main.rs</button><button class="btn sec" id="tmReset">Reset</button>
+    <div class="two even" style="margin-top:6px">
+      <div>
+        <div class="term" id="tmOut"></div>
+        <div class="termin"><span id="tmPrompt"></span><input id="tmIn" type="text" placeholder="type a command and press Enter" autocomplete="off" spellcheck="false"></div>
+        <div class="qc" id="tmQuick"></div>
+      </div>
+      <div>
+        <h4>Files</h4><div class="ftr" id="tmTree"></div><div id="tmFile" style="margin-top:6px"></div>
+        <h4 style="margin-top:10px">Checklist</h4><div id="tmTasks"></div>
+      </div>
+    </div>
+    <div class="remember"><b>Things to notice:</b> <code>cargo run</code> only prints <i>Compiling</i> when the source changed. <code>cargo check</code> makes no executable. Run an old executable after editing the source and it still prints the <b>old</b> message until you rebuild.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. What <code>cargo new</code> creates</h3>
+    <div class="two even"><div id="lyTree"></div><div><h4>Cargo.toml (Listing 1-2). Click a line.</h4><div id="tmlCode"></div><div class="msgline" id="tmlMsg"></div></div></div>
+    <p>Cargo expects your source files in <code>src</code>. The top-level directory is for README files, license information, configuration files and anything else not related to your code: "a place for everything, and everything in its place". Starting a project without Cargo? Move the code into <code>src</code> and create a <code>Cargo.toml</code>: <code>cargo init</code> creates it for you.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Debug or release?</h3>
+    <div class="seg"><button data-pf="dbg" class="on">cargo build</button><button data-pf="rel">cargo build --release</button></div>
+    <div id="pfOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Cargo cheat sheet</h3>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>cargo new</code></td><td>Create a project</td></tr>
+      <tr><td><code>cargo build</code></td><td>Build it (output in <code>target/debug</code>)</td></tr>
+      <tr><td><code>cargo run</code></td><td>Build (if needed) and run in one step</td></tr>
+      <tr><td><code>cargo check</code></td><td>Check for errors without making an executable (much faster)</td></tr>
+      <tr><td><code>cargo build --release</code></td><td>Optimized build (output in <code>target/release</code>)</td></tr>
+    </table>
+    <p>The commands are the <b>same on every operating system</b>. To work on any existing project: <code>git clone example.org/someproject</code>, <code>cd someproject</code>, <code>cargo build</code>. Check Cargo is installed with <code>cargo --version</code>.</p>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Which command?</h2>
+  <p class="lead">Pick the right tool for each job.</p>
+  <div class="card"><div id="finalQuiz"></div><div class="msgline" id="finalScore"></div></div>
+  <div class="remember"><b>Summary:</b> install Rust with <code>rustup</code>, update it, open the local docs, write and run a Hello, world! program with <code>rustc</code>, then create and run a project with Cargo. Next in the book: a guessing game (Chapter 2).</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['inst', 'Installation'], ['hello', 'Hello, World!'], ['cargo', 'Hello, Cargo!'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 1 helpers ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|enum|impl|match|self|Self|pub|use|mod|as|crate|super)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str)$/.test(id) || /^[A-Z][A-Za-z0-9_]*$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const one = s => `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(s)}</span></div></div>`;
+/* shell lines: a leading "$ " is the prompt (you do not type it) */
+function shell(lines) {
+  return '<div class="code">' + lines.map(l => `<div class="ln"><span class="no"></span><span class="tx">${l.startsWith('$ ') || l.startsWith('> ') ? `<span class="cm">${esc(l.slice(0, 2))}</span><span class="st">${esc(l.slice(2))}</span>` : `<span class="cm">${esc(l)}</span>`}</span></div>`).join('') + '</div>';
+}
+function toml(lines, active) {
+  return '<div class="code">' + lines.map((l, i) => {
+    const t = /^\[.*\]$/.test(l) ? `<span class="kw">${esc(l)}</span>` : /^(\w+)\s*=\s*(.*)$/.test(l) ? l.replace(/^(\w+)(\s*=\s*)(.*)$/, (m, k, eq, v) => `${esc(k)}${eq}<span class="st">${esc(v)}</span>`) : esc(l);
+    return `<div class="ln${active && active.includes(i) ? ' on' : ''}" data-l="${i}"><span class="no">${i + 1}</span><span class="tx">${t || '&nbsp;'}</span></div>`;
+  }).join('') + '</div>';
+}
+/* multiple choice quiz: items {q, o:[...], a:index, why} */
+function mcq(mountId, items, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><div style="flex-basis:100%;font-weight:600">${it.q}</div>${it.o.map((o, k) => `<button class="btn ${k % 2 ? 'sec' : ''}" data-k="${k}">${o}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (+b.dataset.k === it.a) { el.classList.add('ok'); done.add(+el.dataset.i); m.className = 'm why'; m.innerHTML = it.why; el.querySelectorAll('button').forEach(x => x.disabled = true); score(); }
+      else { m.className = 'm hint'; m.textContent = 'Not quite. Try another.'; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    });
+  });
+  score();
+}
+
+/* ===== Overview: the journey ===== */
+$('jrPic').innerHTML = `<div class="flow">
+  <div class="box">install<br><small>rustup</small></div><span class="ar">&rarr;</span>
+  <div class="box src">write<br><small>main.rs</small></div><span class="ar">&rarr;</span>
+  <div class="box">compile<br><small>rustc main.rs</small></div><span class="ar">&rarr;</span>
+  <div class="box go">run<br><small>./main</small></div><span class="ar">&rarr;</span>
+  <div class="box" style="border-color:var(--rust);background:#fff3e0">grow up<br><small>cargo</small></div></div>`;
+
+/* ===== Install: OS steps ===== */
+(function () {
+  let os = 'unix', ran = false;
+  const U = [
+    ['Open a terminal and enter:', ["$ curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh"], 'The command downloads a script and starts the installation of <code>rustup</code>, which installs the latest stable version of Rust. You might be prompted for your password.'],
+    ['You also need a <b>linker</b>. It is likely you already have one. If you get linker errors, install a C compiler:', ['$ xcode-select --install   # macOS'], 'On <b>Linux</b>, install GCC or Clang according to your distribution (on Ubuntu, the <code>build-essential</code> package). A C compiler also helps because some common Rust packages depend on C code.']
+  ];
+  const W = [
+    ['Go to <b>https://www.rust-lang.org/tools/install</b> and follow the instructions.', [], 'At some point you will be prompted to install <b>Visual Studio</b>. It provides a <b>linker</b> and the native libraries needed to compile programs.'],
+    ['The rest of the book uses commands that work in both <b>cmd.exe</b> and <b>PowerShell</b>.', ['> rustc --version'], 'If there are specific differences, the book says which one to use.']
+  ];
+  function draw() {
+    document.querySelectorAll('[data-os]').forEach(b => b.classList.toggle('on', b.dataset.os === os));
+    const S = os === 'unix' ? U : W;
+    $('inSteps').innerHTML = S.map((s, i) => `<div class="pstep"><b class="seg">${i + 1}</b><div style="flex:1"><div>${s[0]}</div>${s[1].length ? shell(s[1]) : ''}<div class="pic">${s[2]}</div></div></div>`).join('');
+    $('inOut').innerHTML = os === 'unix' ? (ran ? '<div class="console">info: downloading installer ...\nRust is installed now. Great!</div>' : '') : '';
+    $('inRun').style.display = os === 'unix' ? '' : 'none';
+  }
+  document.querySelectorAll('[data-os]').forEach(b => b.onclick = () => { os = b.dataset.os; ran = false; draw(); });
+  $('inRun').onclick = () => { ran = true; draw(); };
+  draw();
+})();
+
+/* ===== Install: what rustup gives you ===== */
+(function () {
+  const T = {
+    rustup: ['rustup', 'the installer and manager', 'A command line tool for <b>managing Rust versions and associated tools</b>. It installs the latest stable Rust, updates it (<code>rustup update</code>) and removes it (<code>rustup self uninstall</code>).'],
+    rustc: ['rustc', 'the compiler', 'Turns your <code>.rs</code> source file into an executable. You ran it as <code>rustc main.rs</code>. Similar to <code>gcc</code> or <code>clang</code> if you come from C or C++.'],
+    cargo: ['cargo', 'build system + package manager', 'Builds your code, downloads the libraries it depends on (<b>dependencies</b>) and builds them too. Comes installed with Rust. Most Rustaceans use it for every project.'],
+    rustfmt: ['rustfmt', 'the formatter', 'An automatic formatter that puts your code in the standard style. Included with the standard Rust distribution, so it should already be installed.'],
+    docs: ['local docs', 'offline documentation', 'Run <code>rustup doc</code> to open a local copy of the documentation in your browser. Use the API docs any time you are unsure what a standard library type or function does.']
+  };
+  let cur = 'rustup';
+  function draw() {
+    $('tlGrid').innerHTML = Object.keys(T).map(k => `<div class="tool ${k === 'rustup' ? 'root' : ''} ${k === cur ? 'on' : ''}" data-k="${k}">${T[k][0]}<small>${T[k][1]}</small></div>`).join('');
+    $('tlGrid').querySelectorAll('.tool').forEach(e => e.onclick = () => { cur = e.dataset.k; draw(); });
+    $('tlMsg').innerHTML = T[cur][2];
+  }
+  draw();
+})();
+
+/* ===== Install: linker picture ===== */
+$('lkPic').innerHTML = `<div class="flow"><div class="box src">your code<br><small>compiled</small></div><div class="box src">more compiled<br><small>pieces</small></div><div class="box src">libraries<br><small>(some are C code)</small></div><span class="ar">&rarr;</span><div class="box" style="border-color:var(--rust)">linker</div><span class="ar">&rarr;</span><div class="box go">one executable<br><small>file</small></div></div>`;
+
+/* ===== Install: check, update, uninstall, docs ===== */
+(function () {
+  const C = {
+    ver: ['$ rustc --version', 'rustc x.y.z (abcabcabc yyyy-mm-dd)', 'You should see the version number, commit hash, and commit date for the latest stable release. If you see this, Rust is installed successfully!'],
+    upd: ['$ rustup update', '(rustup downloads the newest stable release and installs it)', 'Once Rust is installed via <code>rustup</code>, updating is one command. Output (illustrative here) varies by version.'],
+    doc: ['$ rustup doc', '(opens the local documentation in your browser)', 'The installation includes a local copy of the documentation so you can read it <b>offline</b>.'],
+    un: ['$ rustup self uninstall', '(removes Rust and rustup)', 'Removes <b>both</b> Rust and <code>rustup</code> itself.']
+  };
+  $('rtBtns').innerHTML = Object.keys(C).map(k => `<button class="btn${k === 'un' ? ' sec' : ''}" data-k="${k}">${esc(C[k][0].slice(2))}</button>`).join('');
+  $('rtBtns').querySelectorAll('button').forEach(b => b.onclick = () => { const c = C[b.dataset.k]; $('rtOut').innerHTML = `<div class="term" style="height:auto;min-height:60px"><span class="pr">$ </span>${esc(c[0].slice(2))}\n${esc(c[1])}</div><div class="msgline">${c[2]}</div>`; });
+  $('rtOut').innerHTML = '<span class="pic">Press a command.</span>';
+})();
+
+/* ===== Install: PATH troubleshooting ===== */
+(function () {
+  const SH = {
+    unix: ['Linux / macOS', '$ echo $PATH', '/usr/local/bin:/usr/bin:/bin', '/home/you/.cargo/bin', ':'],
+    cmd: ['Windows CMD', '> echo %PATH%', 'C:\\Windows\\system32;C:\\Windows', 'C:\\Users\\you\\.cargo\\bin', ';'],
+    ps: ['PowerShell', '> echo $env:Path', 'C:\\Windows\\system32;C:\\Windows', 'C:\\Users\\you\\.cargo\\bin', ';']
+  };
+  let sh = 'unix', on = true;
+  function draw() {
+    const s = SH[sh];
+    $('pathSeg').innerHTML = Object.keys(SH).map(k => `<button data-k="${k}" class="${k === sh ? 'on' : ''}">${SH[k][0]}</button>`).join('');
+    $('pathSeg').querySelectorAll('button').forEach(b => b.onclick = () => { sh = b.dataset.k; draw(); });
+    $('pathCmd').innerHTML = shell([s[1]]);
+    $('pathOut').innerHTML = `<div class="console">${esc(s[2])}${on ? esc(s[4]) + '<span style="background:#2e7d32;color:#fff;padding:0 4px;border-radius:4px">' + esc(s[3]) + '</span>' : ''}</div>`;
+    $('pathRes').innerHTML = on ? `<div class="okbox">The shell can find <code>rustc</code>:<br><code>$ rustc --version</code> &rarr; <b>rustc x.y.z (abcabcabc yyyy-mm-dd)</b></div>` : `<div class="err">${sh === 'unix' ? 'zsh: command not found: rustc' : "'rustc' is not recognized as an internal or external command, operable program or batch file."}</div><p>If <code>rustc --version</code> prints nothing useful, check that Rust is in your <b>PATH</b>. If that is correct and Rust still does not work, ask the community (the book links to the community page).</p>`;
+  }
+  $('pathOn').onchange = () => { on = $('pathOn').checked; draw(); };
+  draw();
+})();
+
+classify('notQuiz', [
+  { c: '$ rustc --version', a: 'type', why: 'Lines that start with <code>$</code> are commands you enter. Do <b>not</b> type the <code>$</code>: it is the prompt.' },
+  { c: 'rustc x.y.z (abcabcabc yyyy-mm-dd)', a: 'out', why: 'No <code>$</code> at the start: this is the <b>output</b> of the previous command.' },
+  { c: '> echo $env:Path', a: 'type', why: 'PowerShell-specific examples use <code>&gt;</code> instead of <code>$</code>. Still a command to enter (without the <code>&gt;</code>).' },
+  { c: 'Rust is installed now. Great!', a: 'out', why: 'Output printed by the installer when it succeeds.' }
+], [['type', 'A command I type', 'green'], ['out', 'Output', 'sec']], 'notScore');
+
+/* ===== Install: working offline ===== */
+$('offCode').innerHTML = shell(['$ cargo new get-dependencies', '$ cd get-dependencies', '$ cargo add rand@0.10.1 trpl@0.2.0']);
+
+/* ===== Hello World: anatomy ===== */
+(function () {
+  const T = {
+    fn: ['fn', 'Keyword that <b>declares a function</b>.'],
+    main: ['main', 'The name <code>main</code> is special: it is <b>always the first code that runs</b> in every executable Rust program.'],
+    paren: ['()', 'The parameter list. Here <code>main</code> has <b>no parameters</b> and returns nothing. If there were parameters, they would go inside the parentheses.'],
+    brace: ['{ }', 'The function body. Rust <b>requires curly brackets around all function bodies</b>. Good style: opening bracket on the same line as the declaration, with one space between. <code>rustfmt</code> can format this for you.'],
+    macro: ['println!', 'Calls a Rust <b>macro</b>. The <b>!</b> is the clue: without it you would be calling a normal function named <code>println</code>. Macros are code that generates code (Chapter 20) and do not always follow the same rules as functions.'],
+    str: ['"Hello, world!"', 'The <b>string</b> we pass as an argument to <code>println!</code>. It is printed to the screen.'],
+    semi: [';', 'Ends this <b>expression</b> so the next one can begin. Most lines of Rust code end with a semicolon.']
+  };
+  const t = (k, txt) => `<span class="tok2" data-k="${k}">${txt}</span>`;
+  $('anCode').innerHTML = `<div class="code"><div class="ln"><span class="no">1</span><span class="tx">${t('fn', '<span class="kw">fn</span>')} ${t('main', 'main')}${t('paren', '()')} ${t('brace', '{')}</span></div><div class="ln"><span class="no">2</span><span class="tx">    ${t('macro', '<span class="mac">println!</span>')}(${t('str', '<span class="st">"Hello, world!"</span>')})${t('semi', ';')}</span></div><div class="ln"><span class="no">3</span><span class="tx">${t('brace', '}')}</span></div></div>`;
+  $('anCode').querySelectorAll('.tok2').forEach(e => e.onclick = () => { const x = T[e.dataset.k]; $('anCode').querySelectorAll('.tok2').forEach(y => y.classList.toggle('on', y.dataset.k === e.dataset.k)); $('anMsg').innerHTML = `<b>${esc(x[0])}</b>: ${x[1]}`; });
+  $('anMsg').innerHTML = 'Click any underlined piece of the program.';
+})();
+
+/* ===== Hello World: break it ===== */
+(function () {
+  const V = {
+    ok: { label: 'the program', code: ['fn main() {', '    println!("Hello, world!");', '}'], out: 'Hello, world!' },
+    nomac: { label: 'println without !', code: ['fn main() {', '    println("Hello, world!");', '}'], hot: [1], err: 'error[E0423]: expected function, found macro `println`\n --> main.rs:2:5\n  |\n2 |     println("Hello, world!");\n  |     ^^^^^^^ not a function\n  |\nhelp: use `!` to invoke the macro\n  |\n2 |     println!("Hello, world!");\n  |            +', why: 'Without the <code>!</code> Rust thinks you are calling a <b>function</b> called <code>println</code>, but it is a macro.' },
+    rename: { label: 'rename main to start', code: ['fn start() {', '    println!("Hello, world!");', '}'], hot: [0], err: 'error[E0601]: `main` function not found in crate `main`\n  |\n  = note: consider adding a `main` function to `main.rs`', why: '<code>main</code> is the special function that runs first. Without it, there is no entry point.' },
+    nosemi: { label: 'missing ; between two lines', code: ['fn main() {', '    println!("Hello")', '    println!("world");', '}'], hot: [1], err: 'error: expected `;`, found `println`\n --> main.rs:2:22\n  |\n2 |     println!("Hello")\n  |                      ^ help: add `;` here\n3 |     println!("world");\n  |     ------- unexpected token', why: 'The semicolon says "this expression is over, the next one can begin".' },
+    nobrace: { label: 'no curly brackets', code: ['fn main()', '    println!("Hello, world!");'], hot: [0, 1], err: 'error: expected one of `->`, `where`, or `{`, found `println`\n --> main.rs:2:5\n  |\n1 | fn main()\n  |          - expected one of `->`, `where`, or `{`\n2 |     println!("Hello, world!");\n  |     ^^^^^^^ unexpected token', why: 'Rust requires curly brackets around <b>all</b> function bodies.' },
+    param: { label: 'give main a parameter', code: ['fn main(x: i32) {', '    println!("Hello, world!");', '}'], hot: [0], err: 'error[E0580]: `main` function has wrong type\n --> main.rs:1:1\n  |\n1 | fn main(x: i32) {\n  | ^^^^^^^^^^^^^^^ incorrect number of function parameters\n  |\n  = note: expected signature `fn()`\n             found signature `fn(i32)`', why: 'The book\'s <code>main</code> has no parameters and returns nothing.' }
+  };
+  let cur = 'ok';
+  function draw() {
+    const v = V[cur];
+    $('muSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('muSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $('muCode').innerHTML = code(v.code, v.hot || []);
+    $('muOut').innerHTML = v.err ? `<div class="err">${esc(v.err)}</div><p>${v.why}</p>` : `<div class="okbox"><b>Compiles.</b></div><div class="console">${esc(v.out)}</div>`;
+  }
+  draw();
+})();
+
+/* ===== Hello World: compile, then run ===== */
+(function () {
+  let os = 'unix';
+  function draw() {
+    document.querySelectorAll('[data-ho]').forEach(b => b.classList.toggle('on', b.dataset.ho === os));
+    const w = os === 'win';
+    $('cmpFlow').innerHTML = `<div class="flow"><div class="box src">main.rs<br><small>source code</small></div><span class="ar">&rarr;</span><div class="box">${w ? '&gt; rustc main.rs' : '$ rustc main.rs'}<br><small>compile</small></div><span class="ar">&rarr;</span><div class="box go">${w ? 'main.exe' : 'main'}<br><small>executable</small></div>${w ? '<div class="box">main.pdb<br><small>debugging info</small></div>' : ''}<span class="ar">&rarr;</span><div class="box">${w ? '&gt; .\\main' : '$ ./main'}<br><small>run</small></div><span class="ar">&rarr;</span><div class="box go">Hello, world!</div></div>`;
+    $('cmpList').innerHTML = shell(w ? ['> rustc main.rs', '> .\\main', 'Hello, world!', '', '> dir /B', 'main.exe', 'main.pdb', 'main.rs'] : ['$ rustc main.rs', '$ ./main', 'Hello, world!', '', '$ ls', 'main  main.rs']);
+    $('cmpNote').innerHTML = w ? 'On Windows you get the executable <code>main.exe</code> and, with CMD, a <code>main.pdb</code> file with debugging information. (PowerShell lists the same three files.)' : 'On Linux and macOS you see two files: the source <code>main.rs</code> and the executable <code>main</code>.';
+  }
+  document.querySelectorAll('[data-ho]').forEach(b => b.onclick = () => { os = b.dataset.ho; draw(); });
+  draw();
+})();
+
+/* ===== Hello World: ahead-of-time compiled ===== */
+(function () {
+  let what = 'exe';
+  const W = {
+    exe: { label: 'the executable (main)', need: 'nothing', f: has => ({ ok: true, t: 'Your friend runs <code>./main</code> and sees <b>Hello, world!</b> It was <b>compiled ahead of time</b>, so Rust is not needed.' }) },
+    src: { label: 'the source file (main.rs)', need: 'Rust', f: has => has ? { ok: true, t: 'They have Rust, so they must <b>compile first</b> (<code>rustc main.rs</code>) and then run it: two steps.' } : { ok: false, t: 'They cannot run a <code>.rs</code> file without a Rust compiler.' } },
+    script: { label: 'a script (.py / .rb / .js)', need: 'an interpreter', f: has => has ? { ok: true, t: 'With the interpreter installed, <b>one command</b> compiles and runs it.' } : { ok: false, t: 'They need a Python, Ruby or JavaScript implementation installed. That is the trade-off for needing only one command.' } }
+  };
+  function draw() {
+    document.querySelectorAll('[data-fr]').forEach(b => b.classList.toggle('on', b.dataset.fr === what));
+    const has = $('frHas').checked, r = W[what].f(has);
+    $('frLabel').textContent = what === 'exe' ? 'friend has Rust installed' : what === 'src' ? 'friend has Rust installed' : 'friend has the interpreter installed';
+    $('frOut').innerHTML = `<div class="${r.ok ? 'okbox' : 'err'}"><b>${r.ok ? 'Works.' : 'Does not work.'}</b> ${r.t}</div>`;
+  }
+  document.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { what = b.dataset.fr; draw(); });
+  $('frHas').onchange = draw; draw();
+})();
+
+mcq('nameQuiz', [
+  { q: 'Which file name follows the Rust convention for a multi-word file?', o: ['helloworld.rs', 'hello_world.rs', 'HelloWorld.rs'], a: 1, why: 'Rust files always end in <code>.rs</code>, and when a name has more than one word the convention is an <b>underscore</b>: <code>hello_world.rs</code>.' }
+], 'nameScore');
+
+/* ===== Cargo terminal simulator ===== */
+(function () {
+  const MAIN = msg => `fn main() {\n    println!("${msg}");\n}`;
+  const TOML = n => `[package]\nname = "${n}"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]`;
+  const LOCK = n => `# This file is automatically @generated by Cargo.\n# It is not intended for manual editing.\nversion = 4\n\n[[package]]\nname = "${n}"\nversion = "0.1.0"`;
+  const MSGS = ['Hello, world!', 'Hello, Rust!'];
+  let T = null;
+  const D = () => ({ t: 'd', c: {} });
+  function fresh() {
+    const os = T ? T.os : 'unix';
+    T = { os, fs: { t: 'd', c: { projects: D() } }, cwd: ['projects'], lines: [], done: new Set(), fresh: new Set(), sel: null };
+    T.lines.push({ c: 'dm', t: 'A tiny pretend computer. Type a command or press a button, and follow the checklist.' });
+  }
+  const win = () => T.os === 'win';
+  const dirAt = arr => { let n = T.fs; for (const x of arr) { if (!n.c[x]) return null; n = n.c[x]; } return n; };
+  const here = () => dirAt(T.cwd);
+  const pstr = () => '~/' + T.cwd.join('/');
+  const prompt = () => pstr() + (win() ? ' >' : ' $');
+  const out = (c, t) => T.lines.push({ c, t });
+  const put = (dirNode, arr, name, node) => { dirNode.c[name] = node; T.fresh.add(arr.concat(name).join('/')); };
+  function ensureDir(dirNode, arr, name) { if (!dirNode.c[name]) put(dirNode, arr, name, D()); return dirNode.c[name]; }
+  function cargoRoot() { for (let i = T.cwd.length; i >= 1; i--) { const n = dirAt(T.cwd.slice(0, i)); if (n.c['Cargo.toml']) return { dir: n, arr: T.cwd.slice(0, i) }; } return null; }
+  function exeFiles(dirNode, arr, name, msg) { if (win()) { put(dirNode, arr, name + '.exe', { t: 'x', msg }); put(dirNode, arr, name + '.pdb', { t: 'f', txt: '(debugging information)' }); } else put(dirNode, arr, name, { t: 'x', msg }); }
+
+  function cmdCargo(a) {
+    const sub = a[1], rel = a.includes('--release');
+    if (sub === '--version') return out('o', 'cargo x.y.z (abcabcabc yyyy-mm-dd)');
+    if (sub === 'new') {
+      const name = a[2]; if (!name) return out('er', 'error: the following required arguments were not provided: <PATH>');
+      if (here().c[name]) return out('er', `error: destination \`${pstr()}/${name}\` already exists`);
+      const d = D(); put(here(), T.cwd, name, d); const arr = T.cwd.concat(name);
+      put(d, arr, 'Cargo.toml', { t: 'f', txt: TOML(name) });
+      const s = D(); put(d, arr, 'src', s); put(s, arr.concat('src'), 'main.rs', { t: 'f', txt: MAIN(MSGS[0]), main: true });
+      put(d, arr, '.gitignore', { t: 'f', txt: '/target' }); put(d, arr, '.git', D());
+      d.meta = { name, msg: MSGS[0], ver: 0, dbg: null, rel: null, chk: -1, once: false };
+      T.done.add('new'); return out('o', `     Created binary (application) \`${name}\` package`);
+    }
+    const r = cargoRoot();
+    if (!['build', 'run', 'check'].includes(sub)) return out('er', `error: no such command: \`${sub || ''}\``);
+    if (!r) return out('er', `error: could not find \`Cargo.toml\` in \`${pstr()}\` or any parent directory`);
+    const m = r.dir.meta, name = m.name, key = rel ? 'rel' : 'dbg';
+    const tgt = ensureDir(r.dir, r.arr, 'target'), prof = ensureDir(tgt, r.arr.concat('target'), rel ? 'release' : 'debug');
+    const profArr = r.arr.concat('target', rel ? 'release' : 'debug');
+    if (!r.dir.c['Cargo.lock']) put(r.dir, r.arr, 'Cargo.lock', { t: 'f', txt: LOCK(name) });
+    if (sub === 'check') {
+      if (m.chk === m.ver) out('o', '    Finished dev [unoptimized + debuginfo] target(s) in 0.00 secs');
+      else { out('o', `   Checking ${name} v0.1.0 (file:///projects/${name})`); out('o', '    Finished dev [unoptimized + debuginfo] target(s) in 0.32 secs'); m.chk = m.ver; }
+      T.done.add('check'); return out('dm', '(no executable was produced: check only looks for errors, so it is fast)');
+    }
+    const up = m[key] && m[key].ver === m.ver;
+    let first = !m.once;
+    if (!up) {
+      out('o', `   Compiling ${name} v0.1.0 (file:///projects/${name})`);
+      if (m[key]) T.done.add('rebuild');
+      m[key] = { ver: m.ver, msg: m.msg }; m.once = true;
+      exeFiles(prof, profArr, name, m.msg);
+    }
+    const t = !up ? (first ? '2.85' : '0.33') : '0.00';
+    out('o', rel ? `    Finished release [optimized] target(s) in ${t} secs` : `    Finished dev [unoptimized + debuginfo] target(s) in ${t} secs`);
+    if (rel) T.done.add('release'); else if (sub === 'build') T.done.add('build');
+    if (sub === 'run') { out('o', `     Running \`target/${rel ? 'release' : 'debug'}/${name}\``); out('ok2', m[key].msg); T.done.add('run'); }
+  }
+  function execPath(tok) {
+    const p = tok.replace(/\\/g, '/').replace(/^\.\//, '').split('/').filter(Boolean);
+    let n = here(), i = 0;
+    for (; i < p.length - 1; i++) { n = n && n.c && n.c[p[i]]; if (!n) break; }
+    const last = p[p.length - 1], f = n && n.c && (n.c[last] || n.c[last + '.exe']);
+    return f;
+  }
+  function run(raw) {
+    const cmd = raw.trim(); if (!cmd) return;
+    T.lines.push({ c: 'pr', t: prompt() + ' ' }); T.lines[T.lines.length - 1].cmd = cmd;
+    T.fresh = new Set();
+    const a = cmd.split(/\s+/), c = a[0];
+    if (c === 'ls' || (win() && c === 'dir')) {
+      const n = here(); const names = Object.keys(n.c).filter(x => !x.startsWith('.')).sort();
+      out('o', win() && c === 'dir' ? names.join('\n') : names.join('  '));
+    } else if (c === 'mkdir') {
+      if (!a[1]) out('er', 'mkdir: missing operand'); else if (here().c[a[1]]) out('er', `mkdir: cannot create directory '${a[1]}': File exists`);
+      else { put(here(), T.cwd, a[1], D()); if (a[1] === 'hello_world') T.done.add('mkdir'); }
+    } else if (c === 'cd') {
+      const target = (a[1] || '~').replace(/\\/g, '/'); let arr = target.startsWith('~') ? [] : T.cwd.slice();
+      const segs = target.replace(/^~\/?/, '').split('/').filter(Boolean); let ok = true;
+      if (target === '~') arr = [];
+      segs.forEach(s => { if (!ok) return; if (s === '..') arr.pop(); else if (s !== '.') { const nd = dirAt(arr); if (nd && nd.c[s] && nd.c[s].t === 'd') arr.push(s); else ok = false; } });
+      if (!ok) out('er', `cd: no such file or directory: ${a[1]}`); else { T.cwd = arr.length ? arr : ['projects']; if (arr.length === 0) out('dm', '(this demo keeps you inside ~/projects)'); if (a[1] === 'hello_world') T.done.add('cd'); }
+    } else if (c === 'rustc') {
+      if (a[1] === '--version') out('o', 'rustc x.y.z (abcabcabc yyyy-mm-dd)');
+      else if (a[1] !== 'main.rs') out('er', `error: couldn't read \`${a[1] || ''}\`: No such file or directory (os error 2)`);
+      else {
+        const d = here(); if (!d.c['main.rs']) out('er', "error: couldn't read `main.rs`: No such file or directory (os error 2)");
+        else { exeFiles(d, T.cwd, 'main', d.meta.msg); d.meta.built = d.meta.ver; T.done.add('rustc'); out('dm', '(rustc prints nothing when it succeeds. Run ls to see the new executable.)'); }
+      }
+    } else if (c === 'cargo') cmdCargo(a);
+    else if (/^(\.[\/\\]|[\w-]+[\/\\])/.test(c) || c.startsWith('./') || c.startsWith('.\\')) {
+      const f = execPath(c);
+      if (!f) out('er', `${win() ? 'The system cannot find the path specified.' : 'zsh: no such file or directory: ' + c}`);
+      else if (f.t !== 'x') out('er', `${c}: permission denied`);
+      else { out('ok2', f.msg); if (/main(\.exe)?$/.test(c)) T.done.add('runmain'); }
+    } else out('er', `${win() ? "'" + c + "' is not recognized as an internal or external command" : 'zsh: command not found: ' + c}`);
+    draw();
+  }
+  function project() {
+    const r = cargoRoot(); if (r) return { dir: r.dir, arr: r.arr, cargo: true };
+    const d = here(); if (d.c['main.rs']) return { dir: d, arr: T.cwd, cargo: false }; return null;
+  }
+  function createMain() {
+    const d = here(); if (d.c['main.rs'] || d.c['Cargo.toml']) { out('dm', '(main.rs already exists here, or this is a Cargo project)'); return draw(); }
+    put(d, T.cwd, 'main.rs', { t: 'f', txt: MAIN(MSGS[0]) }); d.meta = { msg: MSGS[0], ver: 0, built: -1 };
+    if (T.cwd[T.cwd.length - 1] === 'hello_world') T.done.add('file'); out('dm', '[editor] created main.rs (Listing 1-1)'); draw();
+  }
+  function edit() {
+    const p = project(); if (!p) { out('dm', '[editor] no main.rs here. Create one, or cd into a project.'); return draw(); }
+    const m = p.dir.meta; m.msg = m.msg === MSGS[0] ? MSGS[1] : MSGS[0]; m.ver++;
+    const f = p.cargo ? p.dir.c.src.c['main.rs'] : p.dir.c['main.rs']; f.txt = MAIN(m.msg);
+    T.fresh = new Set([p.arr.concat(p.cargo ? ['src', 'main.rs'] : ['main.rs']).join('/')]);
+    out('dm', `[editor] saved main.rs: it now prints "${m.msg}"`); draw();
+  }
+  function tree(n, arr, ind, acc) {
+    Object.keys(n.c).sort((x, y) => (n.c[y].t === 'd') - (n.c[x].t === 'd') || (x < y ? -1 : 1)).forEach(k => {
+      const c = n.c[k], p = arr.concat(k), key = p.join('/'), cls = ['nd', c.t === 'd' ? 'dir' : c.t === 'x' ? 'exe' : 'file', k.startsWith('.') ? 'hid' : '', T.fresh.has(key) ? 'new' : '', T.sel === key ? 'sel' : ''].join(' ');
+      acc.push(`<span class="${cls}" data-k="${esc(key)}">${'  '.repeat(ind)}${c.t === 'd' ? '&#9660; ' : '&bull; '}${esc(k)}${c.t === 'd' ? '/' : ''}</span>`);
+      if (c.t === 'd') tree(c, p, ind + 1, acc);
+    });
+    return acc;
+  }
+  function fileAt(key) { let n = T.fs; for (const x of key.split('/')) { n = n && n.c && n.c[x]; } return n; }
+  const TASKS = [['mkdir', 'Make a folder: mkdir hello_world'], ['cd', 'Go inside: cd hello_world'], ['file', 'Create main.rs (button)'], ['rustc', 'Compile it: rustc main.rs'], ['runmain', 'Run it: ./main (or .\\main)'], ['new', 'Create a Cargo project: cargo new hello_cargo'], ['build', 'cd hello_cargo, then cargo build'], ['run', 'cargo run'], ['rebuild', 'Edit the message, then cargo run: it rebuilds'], ['check', 'cargo check (no executable)'], ['release', 'cargo build --release']];
+  function draw() {
+    document.querySelectorAll('[data-tos]').forEach(b => b.classList.toggle('on', b.dataset.tos === T.os));
+    $('tmOut').innerHTML = T.lines.map(l => l.cmd !== undefined ? `<span class="pr">${esc(l.t)}</span><span class="cm2">${esc(l.cmd)}</span>\n` : `<span class="${l.c}">${esc(l.t)}</span>\n`).join('');
+    $('tmOut').scrollTop = $('tmOut').scrollHeight;
+    $('tmPrompt').textContent = pstr() + (win() ? ' >' : ' $');
+    $('tmTree').innerHTML = '<span class="nd dir">&#9660; ~/projects/</span>' + tree(dirAt(['projects']), ['projects'], 1, []).join('');
+    $('tmTree').querySelectorAll('.nd.file,.nd.exe').forEach(e => e.onclick = () => { T.sel = e.dataset.k; draw(); });
+    const f = T.sel && fileAt(T.sel);
+    $('tmFile').innerHTML = f ? `<div class="fcard"><h5>${esc(T.sel)}</h5><div class="code"><div class="ln"><span class="tx">${f.t === 'x' ? '(compiled executable: machine code, not text)' : esc(f.txt)}</span></div></div></div>` : '<span class="pic">Click a file to see its contents.</span>';
+    $('tmTasks').innerHTML = TASKS.map(([k, t]) => `<div class="task ${T.done.has(k) ? 'done' : ''}"><span class="bx">${T.done.has(k) ? '&#10003;' : ''}</span>${esc(t)}</div>`).join('');
+  }
+  const QUICK = ['ls', 'mkdir hello_world', 'cd hello_world', 'rustc main.rs', './main', 'cd ..', 'cargo new hello_cargo', 'cd hello_cargo', 'cargo build', './target/debug/hello_cargo', 'cargo run', 'cargo check', 'cargo build --release', 'rustc --version', 'cargo --version'];
+  $('tmQuick').innerHTML = QUICK.map(q => `<button>${esc(q)}</button>`).join('');
+  $('tmQuick').querySelectorAll('button').forEach(b => b.onclick = () => run(win() ? b.textContent.replace('./main', '.\\main').replace('./target/debug/hello_cargo', '.\\target\\debug\\hello_cargo') : b.textContent));
+  $('tmIn').onkeydown = e => { if (e.key === 'Enter') { run($('tmIn').value); $('tmIn').value = ''; } };
+  $('tmCreate').onclick = createMain; $('tmEdit').onclick = edit; $('tmReset').onclick = () => { fresh(); draw(); };
+  document.querySelectorAll('[data-tos]').forEach(b => b.onclick = () => { T.os = b.dataset.tos; fresh(); draw(); });
+  fresh(); draw();
+})();
+
+/* ===== Cargo.toml tour (Listing 1-2) ===== */
+(function () {
+  const L = ['[package]', 'name = "hello_cargo"', 'version = "0.1.0"', 'edition = "2024"', '', '[dependencies]'];
+  const X = { 0: 'A <b>section heading</b>: the statements below configure a <b>package</b>. As you add information you add more sections.', 1: 'The <b>name</b> of the package. Cargo creates the directory with the same name.', 2: 'The <b>version</b> of your package.', 3: 'The <b>edition</b> of Rust to use (explained in Appendix E). Name, version and edition are the information Cargo needs to compile your program.', 5: 'Where you list your <b>dependencies</b>. In Rust, packages of code are called <b>crates</b>. This project needs none, but the Chapter 2 project will.' };
+  function draw(sel) {
+    $('tmlCode').innerHTML = toml(L, sel === undefined ? [] : [sel]);
+    $('tmlCode').querySelectorAll('.ln').forEach(e => e.style.cursor = 'pointer');
+    $('tmlCode').querySelectorAll('.ln').forEach(e => e.onclick = () => { const i = +e.dataset.l; draw(i); $('tmlMsg').innerHTML = X[i] || 'An empty line.'; });
+  }
+  draw(); $('tmlMsg').innerHTML = 'Click a line. The file format is <b>TOML</b> (<i>Tom\'s Obvious, Minimal Language</i>), Cargo\'s configuration format.';
+  $('lyTree').innerHTML = `<div class="ftr"><span class="nd dir">&#9660; hello_cargo/</span><span class="nd file">  &bull; Cargo.toml <span class="pic">&larr; configuration</span></span><span class="nd file">  &bull; Cargo.lock <span class="pic">&larr; exact dependency versions (created by the first build; never edit by hand)</span></span><span class="nd dir">  &#9660; src/ <span class="pic">&larr; your source code lives here</span></span><span class="nd file">      &bull; main.rs</span><span class="nd dir">  &#9660; target/ <span class="pic">&larr; build output, not mixed with your code</span></span><span class="nd dir">      &#9660; debug/</span><span class="nd dir">      &#9660; release/ <span class="pic">&larr; after cargo build --release</span></span><span class="nd hid">  &bull; .gitignore, .git/ <span class="pic">&larr; Git repository created for you</span></span></div>`;
+})();
+
+/* ===== debug vs release ===== */
+(function () {
+  let prof = 'dbg';
+  const P = { dbg: { cmd: 'cargo build', dir: 'target/debug', c: 35, r: 85, why: 'The <b>development</b> profile: fast to rebuild, so you can build often while you work. The result is unoptimized and includes debug info.' }, rel: { cmd: 'cargo build --release', dir: 'target/release', c: 90, r: 25, why: 'The <b>release</b> profile: optimizations make your code <b>run faster</b>, but turning them on <b>lengthens compile time</b>. Build the final program once, for users. Always benchmark with the executable in <code>target/release</code>.' } };
+  function draw() {
+    document.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('on', b.dataset.pf === prof));
+    const p = P[prof];
+    $('pfOut').innerHTML = `${shell(['$ ' + p.cmd])}<p>Executable goes to <code>${p.dir}/hello_cargo</code></p><h4>Compile time (illustration, not a measurement)</h4><div class="bar2" style="width:${p.c}%;background:#ffb74d"></div><h4 style="margin-top:8px">Speed of the finished program (illustration)</h4><div class="bar2" style="width:${100 - p.r + 15}%;background:#66bb6a"></div><div class="msgline">${p.why}</div>`;
+  }
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { prof = b.dataset.pf; draw(); });
+  draw();
+})();
+
+/* ===== quiz ===== */
+mcq('finalQuiz', [
+  { q: 'Make a new project folder with Cargo.toml and src/main.rs', o: ['cargo build', 'cargo new hello_cargo', 'rustc hello_cargo'], a: 1, why: '<code>cargo new</code> creates the directory, <code>Cargo.toml</code>, <code>src/main.rs</code> and a Git repository.' },
+  { q: 'Compile and run your project in one step', o: ['cargo run', 'cargo check', 'cargo new'], a: 0, why: '<code>cargo run</code> builds (only if the code changed) and then runs the executable. Most developers use it.' },
+  { q: 'Quickly find out whether the code still compiles, without making an executable', o: ['cargo build --release', 'cargo run', 'cargo check'], a: 2, why: '<code>cargo check</code> skips producing an executable, so it is much faster than <code>cargo build</code>.' },
+  { q: 'Make an optimized executable for users, placed in target/release', o: ['cargo build --release', 'cargo build', 'cargo check --release'], a: 0, why: 'The release profile optimizes, so the code runs faster, but compiling takes longer.' },
+  { q: 'Compile a single file called main.rs into an executable (no Cargo)', o: ['rustc main.rs', 'rustup main.rs', 'cargo main.rs'], a: 0, why: '<code>rustc main.rs</code> produces a binary executable in the current directory.' },
+  { q: 'Install a newer stable version of Rust', o: ['rustc update', 'rustup update', 'cargo update rust'], a: 1, why: '<code>rustup update</code> is the update script for a Rust installed via <code>rustup</code>.' },
+  { q: 'Open the offline documentation', o: ['rustup doc', 'cargo doc rust', 'rustc --help'], a: 0, why: 'The installation includes a local copy of the docs.' },
+  { q: 'Check the installation: print the version, commit hash and date', o: ['rustup --check', 'rustc --version', 'cargo hello'], a: 1, why: 'Format: <code>rustc x.y.z (abcabcabc yyyy-mm-dd)</code>. If you see it, Rust is installed.' },
+  { q: 'Where does cargo build put the debug executable?', o: ['next to main.rs', 'src/debug', 'target/debug'], a: 2, why: 'Cargo keeps build output in <code>target/</code>, separate from your code in <code>src/</code>.' },
+  { q: 'Which file records the exact versions of your dependencies, and should you edit it?', o: ['Cargo.toml, yes', 'Cargo.lock, no: Cargo manages it', 'main.rs, no'], a: 1, why: '<code>Cargo.lock</code> is created by the first build. You never change it manually.' },
+  { q: 'In "println!" the exclamation mark means...', o: ['it is a macro call', 'the line is important', 'the program may fail'], a: 0, why: 'A <code>!</code> means you are calling a <b>macro</b>, not a normal function.' },
+  { q: 'Rust is "ahead-of-time compiled". What does that let you do?', o: ['Run code without compiling', 'Give someone the executable and they can run it without Rust installed', 'Skip the linker'], a: 1, why: 'Unlike a <code>.rb</code>, <code>.py</code> or <code>.js</code> file, a compiled executable does not need Rust (or any interpreter) on the other machine.' }
+], 'finalScore');
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 3: Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:10; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:5px 16px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:980px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:0 0 18px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+@media (max-width:720px){ .two { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } .cells { max-width:100%; } }
+.two > *, .three > * { min-width:0; }
+.card { overflow-x:auto; }
+code, .code, .console, .err { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, .chip, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; } .lb { color:#f0abfc; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; min-height:20px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:7px 18px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 14px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:5px 12px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 13px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd !important; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+.chip.bad { color:#8b1a10; background:#ffebee !important; border-color:#ef9a9a; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.stage { display:flex; justify-content:center; align-items:center; min-height:150px; }
+
+/* variable box with a lock */
+.vbox { position:relative; width:150px; height:130px; border:5px solid #8d6e63; border-radius:14px; background:#fff8e1; text-align:center; }
+.vbox .nm { position:absolute; top:-16px; left:12px; background:#fff; border:2px solid #8d6e63; border-radius:8px; padding:0 10px; font:700 18px ui-monospace,monospace; }
+.vbox .val { font:700 52px ui-monospace,monospace; line-height:130px; }
+.vbox.locked { border-color:#455a64; background:#eceff1; }
+.vbox.open { border-color:#2e7d32; background:#f1f8e9; }
+.lock { position:absolute; right:-16px; bottom:-14px; width:34px; height:26px; background:#455a64; border-radius:5px; }
+.lock::before { content:""; position:absolute; left:6px; top:-16px; width:16px; height:18px; border:5px solid #455a64; border-bottom:none; border-radius:12px 12px 0 0; }
+.open .lock { background:#2e7d32; }
+.open .lock::before { border-color:#2e7d32; transform:rotate(-30deg) translate(-4px,-2px); }
+.shake { animation:shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+@keyframes pop { 0%{transform:scale(.6);opacity:0} 100%{transform:scale(1);opacity:1} }
+.pop { animation:pop .35s; }
+
+/* scopes and shadow cards */
+.scope { border:3px dashed #8d6e63; border-radius:14px; padding:22px 12px 10px; margin:6px; position:relative; background:rgba(255,255,255,.6); min-height:60px; }
+.scope.inner { border-color:#1565c0; background:#e3f2fd; }
+.slabel { position:absolute; top:2px; left:10px; font-size:12px; font-weight:700; color:#6d4c41; }
+.scope.inner > .slabel { color:#1565c0; }
+.xcard { border:3px solid #bdbdbd; border-radius:10px; padding:4px 12px; margin:5px 0; background:#f5f5f5; color:#9e9e9e; font:700 18px ui-monospace,monospace; display:flex; justify-content:space-between; gap:12px; }
+.xcard.act { background:#fff59d; border-color:#f9a825; color:#222; box-shadow:0 0 0 3px rgba(249,168,37,.35); animation:pop .35s; }
+.xcard small { font:600 12px system-ui; align-self:center; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:8px 0; }
+
+/* type tree */
+.tree { text-align:center; }
+.tnode { display:inline-block; border-radius:12px; padding:6px 20px; font-weight:700; color:#fff; background:#5d4037; }
+.tnode.sc { background:#1565c0; } .tnode.co { background:#6a1b9a; }
+.tbranches { display:flex; justify-content:center; gap:30px; margin-top:12px; flex-wrap:wrap; }
+.tb { border-top:3px solid #bbb; padding-top:10px; min-width:240px; }
+.leaves { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.leaves a { cursor:pointer; background:#fff; border:2px solid #90a4ae; border-radius:10px; padding:3px 12px; font-weight:600; }
+.leaves a:hover { background:#fff3e0; border-color:var(--rust); }
+
+/* bits */
+.bits { display:flex; gap:6px; justify-content:center; margin:8px 0; flex-wrap:wrap; }
+.bit { width:54px; text-align:center; cursor:pointer; user-select:none; }
+.bit .b { height:54px; line-height:50px; font:700 26px ui-monospace,monospace; border:3px solid #455a64; border-radius:10px; background:#eceff1; color:#90a4ae; }
+.bit.on .b { background:#ffd54f; border-color:#f57f17; color:#222; }
+.bit .w { font:600 12px ui-monospace,monospace; color:#555; }
+.bit .w.neg { color:var(--bad); }
+.bar { display:flex; height:30px; border-radius:8px; overflow:hidden; border:2px solid #455a64; margin:8px 0; }
+.bar div { display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; }
+.bytes { display:flex; flex-wrap:wrap; gap:3px; margin:2px 0; }
+.bytes i { width:18px; height:18px; background:#ffb74d; border:1px solid #e65100; border-radius:3px; display:block; }
+.srow { display:flex; align-items:center; gap:10px; margin:5px 0; }
+.srow b { width:130px; font:600 13px ui-monospace,monospace; }
+
+/* tuple / array */
+.cells { display:flex; gap:0; justify-content:center; flex-wrap:wrap; }
+.cell { text-align:center; min-width:74px; }
+.cell .b { border:3px solid #455a64; padding:10px 8px; font:700 22px ui-monospace,monospace; background:#fffde7; margin-left:-3px; transition:background .3s; }
+.cell:first-child .b { margin-left:0; border-radius:10px 0 0 10px; }
+.cell:last-child .b { border-radius:0 10px 10px 0; }
+.cell:only-child .b { border-radius:10px; }
+.cell .i { font:600 13px ui-monospace,monospace; color:#555; }
+.cell .t { font-size:12px; }
+.cell.hit .b { background:#a5d6a7; border-color:#2e7d32; }
+.cell.miss .b { background:#ef9a9a; border-color:#c62828; }
+.cell.tupc .b { cursor:pointer; background:#f3e5f5; }
+.vars { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.mini { border:3px solid #6a1b9a; border-radius:10px; padding:2px 14px 6px; text-align:center; background:#f3e5f5; animation:pop .35s; }
+.mini b { display:block; font:700 14px ui-monospace,monospace; color:#6a1b9a; }
+.mini span { font:700 22px ui-monospace,monospace; }
+
+/* functions */
+.machine { display:grid; grid-template-columns:1fr auto 1.5fr auto 1fr; gap:8px; align-items:center; }
+@media (max-width:820px){ .machine { grid-template-columns:1fr; } .machine .arrow { transform:rotate(90deg); text-align:center; } }
+.mcol { background:#fafafa; border:2px dashed #bbb; border-radius:12px; padding:10px; min-height:110px; }
+.mcol label { display:block; margin:4px 0; }
+.mbody { border:4px solid var(--rust); border-radius:16px; padding:8px; background:#fff3e0; }
+.arrow { font-size:32px; color:var(--rust); font-weight:700; }
+.sitem { display:flex; align-items:center; flex-wrap:wrap; gap:8px; border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; background:#fff; }
+.sitem code { flex:1; min-width:180px; background:#1f2430; color:#e6e6e6; padding:4px 10px; border-radius:6px; white-space:pre; }
+.sitem.ok { background:#e8f5e9; border-color:#81c784; }
+.sitem .why { flex-basis:100%; font-size:14px; color:#2e7d32; }
+.sitem .hint { flex-basis:100%; font-size:14px; color:var(--bad); }
+.blockdiag { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; }
+.blockdiag .inb { border:3px solid #1565c0; border-radius:10px; padding:6px 12px; background:#e3f2fd; }
+.stm, .exp { font:600 14px ui-monospace,monospace; padding:3px 6px; margin:3px 0; border-radius:6px; }
+.stm { background:#ffe0b2; } .exp { background:#c8e6c9; }
+.stm em, .exp em { font:italic 12px system-ui; color:#555; margin-left:8px; }
+
+/* flow */
+.rowc { border:3px solid #cfd8dc; border-radius:10px; padding:6px 12px; margin:4px 0; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; background:#fafafa; }
+.rowc code { font-weight:700; }
+.rowc .res { margin-left:auto; font-size:14px; }
+.rowc .badge { font-weight:700; padding:0 10px; border-radius:12px; font-size:13px; }
+.rowc.false { border-color:#ef9a9a; background:#ffebee; } .rowc.false .badge { background:#ef9a9a; }
+.rowc.true { border-color:#66bb6a; background:#e8f5e9; box-shadow:0 0 0 3px rgba(102,187,106,.4); } .rowc.true .badge { background:#66bb6a; color:#fff; }
+.rowc.skip { opacity:.45; } .rowc.skip .badge { background:#cfd8dc; }
+.down { text-align:center; color:#888; line-height:1; }
+.loopbox { border:4px solid var(--rust); border-radius:40px; padding:10px 20px; background:#fff3e0; display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center; }
+.big { font:700 44px ui-monospace,monospace; }
+.dots { display:flex; gap:4px; flex-wrap:wrap; }
+.dots i { width:18px; height:18px; border-radius:50%; background:#e0e0e0; display:block; }
+.dots i.on { background:var(--rust); }
+.door { border:3px dashed #2e7d32; border-radius:10px; padding:6px 14px; color:#2e7d32; font-weight:700; text-align:center; min-width:130px; }
+.door.open { background:#c8e6c9; border-style:solid; }
+.vchips { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0; }
+.vchips span { background:#f3e5f5; border:2px solid #6a1b9a; border-radius:10px; padding:2px 12px; font:700 15px ui-monospace,monospace; }
+.where { display:inline-block; border-radius:12px; padding:2px 12px; font-weight:700; color:#fff; background:#8d6e63; }
+.where.inner { background:#1565c0; } .where.outer { background:#c4401f; }
+.ptr { font:700 12px ui-monospace,monospace; color:var(--rust); height:16px; }
+ul.tight { margin:4px 0 4px 20px; padding:0; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.pic { font-size:13px; color:#555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 3: Common Programming Concepts</h1>
+  <p>A picture-first tour. Every example is from the book, and every widget is clickable.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch03-00-common-programming-concepts.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+
+<main>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">This chapter covers ideas found in almost every language, and how Rust does them. Click a card to dive in.</p>
+  <div class="map">
+    <div class="card" data-tab-go="vars"><h3>Variables</h3><p>Labelled boxes that are <b>locked</b> by default. Add <code>mut</code> to unlock one.</p><span class="pic">let, mut, const, shadowing</span></div>
+    <div class="card" data-tab-go="types"><h3>Data Types</h3><p>Every value has a shape: numbers, true/false, characters, and groups of values.</p><span class="pic">integers, floats, bool, char, tuple, array</span></div>
+    <div class="card" data-tab-go="fns"><h3>Functions</h3><p>Machines: arguments go in, one value can come out.</p><span class="pic">parameters, statements vs expressions, return values</span></div>
+    <div class="card" data-tab-go="comments"><h3>Comments</h3><p>Notes for humans. The compiler ignores them.</p><span class="pic">//</span></div>
+    <div class="card" data-tab-go="flow"><h3>Control Flow</h3><p>Signposts (<code>if</code>) and roundabouts (loops).</p><span class="pic">if, else if, loop, while, for</span></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Keyword cheat sheet</h3>
+    <table>
+      <tr><th>Keyword</th><th>Picture it as</th></tr>
+      <tr><td><code>let</code></td><td>Make a new labelled box (locked).</td></tr>
+      <tr><td><code>mut</code></td><td>Unlock the box so its value can change.</td></tr>
+      <tr><td><code>const</code></td><td>Bolt the box to the floor: never changes, type required, UPPER_CASE.</td></tr>
+      <tr><td><code>fn</code></td><td>Build a machine you can call by name.</td></tr>
+      <tr><td><code>if</code> / <code>else</code></td><td>A fork in the road; only one arm is walked.</td></tr>
+      <tr><td><code>loop</code> / <code>while</code> / <code>for</code></td><td>A roundabout: go around until told to leave.</td></tr>
+      <tr><td><code>break</code> / <code>continue</code></td><td>Leave the roundabout / skip to the next lap.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Practice from the book</h3>
+    <ul class="tight">
+      <li>Convert temperatures between Fahrenheit and Celsius.</li>
+      <li>Generate the <i>n</i>th Fibonacci number.</li>
+      <li>Print the lyrics of "The Twelve Days of Christmas", using the repetition in the song.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ VARIABLES ============================ -->
+<section id="p-vars" class="panel" hidden>
+  <h2>Variables and Mutability</h2>
+  <p class="lead">A variable is a <b>labelled box</b> holding a value. In Rust the box is <b>locked by default</b>. That is on purpose: if a value cannot change, no other part of the code can surprise you.</p>
+
+  <div class="card">
+    <h3>1. Locked box or unlocked box?</h3>
+    <p>Pick how the variable is declared, then run the program.</p>
+    <div class="seg"><button data-m="let">let x = 5;</button><button data-m="mut">let mut x = 5;</button></div>
+    <div class="two">
+      <div id="mutCode"></div>
+      <div class="stage"><div id="mutBox" class="vbox locked"><div class="lock"></div><div class="nm">x</div><div class="val">5</div></div></div>
+    </div>
+    <button class="btn" id="mutRun">Run the program</button><button class="btn sec" id="mutReset">Reset</button>
+    <div id="mutOut"></div>
+    <div class="remember"><b>Remember:</b> a compiler error is not failure. It means the program is not yet safely doing what you want. Even experienced Rustaceans see them.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Constants: bolted to the floor</h3>
+    <div class="two">
+      <div>
+        <div class="code" id="constCode"></div>
+        <p style="margin-top:10px">The compiler works out <code>60 * 60 * 3</code> while compiling:</p>
+        <div class="cells"><div class="cell"><div class="b">60</div><div class="i">seconds</div></div><div class="cell"><div class="b">&times; 60</div><div class="i">minutes</div></div><div class="cell"><div class="b">&times; 3</div><div class="i">hours</div></div><div class="cell"><div class="b" style="background:#c8e6c9">= 10800</div><div class="i">THREE_HOURS_IN_SECONDS</div></div></div>
+      </div>
+      <table>
+        <tr><th></th><th><code>let</code></th><th><code>let mut</code></th><th><code>const</code></th></tr>
+        <tr><td>Can change?</td><td>No</td><td>Yes</td><td>Never</td></tr>
+        <tr><td><code>mut</code> allowed?</td><td>-</td><td>-</td><td>No</td></tr>
+        <tr><td>Type written out?</td><td>Optional</td><td>Optional</td><td><b>Required</b></td></tr>
+        <tr><td>Value computed at run time?</td><td>Yes</td><td>Yes</td><td>No, constant expression only</td></tr>
+        <tr><td>Where?</td><td>Any scope</td><td>Any scope</td><td>Any scope, even global</td></tr>
+        <tr><td>Naming</td><td>snake_case</td><td>snake_case</td><td>UPPER_CASE</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Shadowing: a new box with the same label</h3>
+    <p>Shadowing is <b>not</b> changing a box. Each <code>let x</code> makes a <b>new</b> box, and the name <code>x</code> points to the newest one. Press Next to walk through the book's example.</p>
+    <div class="two">
+      <div id="shCode"></div>
+      <div id="shStage"></div>
+    </div>
+    <div class="msgline" id="shMsg"></div>
+    <div class="console" id="shOut"></div>
+    <button class="btn sec" id="shBack">Back</button><button class="btn" id="shNext">Next</button><button class="btn sec" id="shReset">Start over</button>
+  </div>
+
+  <div class="card">
+    <h3>4. Why shadowing can do what <code>mut</code> cannot: change the type</h3>
+    <div class="two">
+      <div>
+        <h4>Shadowing</h4>
+        <div class="code" id="spA"></div>
+        <button class="btn" id="spARun">Compile</button>
+        <div id="spAOut"></div>
+      </div>
+      <div>
+        <h4>mut</h4>
+        <div class="code" id="spB"></div>
+        <button class="btn" id="spBRun">Compile</button>
+        <div id="spBOut"></div>
+      </div>
+    </div>
+    <div class="remember"><b>Remember:</b> <code>let</code> again = a brand-new variable (any type allowed, and it is locked again afterwards). <code>mut</code> = same box, new value, <b>same type</b>.</div>
+  </div>
+</section>
+
+<!-- ============================ DATA TYPES ============================ -->
+<section id="p-types" class="panel" hidden>
+  <h2>Data Types</h2>
+  <p class="lead">Every value has a type that tells Rust how much room it needs and what you can do with it. Rust is <b>statically typed</b>: it must know every type when compiling. Usually it works them out itself.</p>
+
+  <div class="card">
+    <h3>The family tree (click a type)</h3>
+    <div class="tree">
+      <div class="tnode">Types</div>
+      <div class="tbranches">
+        <div class="tb"><div class="tnode sc">Scalar<br><small>one single value</small></div>
+          <div class="leaves"><a data-go="t-int">Integer</a><a data-go="t-small">Float</a><a data-go="t-small">bool</a><a data-go="t-small">char</a></div></div>
+        <div class="tb"><div class="tnode co">Compound<br><small>several values in one</small></div>
+          <div class="leaves"><a data-go="t-tuple">Tuple</a><a data-go="t-array">Array</a></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sometimes Rust needs a hint</h3>
+    <p><code>parse()</code> could produce many kinds of numbers, so it asks you which one you want.</p>
+    <div class="seg"><button data-hint="0">without a type</button><button data-hint="1">with : u32</button></div>
+    <div id="hintCode"></div><div id="hintOut"></div>
+  </div>
+
+  <div class="card" id="t-int">
+    <h3>Integers: whole numbers made of bits</h3>
+    <p>Click the bits to switch them on or off. The same 8 bits mean different numbers as <code>u8</code> (never negative) or <code>i8</code> (can be negative).</p>
+    <div class="bits" id="bits"></div>
+    <div class="two">
+      <div class="okbox" id="bitU"></div>
+      <div class="okbox" id="bitI"></div>
+    </div>
+    <p style="margin-top:10px">The top bit of a signed number counts as <b>negative</b> (that is two's complement). Names: <code>i</code> = signed, <code>u</code> = unsigned, then the number of bits.</p>
+    <h4>How big can each type go?</h4>
+    <div class="seg" id="intPick"></div>
+    <div id="intRange"></div>
+    <p>If unsure, use the default: integers are <code>i32</code>. Use <code>usize</code>/<code>isize</code> mainly for indexing collections.</p>
+  </div>
+
+  <div class="card">
+    <h3>Overflow: going past the end of the track</h3>
+    <p>A <code>u8</code> holds 0 to 255. What happens when you add past 255? Drag the sliders.</p>
+    <label>Start value <input type="range" id="ovStart" min="0" max="255" value="250"> <b id="ovStartV"></b></label><br>
+    <label>Add <input type="range" id="ovAdd" min="0" max="255" value="10"> <b id="ovAddV"></b></label>
+    <div class="two" style="margin-top:8px"><div id="ovRing" class="stage"></div><div id="ovTable"></div></div>
+    <div class="remember"><b>Remember:</b> relying on wrap-around is considered a bug. To handle overflow on purpose, use <code>wrapping_*</code>, <code>checked_*</code>, <code>overflowing_*</code> or <code>saturating_*</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Maths: integer division chops off the decimals</h3>
+    <label>a <input type="number" id="opA" value="-5" style="width:80px"></label>
+    <label>b <input type="number" id="opB" value="3" style="width:80px"></label>
+    <div id="opOut"></div>
+  </div>
+
+  <div class="card" id="t-small">
+    <h3>Float, bool and char</h3>
+    <div class="three">
+      <div><h4>Floats</h4><p><code>let x = 2.0;</code> is <code>f64</code> by default. <code>let y: f32 = 3.0;</code> is half the size, with less precision.</p></div>
+      <div><h4>bool</h4><p><code>true</code> or <code>false</code>. One byte. Mostly used by <code>if</code>.</p></div>
+      <div><h4>char</h4><p>One Unicode character in <b>single</b> quotes: <code>'z'</code> <code>'&#8484;'</code> <code>'&#128571;'</code>. Text in "double quotes" is a string, not a char. A char is 4 bytes.</p></div>
+    </div>
+    <h4 style="margin-top:12px">Room used in memory (each square is 1 byte)</h4>
+    <div id="sizes"></div>
+  </div>
+
+  <div class="card" id="t-tuple">
+    <h3>Tuple: a bag of mixed things with a fixed size</h3>
+    <p><code>let tup: (i32, f64, u8) = (500, 6.4, 1);</code> Click a slot to read it with <code>tup.0</code>, <code>tup.1</code>, <code>tup.2</code>. Or <b>destructure</b> it into three variables.</p>
+    <div id="tupStage"></div>
+    <div class="msgline" id="tupMsg">Click a slot.</div>
+    <button class="btn" id="tupDes">let (x, y, z) = tup;</button><button class="btn sec" id="tupReset">Reset</button>
+    <p class="pic">The empty tuple <code>()</code> is called <b>unit</b>. It means "no value", and it is what an expression returns when it has nothing else to return.</p>
+  </div>
+
+  <div class="card" id="t-array">
+    <h3>Array: a row of same-type boxes with a fixed length</h3>
+    <div class="seg"><button data-arr="list">[1, 2, 3, 4, 5]</button><button data-arr="rep">[3; 5]</button></div>
+    <div id="arrCells"></div>
+    <p style="margin-top:12px">Type an index and read <code>a[index]</code>. Try 10!</p>
+    <input type="text" id="arrIdx" value="2" size="6"> <button class="btn" id="arrRun">Run a[index]</button>
+    <div id="arrOut"></div>
+    <table style="margin-top:12px">
+      <tr><th></th><th>Tuple</th><th>Array</th><th>Vector (Chapter 8)</th></tr>
+      <tr><td>Different types inside?</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Can grow or shrink?</td><td>No</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Lives on</td><td>stack</td><td>stack</td><td>heap</td></tr>
+    </table>
+    <div class="remember"><b>Remember:</b> unsure between an array and a vector? Pick a vector. Arrays suit things that never change length, like the 12 months.</div>
+  </div>
+</section>
+
+<!-- ============================ FUNCTIONS ============================ -->
+<section id="p-fns" class="panel" hidden>
+  <h2>Functions</h2>
+  <p class="lead">A function is a <b>machine</b>. You feed it <b>arguments</b>, it follows its body, and it can hand back <b>one value</b>. <code>main</code> is simply the machine that runs first. Names use <code>snake_case</code>.</p>
+
+  <div class="card">
+    <h3>1. Build and call a machine</h3>
+    <p>Choose a function, change the arguments, and watch what comes out. Every parameter must have a written type.</p>
+    <div class="seg" id="fnPick"></div>
+    <div class="machine">
+      <div class="mcol"><h4>Arguments in</h4><div id="fnArgs"></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="mbody"><div id="fnCode"></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="mcol"><h4>Comes out</h4><div id="fnOut"></div></div>
+    </div>
+    <p id="fnSemiWrap" style="margin-top:10px"><label><input type="checkbox" id="fnSemi"> put a <code>;</code> after the last line of the body</label></p>
+    <div class="remember"><b>Remember:</b> the last expression of the body, <b>without a semicolon</b>, is the return value. Parameters are the names in the definition; arguments are the actual values you pass.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Statement or expression?</h3>
+    <p><b style="color:#e65100">Statements</b> do something and give <b>no value</b>. <b style="color:#2e7d32">Expressions</b> <b>evaluate to a value</b>. Sort each snippet.</p>
+    <div id="sorter"></div>
+    <div id="sortScore" class="msgline"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. A block is an expression too</h3>
+    <div class="blockdiag">
+      <div class="code" style="padding:8px 14px"><span class="tx">let y = {</span></div>
+      <div class="inb"><div class="stm">let x = 3; <em>statement: no value</em></div><div class="exp">x + 1 <em>no semicolon: evaluates to 4</em></div></div>
+      <div class="code" style="padding:8px 14px"><span class="tx">};</span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="mini"><b>y</b><span>4</span></div>
+    </div>
+    <p style="margin-top:10px">Add a semicolon after <code>x + 1</code> and it turns into a statement. Then the block has no value, which is why the semicolon in <code>plus_one</code> caused an error above.</p>
+    <p>Rust's assignment is also not an expression: <code>let x = (let y = 6);</code> fails, unlike <code>x = y = 6</code> in C or Ruby.</p>
+  </div>
+</section>
+
+<!-- ============================ COMMENTS ============================ -->
+<section id="p-comments" class="panel" hidden>
+  <h2>Comments</h2>
+  <p class="lead">Comments are notes for people. The compiler throws them away.</p>
+  <div class="card">
+    <h3>Two slashes, to the end of the line</h3>
+    <div id="cm1"></div>
+    <h3 style="margin-top:14px">Longer notes: <code>//</code> on every line</h3>
+    <div id="cm2"></div>
+    <h3 style="margin-top:14px">At the end of a code line (works)</h3>
+    <div id="cm3"></div>
+    <h3 style="margin-top:14px">Above the code it explains (more common)</h3>
+    <div id="cm4"></div>
+    <div class="remember"><b>Remember:</b> there is also a <i>documentation comment</i> style, covered in Chapter 14.</div>
+  </div>
+</section>
+
+<!-- ============================ CONTROL FLOW ============================ -->
+<section id="p-flow" class="panel" hidden>
+  <h2>Control Flow</h2>
+  <p class="lead">Decide which code runs (<code>if</code>) and run code again and again (loops).</p>
+
+  <div class="card">
+    <h3>1. <code>if</code> / <code>else if</code>: walk the signposts, take the first true one</h3>
+    <label>number = <input type="number" id="ifN" value="6" style="width:90px"></label>
+    <div id="ifChain"></div>
+    <div class="console" id="ifOut"></div>
+    <div class="remember"><b>Remember:</b> 6 is divisible by 2, yet the output never says so. Rust takes the first <code>true</code> arm and stops checking.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. The condition must be a real <code>bool</code></h3>
+    <div class="seg"><button data-cond="0">if number {</button><button data-cond="1">if number != 0 {</button></div>
+    <div id="condCode"></div><div id="condOut"></div>
+    <p class="pic">Unlike Ruby or JavaScript, Rust does not turn numbers into true/false for you.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. <code>if</code> gives back a value: both arms must have the same type</h3>
+    <label><input type="checkbox" id="ifCond" checked> condition is true</label>
+    <div class="seg" style="margin-left:14px"><button data-ifv="ok">else { 6 }</button><button data-ifv="bad">else { "six" }</button></div>
+    <div id="ifLetCode"></div><div id="ifLetOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. <code>loop</code>: go round until <code>break</code>, and carry a value out</h3>
+    <div class="two">
+      <div id="lpCode"></div>
+      <div>
+        <div class="loopbox"><div><div class="pic">counter</div><div class="big" id="lpCounter">0</div></div><div class="dots" id="lpDots" style="max-width:150px"></div></div>
+        <div style="text-align:center;margin:6px">&darr; <span class="pic">break counter * 2</span></div>
+        <div class="door" id="lpDoor">result = ?</div>
+      </div>
+    </div>
+    <button class="btn" id="lpStep">One lap</button><button class="btn" id="lpRun">Run to the end</button><button class="btn sec" id="lpReset">Reset</button>
+    <div class="console" id="lpOut"></div>
+    <p class="pic"><code>break</code> leaves the loop, <code>continue</code> skips to the next lap, and <code>return</code> leaves the whole <i>function</i>.</p>
+  </div>
+
+  <div class="card">
+    <h3>5. Loops inside loops: labels choose which one to leave</h3>
+    <p><code>break</code> normally leaves only the <b>innermost</b> loop. A label such as <code>'counting_up</code> lets you leave the outer one. Step through the book's program.</p>
+    <div class="two">
+      <div id="lbCode"></div>
+      <div>
+        <div>Now in: <span class="where" id="lbWhere">-</span></div>
+        <div class="vchips" id="lbVars"></div>
+        <div class="msgline" id="lbMsg"></div>
+        <h4>Output so far</h4>
+        <div class="console" id="lbOut"></div>
+      </div>
+    </div>
+    <button class="btn sec" id="lbBack">Back</button><button class="btn" id="lbNext">Next</button><button class="btn sec" id="lbReset">Start over</button><button class="btn" id="lbAuto">Auto-play</button>
+  </div>
+
+  <div class="card">
+    <h3>6. <code>while</code> vs <code>for</code> over an array</h3>
+    <p>Press Next to run one lap of both loops side by side. <code>while</code> checks the index every lap, which can go wrong. <code>for</code> just hands you each element.</p>
+    <label><input type="checkbox" id="wfShort"> The array only has 4 elements, but we forgot to change <code>index &lt; 5</code></label>
+    <div class="two" style="margin-top:8px">
+      <div><h4>while</h4><div id="wfWCode"></div><div id="wfWCells"></div><div class="console" id="wfWOut"></div></div>
+      <div><h4>for</h4><div id="wfFCode"></div><div id="wfFCells"></div><div class="console" id="wfFOut"></div></div>
+    </div>
+    <button class="btn" id="wfNext">Next lap</button><button class="btn sec" id="wfReset">Reset</button>
+    <div class="remember"><b>Remember:</b> <code>for</code> is the most common loop in Rust. It is safer (cannot run off the end) and faster (no index check each lap).</div>
+  </div>
+
+  <div class="card">
+    <h3>7. Counting with a range: <code>(1..4).rev()</code></h3>
+    <label>from <input type="number" id="rgS" value="1" style="width:70px"></label>
+    <label>up to (not included) <input type="number" id="rgE" value="4" style="width:70px"></label>
+    <label><input type="checkbox" id="rgRev" checked> <code>.rev()</code></label>
+    <div id="rgCode" style="margin-top:8px"></div>
+    <div class="cells" id="rgCells" style="margin:10px 0"></div>
+    <div class="console" id="rgOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>Which loop do I pick?</h3>
+    <table>
+      <tr><th></th><th>Use it when...</th></tr>
+      <tr><td><code>loop</code></td><td>You want to repeat until <i>you</i> decide to <code>break</code>, such as retrying something that might fail. It can return a value.</td></tr>
+      <tr><td><code>while</code></td><td>You repeat as long as a condition stays true.</td></tr>
+      <tr><td><code>for</code></td><td>You visit every item of a collection or count through a range. Most common.</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ------------------------------------------------------------------ helpers */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|('[a-z_]+)(?=[:;\s])|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu,
+    (m, c, s, ch, lb, id, nu) => {
+      if (c) return `<span class="cm">${c}</span>`;
+      if (s || ch) return `<span class="st">${m}</span>`;
+      if (lb) return `<span class="lb">${m}</span>`;
+      if (id) {
+        if (KW.test(id)) return `<span class="kw">${id}</span>`;
+        if (TY.test(id)) return `<span class="ty">${id}</span>`;
+        if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+        return id;
+      }
+      if (nu) return `<span class="nu">${m}</span>`;
+      return m;
+    });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+function plain(el, lines) { el.innerHTML = code(lines); }
+
+/* ------------------------------------------------------------------ tabs */
+const TABS = [['map', 'Overview'], ['vars', 'Variables'], ['types', 'Data Types'], ['fns', 'Functions'], ['comments', 'Comments'], ['flow', 'Control Flow']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => $(a.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+/* ================================================================== VARIABLES */
+(function () { /* 1. let vs let mut */
+  let mode = 'let', val = 5, ran = false, shake = false;
+  function draw() {
+    const kw = mode === 'mut' ? 'let mut' : 'let';
+    $('mutCode').innerHTML = code(['fn main() {', `    ${kw} x = 5;`, '    println!("The value of x is: {x}");', '    x = 6;', '    println!("The value of x is: {x}");', '}'], ran ? [3] : [1]);
+    const box = $('mutBox');
+    box.className = 'vbox ' + (mode === 'mut' ? 'open' : 'locked') + (shake ? ' shake' : '');
+    box.querySelector('.val').textContent = val;
+    let out = '';
+    if (ran && mode === 'let') out = '<div class="err">error[E0384]: cannot assign twice to immutable variable `x`\n --> src/main.rs:4:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     println!("The value of x is: {x}");\n4 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp: consider making this binding mutable\n  |\n2 |     let mut x = 5;\n  |         +++</div>';
+    if (ran && mode === 'mut') out = '<div class="console">The value of x is: 5\nThe value of x is: 6</div>';
+    $('mutOut').innerHTML = out;
+    document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    shake = false;
+  }
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; ran = false; val = 5; draw(); });
+  $('mutRun').onclick = () => { ran = true; if (mode === 'mut') val = 6; else shake = true; draw(); };
+  $('mutReset').onclick = () => { ran = false; val = 5; draw(); };
+  draw();
+})();
+
+(function () { /* 2. const */
+  plain($('constCode'), ['const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;']);
+})();
+
+(function () { /* 3. shadowing stepper */
+  const lines = ['let x = 5;', '', 'let x = x + 1;', '', '{', '    let x = x * 2;', '    println!("The value of x in the inner scope is: {x}");', '}', '', 'println!("The value of x is: {x}");'];
+  const O1 = 'The value of x in the inner scope is: 12', O2 = 'The value of x is: 6';
+  const steps = [
+    { line: 0, outer: [5], inner: null, out: [], msg: '<code>let x = 5;</code> makes the first box, x = 5.' },
+    { line: 2, outer: [5, 6], inner: null, out: [], msg: '<code>let x = x + 1;</code> makes a <b>new</b> box (6) on top. The old box (5) is <i>shadowed</i>: the name x now means the new one.' },
+    { line: 5, outer: [5, 6], inner: [12], out: [], msg: 'A new scope <code>{ }</code> opens. <code>let x = x * 2;</code> makes another box (12) that exists only inside it.' },
+    { line: 6, outer: [5, 6], inner: [12], out: [O1], msg: 'Inside the scope, x means 12.' },
+    { line: 7, outer: [5, 6], inner: null, out: [O1], msg: 'The scope ends and the inner box disappears. The name x means 6 again.' },
+    { line: 9, outer: [5, 6], inner: null, out: [O1, O2], msg: 'Back outside, x is 6. The original 5 is still shadowed.' }
+  ];
+  let i = 0;
+  function cards(arr, activeLast) {
+    return arr.slice().reverse().map((v, k) => {
+      const act = activeLast && k === 0;
+      return `<div class="xcard${act ? ' act' : ''}"><span>x = ${v}</span><small>${act ? 'current' : 'shadowed'}</small></div>`;
+    }).join('');
+  }
+  function draw() {
+    const s = steps[i];
+    $('shCode').innerHTML = code(lines, [s.line]);
+    $('shStage').innerHTML = `<div class="scope"><span class="slabel">main</span>${cards(s.outer, !s.inner)}${s.inner ? `<div class="scope inner"><span class="slabel">inner scope</span>${cards(s.inner, true)}</div>` : ''}</div>`;
+    $('shMsg').innerHTML = s.msg;
+    $('shOut').textContent = s.out.join('\n') || ' ';
+    $('shBack').disabled = i === 0;
+    $('shNext').disabled = i === steps.length - 1;
+  }
+  $('shNext').onclick = () => { if (i < steps.length - 1) { i++; draw(); } };
+  $('shBack').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('shReset').onclick = () => { i = 0; draw(); };
+  draw();
+})();
+
+(function () { /* 4. spaces demo */
+  plain($('spA'), ['let spaces = "   ";', 'let spaces = spaces.len();']);
+  plain($('spB'), ['let mut spaces = "   ";', 'spaces = spaces.len();']);
+  $('spARun').onclick = () => {
+    $('spAOut').innerHTML = '<div class="okbox">Compiles. The first <code>spaces</code> is a <span class="chip">&amp;str</span> <code>"   "</code>. The second is a brand-new <span class="chip">usize</span> <code>3</code>. Same name, different type, no need for <code>spaces_str</code> and <code>spaces_num</code>.</div>';
+  };
+  $('spBRun').onclick = () => {
+    $('spBOut').innerHTML = '<div class="err">error[E0308]: mismatched types\n --> src/main.rs:3:14\n  |\n2 |     let mut spaces = "   ";\n  |                      ----- expected due to this value\n3 |     spaces = spaces.len();\n  |              ^^^^^^^^^^^^ expected `&str`, found `usize`</div>';
+  };
+})();
+
+/* ================================================================== DATA TYPES */
+(function () { /* parse hint */
+  let on = 0;
+  function draw() {
+    plain($('hintCode'), [on ? 'let guess: u32 = "42".parse().expect("Not a number!");' : 'let guess = "42".parse().expect("Not a number!");']);
+    $('hintOut').innerHTML = on
+      ? '<div class="okbox">Compiles. <code>guess</code> is a <span class="chip">u32</span> holding 42.</div>'
+      : '<div class="err">error[E0284]: type annotations needed\n  |\n2 |     let guess = "42".parse().expect("Not a number!");\n  |         ^^^^^        ----- type must be known at this point\nhelp: consider giving `guess` an explicit type</div>';
+    document.querySelectorAll('[data-hint]').forEach(b => b.classList.toggle('on', +b.dataset.hint === on));
+  }
+  document.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { on = +b.dataset.hint; draw(); });
+  draw();
+})();
+
+(function () { /* bits */
+  let bits = [1, 0, 0, 0, 0, 1, 0, 1];
+  const uW = [128, 64, 32, 16, 8, 4, 2, 1], iW = [-128, 64, 32, 16, 8, 4, 2, 1];
+  function sum(w) {
+    const terms = bits.map((b, k) => b ? w[k] : null).filter(x => x !== null);
+    const total = terms.reduce((a, c) => a + c, 0);
+    return { total, text: terms.length ? terms.join(' + ').replace(/\+ -/g, '- ') : '0' };
+  }
+  function draw() {
+    $('bits').innerHTML = bits.map((b, k) => `<div class="bit${b ? ' on' : ''}" data-k="${k}"><div class="b">${b}</div><div class="w">u:${uW[k]}</div><div class="w${k === 0 ? ' neg' : ''}">i:${iW[k]}</div></div>`).join('');
+    const u = sum(uW), s = sum(iW);
+    $('bitU').innerHTML = `<b>as u8:</b> ${u.text} = <b style="font-size:22px">${u.total}</b>`;
+    $('bitI').innerHTML = `<b>as i8:</b> ${s.text} = <b style="font-size:22px">${s.total}</b>`;
+    document.querySelectorAll('.bit').forEach(el => el.onclick = () => { bits[+el.dataset.k] ^= 1; draw(); });
+  }
+  draw();
+  const types = ['i8', 'u8', 'i16', 'u16', 'i32', 'u32', 'i64', 'u64', 'i128', 'u128', 'isize', 'usize'];
+  let cur = 'i32';
+  function range(t) {
+    const n = (t === 'isize' || t === 'usize') ? 64 : +t.slice(1), signed = t[0] === 'i';
+    return signed ? { n, signed, min: -(2n ** BigInt(n - 1)), max: 2n ** BigInt(n - 1) - 1n } : { n, signed, min: 0n, max: 2n ** BigInt(n) - 1n };
+  }
+  function drawRange() {
+    $('intPick').innerHTML = types.map(t => `<button class="${t === cur ? 'on' : ''}" data-t="${t}">${t}</button>`).join('');
+    const r = range(cur);
+    const note = (cur === 'isize' || cur === 'usize') ? ' (depends on the computer: shown for 64-bit)' : '';
+    const formula = r.signed ? `-(2<sup>${r.n - 1}</sup>) to 2<sup>${r.n - 1}</sup> - 1` : `0 to 2<sup>${r.n}</sup> - 1`;
+    $('intRange').innerHTML = `<div><b>${cur}</b>: ${r.n} bits${note}<br>${formula}<br><b>${r.min.toLocaleString('en-US')}</b> to <b>${r.max.toLocaleString('en-US')}</b></div>
+      <div class="bar">${r.signed ? '<div style="flex:1;background:#c62828">negative</div><div style="flex:1;background:#1565c0">positive</div>' : '<div style="flex:1;background:#1565c0">only 0 and positive</div>'}</div>`;
+    document.querySelectorAll('#intPick button').forEach(b => b.onclick = () => { cur = b.dataset.t; drawRange(); });
+  }
+  drawRange();
+})();
+
+(function () { /* overflow */
+  const $s = $('ovStart'), $a = $('ovAdd');
+  function ring(start, wrapped, amt) {
+    const cx = 100, cy = 100, r = 80, P = a => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+    const ang = v => v / 256 * 2 * Math.PI;
+    const [sx, sy] = P(ang(start)), [ex, ey] = P(ang(wrapped));
+    const sweep = amt / 256 * 360;
+    const arc = amt > 0 ? `<path d="M ${sx} ${sy} A ${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${ex} ${ey}" fill="none" stroke="${start + amt > 255 ? '#c62828' : '#2e7d32'}" stroke-width="8" stroke-linecap="round"/>` : '';
+    const [zx, zy] = P(0);
+    return `<svg width="210" height="210" viewBox="0 0 210 210"><circle cx="100" cy="100" r="80" fill="#fff8e1" stroke="#bbb" stroke-width="3"/>${arc}
+      <circle cx="${zx}" cy="${zy}" r="6" fill="#455a64"/><text x="${zx + 10}" y="${zy - 6}" font-size="12" font-weight="700">0 / 256</text>
+      <circle cx="${sx}" cy="${sy}" r="8" fill="#1565c0"/><circle cx="${ex}" cy="${ey}" r="6" fill="#f57f17" stroke="#fff" stroke-width="2"/>
+      <text x="100" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1565c0">start ${start}</text>
+      <text x="100" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#f57f17">end ${wrapped}</text></svg>`;
+  }
+  function draw() {
+    const a = +$s.value, b = +$a.value, total = a + b, over = total > 255, wrapped = total % 256;
+    $('ovStartV').textContent = a; $('ovAddV').textContent = b;
+    $('ovRing').innerHTML = ring(a, wrapped, b);
+    const row = (code, res, bad) => `<tr><td><code>${code}</code></td><td style="${bad ? 'color:#c62828;font-weight:700' : ''}">${res}</td></tr>`;
+    $('ovTable').innerHTML = `<table><tr><th>${a} + ${b} as u8</th><th>Result</th></tr>
+      ${row('a + b', over ? 'panic! attempt to add with overflow' : total, over)}${''}
+      <tr><td colspan="2" style="background:#f5f5f5;font-size:12px">the line above is a <b>debug</b> build; a <code>--release</code> build does this instead:</td></tr>
+      ${row('a + b', wrapped + (over ? ' (wrapped around)' : ''), false)}
+      ${row('a.wrapping_add(b)', wrapped, false)}
+      ${row('a.checked_add(b)', over ? 'None' : `Some(${total})`, false)}
+      ${row('a.overflowing_add(b)', `(${wrapped}, ${over})`, false)}
+      ${row('a.saturating_add(b)', Math.min(total, 255), false)}</table>`;
+  }
+  $s.oninput = draw; $a.oninput = draw; draw();
+})();
+
+(function () { /* numeric ops */
+  function draw() {
+    const a = parseInt($('opA').value, 10), b = parseInt($('opB').value, 10);
+    if (Number.isNaN(a) || Number.isNaN(b)) { $('opOut').innerHTML = '<div class="err">Type two whole numbers.</div>'; return; }
+    const zero = b === 0;
+    const f = zero ? 'inf / NaN' : (a / b).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    $('opOut').innerHTML = `<table>
+      <tr><td><code>${a} + ${b}</code></td><td>${a + b}</td><td><code>${a} - ${b}</code></td><td>${a - b}</td></tr>
+      <tr><td><code>${a} * ${b}</code></td><td>${a * b}</td><td><code>${a} % ${b}</code> (remainder)</td><td>${zero ? 'panic: remainder by zero' : a % b}</td></tr>
+      <tr><td><code>${a} / ${b}</code> as integers</td><td><b>${zero ? 'panic: attempt to divide by zero' : Math.trunc(a / b)}</b> <small>(rounds toward zero)</small></td><td><code>${a}.0 / ${b}.0</code> as floats</td><td>${f}</td></tr></table>`;
+  }
+  $('opA').oninput = draw; $('opB').oninput = draw; draw();
+})();
+
+(function () { /* sizes */
+  const rows = [['bool, i8, u8', 1], ['i16, u16', 2], ['i32, u32, f32, char', 4], ['i64, u64, f64', 8], ['i128, u128', 16]];
+  $('sizes').innerHTML = rows.map(([n, b]) => `<div class="srow"><b>${n}</b><div class="bytes">${'<i></i>'.repeat(b)}</div><span>${b} byte${b > 1 ? 's' : ''}</span></div>`).join('');
+})();
+
+(function () { /* tuple */
+  const vals = [500, 6.4, 1], tys = ['i32', 'f64', 'u8'];
+  let des = false;
+  function draw() {
+    if (!des) {
+      $('tupStage').innerHTML = `<div style="text-align:center"><code>tup</code></div><div class="cells">${vals.map((v, i) => `<div class="cell tupc" data-i="${i}"><div class="b">${v}</div><div class="i">.${i}</div><div class="t chip">${tys[i]}</div></div>`).join('')}</div>`;
+      document.querySelectorAll('.tupc').forEach(c => c.onclick = () => { $('tupMsg').innerHTML = `<code>tup.${c.dataset.i}</code> is <b>${vals[c.dataset.i]}</b> (type <span class="chip">${tys[c.dataset.i]}</span>)`; });
+    } else {
+      $('tupStage').innerHTML = `<div class="vars">${['x', 'y', 'z'].map((n, i) => `<div class="mini"><b>${n}</b><span>${vals[i]}</span></div>`).join('')}</div>`;
+      $('tupMsg').innerHTML = 'Destructuring broke the single tuple into three separate variables. <code>println!("{y}")</code> prints <b>6.4</b>.';
+    }
+  }
+  $('tupDes').onclick = () => { des = true; draw(); };
+  $('tupReset').onclick = () => { des = false; $('tupMsg').textContent = 'Click a slot.'; draw(); };
+  draw();
+})();
+
+(function () { /* array */
+  let mode = 'list', res = null, idx = null;
+  const arrs = { list: [1, 2, 3, 4, 5], rep: [3, 3, 3, 3, 3] };
+  function draw() {
+    const a = arrs[mode];
+    $('arrCells').innerHTML = `<div class="cells">${a.map((v, i) => `<div class="cell${res === 'ok' && idx === i ? ' hit' : ''}${res === 'bad' ? ' miss' : ''}"><div class="b">${v}</div><div class="i">[${i}]</div></div>`).join('')}</div><div style="text-align:center" class="chip">[i32; 5]</div>`;
+    document.querySelectorAll('[data-arr]').forEach(b => b.classList.toggle('on', b.dataset.arr === mode));
+  }
+  document.querySelectorAll('[data-arr]').forEach(b => b.onclick = () => { mode = b.dataset.arr; res = null; $('arrOut').innerHTML = ''; draw(); });
+  $('arrRun').onclick = () => {
+    const t = $('arrIdx').value.trim();
+    if (!/^\d+$/.test(t)) { res = 'bad'; idx = null; $('arrOut').innerHTML = `<div class="err">thread 'main' panicked at src/main.rs:\nIndex entered was not a number\n(an index is a usize: 0, 1, 2, ... never negative or a fraction)</div>`; draw(); return; }
+    const n = +t, a = arrs[mode];
+    if (n < a.length) { res = 'ok'; idx = n; $('arrOut').innerHTML = `<div class="console">The value of the element at index ${n} is: ${a[n]}</div>`; }
+    else { res = 'bad'; idx = null; $('arrOut').innerHTML = `<div class="err">thread 'main' panicked at src/main.rs:19:19:\nindex out of bounds: the len is ${a.length} but the index is ${n}</div><p>Rust stops the program instead of reading memory that is not part of the array. That is memory safety in action.</p>`; }
+    draw();
+  };
+  draw();
+})();
+
+/* ================================================================== FUNCTIONS */
+(function () { /* machine */
+  const FNS = {
+    another_function: { sig: 'fn another_function(x: i32)', params: [{ n: 'x', t: 'i32', d: '5' }], ret: null, body: 'println!("The value of x is: {x}");', run: a => ({ print: `The value of x is: ${a.x}` }) },
+    print_labeled_measurement: { sig: 'fn print_labeled_measurement(value: i32, unit_label: char)', params: [{ n: 'value', t: 'i32', d: '5' }, { n: 'unit_label', t: 'char', d: 'h' }], ret: null, body: 'println!("The measurement is: {value}{unit_label}");', run: a => ({ print: `The measurement is: ${a.value}${a.unit_label}` }) },
+    five: { sig: 'fn five() -> i32', params: [], ret: 'i32', body: '5', run: () => ({ ret: '5' }) },
+    plus_one: { sig: 'fn plus_one(x: i32) -> i32', params: [{ n: 'x', t: 'i32', d: '5' }], ret: 'i32', body: 'x + 1', run: a => ({ ret: String(+a.x + 1) }) }
+  };
+  let cur = 'plus_one';
+  const valid = (p, v) => {
+    if (p.t === 'i32') {
+      if (!/^-?\d+$/.test(v)) return `expected \`i32\`, found ${/^-?\d*\.\d+$/.test(v) ? 'floating-point number' : '`&str`'} "${v}"`;
+      if (Math.abs(+v) > 2147483647) return `literal out of range for \`i32\``;
+    }
+    if (p.t === 'char' && [...v].length !== 1) return 'expected `char`, found `&str`: a char is exactly one character in single quotes';
+    return null;
+  };
+  function build() {
+    const f = FNS[cur];
+    $('fnPick').innerHTML = Object.keys(FNS).map(k => `<button class="${k === cur ? 'on' : ''}" data-f="${k}">${k}</button>`).join('');
+    document.querySelectorAll('#fnPick button').forEach(b => b.onclick = () => { cur = b.dataset.f; $('fnSemi').checked = false; build(); });
+    $('fnArgs').innerHTML = f.params.length
+      ? f.params.map(p => `<label><code>${p.n}</code> <span class="chip">${p.t}</span><br><input type="text" data-p="${p.n}" value="${p.d}" size="8"></label>`).join('')
+      : '<span class="pic">(no parameters)</span>';
+    document.querySelectorAll('#fnArgs input').forEach(i => i.oninput = update);
+    $('fnSemiWrap').style.display = f.ret ? '' : 'none';
+    update();
+  }
+  function update() {
+    const f = FNS[cur], semi = $('fnSemi').checked && !!f.ret, args = {};
+    document.querySelectorAll('#fnArgs input').forEach(i => { args[i.dataset.p] = i.value; });
+    $('fnCode').innerHTML = code([f.sig + ' {', '    ' + f.body + (semi ? ';' : ''), '}'], [1]);
+    let out = '';
+    const call = `${cur}(${f.params.map(p => p.t === 'char' ? `'${args[p.n]}'` : args[p.n]).join(', ')})`;
+    const errs = f.params.map(p => valid(p, args[p.n])).filter(Boolean);
+    if (errs.length) out = `<div class="err">error[E0308]: mismatched types\n${esc(errs[0])}</div>`;
+    else if (semi) out = '<div class="err">error[E0308]: mismatched types\n7 | fn plus_one(x: i32) -> i32 {\n  |    --------            ^^^ expected `i32`, found `()`\n  |    implicitly returns `()` as its body has no tail or `return` expression\n8 |     x + 1;\n  |          - help: remove this semicolon to return this value</div>';
+    else {
+      const r = f.run(args);
+      if (r.ret !== undefined) out = `<div class="okbox"><code>${esc(call)}</code><br>returns <span class="chip">i32</span> <b style="font-size:26px">${esc(r.ret)}</b></div>`;
+      else out = `<div class="console">${esc(r.print)}</div><div class="pic">returns <code>()</code> (nothing)</div>`;
+    }
+    $('fnOut').innerHTML = out;
+  }
+  $('fnSemi').onchange = update;
+  build();
+})();
+
+(function () { /* statement vs expression */
+  const items = [
+    { c: 'let y = 6;', a: 'S', why: '<code>let</code> creates a variable but gives no value back.' },
+    { c: '5 + 6', a: 'E', why: 'Maths evaluates to a value: 11.' },
+    { c: 'plus_one(5)', a: 'E', why: 'Calling a function is an expression: it evaluates to 6.' },
+    { c: 'println!("hi")', a: 'E', why: 'Calling a macro is an expression too (its value is <code>()</code>).' },
+    { c: '{ let x = 3; x + 1 }', a: 'E', why: 'A block in curly brackets is an expression. It evaluates to 4.' },
+    { c: 'x + 1;', a: 'S', why: 'The semicolon turns an expression into a statement, so the value is thrown away.' },
+    { c: 'fn five() -> i32 { 5 }', a: 'S', why: 'Function definitions are statements.' },
+    { c: '6', a: 'E', why: 'A bare number evaluates to itself.' }
+  ];
+  const done = new Set();
+  $('sorter').innerHTML = items.map((it, i) => `<div class="sitem" data-i="${i}"><code>${esc(it.c)}</code><button class="btn sec" data-a="S">Statement</button><button class="btn" data-a="E">Expression</button><div class="m"></div></div>`).join('');
+  function score() { $('sortScore').innerHTML = `Sorted correctly: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; }
+  document.querySelectorAll('.sitem').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const msg = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        msg.className = 'm why'; msg.innerHTML = (it.a === 'S' ? 'Statement. ' : 'Expression. ') + it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        msg.className = 'm hint'; msg.textContent = 'Not quite. Does it produce a value you could store in a variable?';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+})();
+
+/* ================================================================== COMMENTS */
+(function () {
+  plain($('cm1'), ['// hello, world']);
+  plain($('cm2'), ["// So we're doing something complicated here, long enough that we need", '// multiple lines of comments to do it! Whew! Hopefully, this comment will', "// explain what's going on."]);
+  plain($('cm3'), ['fn main() {', '    let lucky_number = 7; // I\'m feeling lucky today', '}']);
+  plain($('cm4'), ['fn main() {', '    // I\'m feeling lucky today', '    let lucky_number = 7;', '}']);
+})();
+
+/* ================================================================== CONTROL FLOW */
+(function () { /* if chain */
+  function draw() {
+    const n = parseInt($('ifN').value, 10);
+    if (Number.isNaN(n)) { $('ifChain').innerHTML = '<div class="err">Type a whole number.</div>'; $('ifOut').textContent = ''; return; }
+    const arms = [[4, 'number is divisible by 4'], [3, 'number is divisible by 3'], [2, 'number is divisible by 2']];
+    let hit = -1, html = '';
+    arms.forEach(([d, text], k) => {
+      let st;
+      if (hit !== -1) st = 'skip'; else if (n % d === 0) { st = 'true'; hit = k; } else st = 'false';
+      const kw = k === 0 ? 'if' : 'else if';
+      html += `<div class="rowc ${st}"><code>${kw} number % ${d} == 0</code><span class="badge">${st === 'skip' ? 'not checked' : st === 'true' ? 'TRUE' : 'false'}</span><span class="res">${st === 'true' ? '&rarr; prints "' + text + '"' : ''}</span></div><div class="down">&darr;</div>`;
+    });
+    const el = hit === -1 ? 'true' : 'skip';
+    html += `<div class="rowc ${el}"><code>else</code><span class="badge">${el === 'skip' ? 'not checked' : 'runs'}</span><span class="res">${el === 'true' ? '&rarr; prints "number is not divisible by 4, 3, or 2"' : ''}</span></div>`;
+    $('ifChain').innerHTML = html;
+    $('ifOut').textContent = hit === -1 ? 'number is not divisible by 4, 3, or 2' : arms[hit][1];
+  }
+  $('ifN').oninput = draw; draw();
+})();
+
+(function () { /* condition must be bool */
+  let on = 0;
+  function draw() {
+    plain($('condCode'), ['let number = 3;', '', on ? 'if number != 0 {' : 'if number {', '    println!("number was something other than zero");', '}']);
+    $('condOut').innerHTML = on
+      ? '<div class="console">number was something other than zero</div><p><code>3 != 0</code> is <code>true</code>, a real <span class="chip">bool</span>.</p>'
+      : '<div class="err">error[E0308]: mismatched types\n --> src/main.rs:4:8\n  |\n4 |     if number {\n  |        ^^^^^^ expected `bool`, found integer</div>';
+    document.querySelectorAll('[data-cond]').forEach(b => b.classList.toggle('on', +b.dataset.cond === on));
+  }
+  document.querySelectorAll('[data-cond]').forEach(b => b.onclick = () => { on = +b.dataset.cond; draw(); });
+  draw();
+})();
+
+(function () { /* if in let */
+  let v = 'ok';
+  function draw() {
+    const cond = $('ifCond').checked;
+    plain($('ifLetCode'), ['let condition = ' + cond + ';', 'let number = if condition { 5 } else { ' + (v === 'ok' ? '6' : '"six"') + ' };']);
+    $('ifLetOut').innerHTML = v === 'ok'
+      ? `<div class="okbox">Both arms are <span class="chip">i32</span>. The <b>${cond ? 'if' : 'else'}</b> arm runs, so <code>number</code> = <b style="font-size:22px">${cond ? 5 : 6}</b></div>`
+      : '<div class="err">error[E0308]: `if` and `else` have incompatible types\n  |\n4 |     let number = if condition { 5 } else { "six" };\n  |                                 -          ^^^^^ expected integer, found `&str`\n  |                                 |\n  |                                 expected because of this</div><p>Arms: <span class="chip">i32</span> vs <span class="chip bad">&amp;str</span>. A variable has one type, and Rust must know it at compile time.</p>';
+    document.querySelectorAll('[data-ifv]').forEach(b => b.classList.toggle('on', b.dataset.ifv === v));
+  }
+  $('ifCond').onchange = draw;
+  document.querySelectorAll('[data-ifv]').forEach(b => b.onclick = () => { v = b.dataset.ifv; draw(); });
+  draw();
+})();
+
+(function () { /* loop with break value */
+  const lines = ['let mut counter = 0;', '', 'let result = loop {', '    counter += 1;', '', '    if counter == 10 {', '        break counter * 2;', '    }', '};', '', 'println!("The result is {result}");'];
+  let counter = 0, result = null, timer = null;
+  function draw(active) {
+    $('lpCode').innerHTML = code(lines, active);
+    $('lpCounter').textContent = counter;
+    $('lpDots').innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < counter ? 'on' : ''}"></i>`).join('');
+    $('lpDoor').className = 'door' + (result !== null ? ' open' : '');
+    $('lpDoor').textContent = result !== null ? `result = ${result}` : 'result = ?';
+    $('lpOut').textContent = result !== null ? `The result is ${result}` : ' ';
+    $('lpStep').disabled = $('lpRun').disabled = result !== null;
+  }
+  function lap() {
+    if (result !== null) return;
+    counter++;
+    if (counter === 10) { result = counter * 2; draw([6]); } else draw([3]);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  $('lpStep').onclick = lap;
+  $('lpRun').onclick = () => { stop(); timer = setInterval(() => { lap(); if (result !== null) stop(); }, 350); };
+  $('lpReset').onclick = () => { stop(); counter = 0; result = null; draw([0]); };
+  draw([0]);
+})();
+
+/* simulate the labelled-loop program from the book */
+function labelTrace() {
+  const ev = [], out = [];
+  let count = 0, remaining = null, where = 'main';
+  const push = (line, msg) => ev.push({ line, out: out.slice(), count, remaining, where, msg });
+  push(0, '<code>count</code> starts at 0.');
+  outer: while (true) {
+    where = 'outer'; push(1, 'The outer loop (<code>\'counting_up</code>) starts a lap.');
+    out.push(`count = ${count}`); push(2, 'Print count.');
+    remaining = 10; push(3, '<code>remaining</code> starts at 10 for every outer lap.');
+    while (true) {
+      where = 'inner'; push(5, 'The inner loop starts a lap.');
+      out.push(`remaining = ${remaining}`); push(6, 'Print remaining.');
+      push(7, `Is remaining == 9? ${remaining === 9 ? 'Yes.' : 'No.'}`);
+      if (remaining === 9) { push(8, '<code>break</code> with no label leaves only the <b>inner</b> loop.'); break; }
+      push(10, `Is count == 2? ${count === 2 ? 'Yes.' : 'No.'}`);
+      if (count === 2) { push(11, '<code>break \'counting_up</code> leaves the <b>outer</b> loop, so everything stops.'); break outer; }
+      remaining -= 1; push(13, 'remaining counts down.');
+    }
+    where = 'outer'; count += 1; push(16, 'Back in the outer loop: count goes up by 1.');
+  }
+  where = 'main'; out.push(`End count = ${count}`); push(18, 'The loops are finished. Print the end count.');
+  return ev;
+}
+
+(function () { /* labelled loops */
+  const lines = ['let mut count = 0;', "'counting_up: loop {", '    println!("count = {count}");', '    let mut remaining = 10;', '', '    loop {', '        println!("remaining = {remaining}");', '        if remaining == 9 {', '            break;', '        }', '        if count == 2 {', "            break 'counting_up;", '        }', '        remaining -= 1;', '    }', '', '    count += 1;', '}', 'println!("End count = {count}");'];
+  const ev = labelTrace();
+  let i = 0, timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $('lbAuto').textContent = 'Auto-play'; }
+  function draw() {
+    const e = ev[i];
+    $('lbCode').innerHTML = code(lines, [e.line]);
+    $('lbWhere').textContent = e.where === 'inner' ? 'inner loop' : e.where === 'outer' ? 'outer loop' : 'main';
+    $('lbWhere').className = 'where ' + e.where;
+    $('lbVars').innerHTML = `<span>count = ${e.count}</span><span>remaining = ${e.remaining === null ? '-' : e.remaining}</span>`;
+    $('lbMsg').innerHTML = e.msg;
+    $('lbOut').textContent = e.out.join('\n') || ' ';
+    $('lbBack').disabled = i === 0;
+    $('lbNext').disabled = $('lbAuto').disabled = i === ev.length - 1;
+    if (i === ev.length - 1) stop();
+  }
+  $('lbNext').onclick = () => { if (i < ev.length - 1) { i++; draw(); } };
+  $('lbBack').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  $('lbReset').onclick = () => { stop(); i = 0; draw(); };
+  $('lbAuto').onclick = () => { if (timer) { stop(); return; } $('lbAuto').textContent = 'Pause'; timer = setInterval(() => { if (i < ev.length - 1) { i++; draw(); } else stop(); }, 700); };
+  draw();
+})();
+
+(function () { /* while vs for */
+  let k = 0;
+  const wLines = ['let a = [10, 20, 30, 40, 50];', 'let mut index = 0;', '', 'while index < 5 {', '    println!("the value is: {}", a[index]);', '    index += 1;', '}'];
+  const fLines = ['let a = [10, 20, 30, 40, 50];', '', 'for element in a {', '    println!("the value is: {element}");', '}'];
+  const arr = () => ($('wfShort').checked ? [10, 20, 30, 40] : [10, 20, 30, 40, 50]);
+  const cellsRow = (a, cur, bad) => `<div class="cells">${a.map((v, i) => `<div class="cell${i === cur ? (bad ? ' miss' : ' hit') : ''}"><div class="b" style="padding:6px 8px;min-width:46px">${v}</div><div class="i">[${i}]</div></div>`).join('')}</div>`;
+  const maxK = () => ($('wfShort').checked ? 5 : 6);
+  function draw() {
+    const a = arr();
+    const wout = [], fout = [];
+    let wstate = 'run', fstate = 'run', checks = 0, wcur = -1, fcur = -1;
+    for (let j = 0; j < k; j++) {
+      if (j < 5) { checks++; if (j >= a.length) { wstate = 'panic'; wcur = j; break; } wout.push(`the value is: ${a[j]}`); wcur = j; } else { wstate = 'done'; wcur = -1; break; }
+    }
+    for (let j = 0; j < k; j++) { if (j < a.length) { fout.push(`the value is: ${a[j]}`); fcur = j; } else { fstate = 'done'; fcur = -1; break; } }
+    const wAct = wstate === 'run' ? (wcur >= 0 ? [4] : [1]) : [3];
+    $('wfWCode').innerHTML = code(wLines, k ? wAct : []);
+    $('wfFCode').innerHTML = code(fLines, k ? (fstate === 'done' ? [4] : [3]) : []);
+    $('wfWCells').innerHTML = cellsRow(a, wcur, wstate === 'panic') + `<div class="pic" style="text-align:center">bounds checks done at run time: <b>${checks}</b></div>`;
+    $('wfFCells').innerHTML = cellsRow(a, fcur, false) + '<div class="pic" style="text-align:center">bounds checks done at run time: <b>0</b></div>';
+    let wt = wout.join('\n');
+    if (wstate === 'panic') wt += `\nthread 'main' panicked: index out of bounds: the len is ${a.length} but the index is ${wcur}`;
+    if (wstate === 'done') wt += '\n(index < 5 is false: the loop ends)';
+    let ft = fout.join('\n');
+    if (fstate === 'done') ft += '\n(no elements left: the loop ends)';
+    $('wfWOut').textContent = wt || ' ';
+    $('wfFOut').textContent = ft || ' ';
+    $('wfNext').disabled = k >= maxK();
+  }
+  $('wfNext').onclick = () => { if (k < maxK()) { k++; draw(); } };
+  $('wfReset').onclick = () => { k = 0; draw(); };
+  $('wfShort').onchange = () => { k = 0; draw(); };
+  draw();
+})();
+
+(function () { /* range */
+  function draw() {
+    const s = parseInt($('rgS').value, 10), e = parseInt($('rgE').value, 10), rev = $('rgRev').checked;
+    if (Number.isNaN(s) || Number.isNaN(e)) { $('rgCells').innerHTML = ''; $('rgOut').textContent = 'Type two whole numbers.'; return; }
+    let nums = [];
+    for (let n = s; n < e && nums.length < 12; n++) nums.push(n);
+    if (rev) nums.reverse();
+    plain($('rgCode'), [`for number in (${s}..${e})${rev ? '.rev()' : ''} {`, '    println!("{number}!");', '}', 'println!("LIFTOFF!!!");']);
+    $('rgCells').innerHTML = nums.map(n => `<div class="cell"><div class="b">${n}</div></div>`).join('') +
+      `<div class="cell"><div class="b" style="background:#eee;border-style:dashed;color:#999;border-radius:10px;margin-left:8px">${e}</div><div class="i">stops before this</div></div>`;
+    $('rgOut').textContent = nums.map(n => `${n}!`).concat('LIFTOFF!!!').join('\n');
+  }
+  ['rgS', 'rgE', 'rgRev'].forEach(id => { $(id).oninput = draw; $(id).onchange = draw; });
+  draw();
+})();
+
+/* ------------------------------------------------------------------ start */
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+window.scrollTo(0, 0);
+</script>
+</body>
+</html>

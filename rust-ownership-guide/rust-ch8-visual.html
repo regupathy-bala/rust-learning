@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 8: Common Collections, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 8 additions ---------- */
+.ev { display:inline-flex; align-items:stretch; border:3px solid #6a1b9a; border-radius:12px; overflow:hidden; background:#fff; vertical-align:middle; margin:2px 4px; animation:pop .3s; }
+.ev .tag { background:#6a1b9a; color:#fff; font:700 13px ui-monospace,monospace; padding:6px 10px; display:flex; align-items:center; }
+.ev .pl { display:flex; }
+.ev .pc { padding:3px 10px; font:700 16px ui-monospace,monospace; border-left:2px solid #ce93d8; background:#f6eefa; text-align:center; word-break:break-all; }
+.ev .pc small { display:block; font:600 10px ui-monospace,monospace; color:#6a1b9a; }
+.ev.hot { box-shadow:0 0 0 4px #f9a825; }
+.bc.wide { width:46px; } .bc.wide b { font-size:14px; }
+.bc.cur2 { background:#90caf9 !important; outline:2px solid #1565c0; position:relative; z-index:1; }
+.bc.chg { background:#a5d6a7 !important; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.vc2 { display:inline-block; border:3px solid #455a64; border-radius:10px; padding:2px 10px; margin:3px; background:#fffde7; font:700 13px ui-monospace,monospace; }
+.vc2 small { display:block; font:600 10px system-ui; color:#6a1b9a; }
+.vc2.moved { opacity:.5; border-style:dashed; background:#eee; text-decoration:line-through; }
+.vc2.new { border-color:#2e7d32; background:#e8f5e9; }
+.enc { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+.ch { border:2px solid #6a1b9a; border-radius:8px; padding:2px 6px 4px; text-align:center; background:#f6eefa; min-width:44px; }
+.ch .g { font:700 22px system-ui; line-height:1.2; }
+.ch .u { font:10px ui-monospace,monospace; color:#6a1b9a; }
+.ch .by { display:flex; gap:2px; justify-content:center; margin-top:2px; }
+.ch .by span { font:700 11px ui-monospace,monospace; background:#fff; border:1px solid #9e9e9e; padding:0 3px; border-radius:3px; cursor:pointer; }
+.ch .by span.sel { background:#ffd54f; border-color:#f57f17; }
+.ch.gcl { border-color:#2e7d32; background:#e8f5e9; }
+.ch.gone { opacity:.3; }
+.ch.cut { outline:3px solid #c62828; }
+.bkrow { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; }
+.bkc { border:2px solid #bbb; border-radius:8px; min-height:74px; padding:2px; font:11px ui-monospace,monospace; background:#fafafa; }
+.bkc > i { display:block; font-style:normal; color:#777; text-align:center; }
+.bkc .kv { background:#fff59d; border:2px solid #f9a825; border-radius:6px; margin:2px 0; padding:0 4px; font:700 11px ui-monospace,monospace; word-break:break-all; }
+.bkc.hit { border-color:#2e7d32; background:#e8f5e9; } .bkc.hit .kv { background:#a5d6a7; border-color:#2e7d32; }
+.bkc.new { animation:pop .35s; }
+.pillrow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.pillrow .st { background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:2px 10px; font:700 13px ui-monospace,monospace; }
+.pillrow .arrow2 { font-size:20px; color:var(--rust); }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 8: Common Collections</h1>
+  <p>Push onto a growing vector, take a string apart byte by byte, and watch keys land in hash map buckets. Every example is from the book.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">A <b>collection</b> holds multiple values. Unlike arrays and tuples, the data lives on the <b>heap</b>, so the amount does <b>not</b> need to be known at compile time and it can <b>grow or shrink</b> while the program runs.</p>
+  <div class="card"><h3>Three collections you will use all the time</h3><div id="colPic"></div></div>
+  <div class="card">
+    <h3>Quick comparison</h3>
+    <table>
+      <tr><th></th><th>Vec&lt;T&gt;</th><th>String</th><th>HashMap&lt;K, V&gt;</th></tr>
+      <tr><td>Find an item by</td><td>index (<code>v[2]</code>, <code>v.get(2)</code>)</td><td>ranges and iterators, <b>not</b> a single index</td><td>key (<code>map.get(&amp;key)</code>)</td></tr>
+      <tr><td>Items must be</td><td>all the same type</td><td>valid UTF-8</td><td>keys one type, values one type</td></tr>
+      <tr><td>Order</td><td>the order you pushed</td><td>byte order</td><td><b>arbitrary</b></td></tr>
+      <tr><td>In the prelude?</td><td>yes</td><td>yes</td><td>no: <code>use std::collections::HashMap;</code></td></tr>
+    </table>
+  </div>
+  <div class="map">
+    <div class="card" data-tab-go="vec"><h3>Vectors</h3><p>Growth, reading, references, iteration.</p></div>
+    <div class="card" data-tab-go="str"><h3>Strings</h3><p>Bytes, characters, grapheme clusters.</p></div>
+    <div class="card" data-tab-go="hm"><h3>Hash Maps</h3><p>Keys, buckets, <code>entry</code>.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Compiles, errors, or panics?</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Practice from the book</h3>
+    <ol class="tight"><li>Given a list of integers, use a vector to return the <b>median</b> and a hash map for the <b>mode</b>.</li><li>Convert strings to <b>Pig Latin</b> (<i>first</i> becomes <i>irst-fay</i>, <i>apple</i> becomes <i>apple-hay</i>). Keep UTF-8 in mind!</li><li>With a hash map and vectors, build a text interface: "Add Sally to Engineering", then list people by department, sorted alphabetically.</li></ol>
+  </div>
+</section>
+
+<!-- ======================= VECTORS ======================= -->
+<section id="p-vec" class="panel" hidden>
+  <h2>Storing Lists of Values with Vectors</h2>
+  <p class="lead"><code>Vec&lt;T&gt;</code> stores more than one value of the <b>same type</b> in one data structure, <b>next to each other</b> in memory.</p>
+
+  <div class="card">
+    <h3>1. Create and update a vector (Listings 8-1 to 8-3)</h3>
+    <p>The stack holds a small card (pointer, length, capacity). The elements live in one heap block. Push until it is full and watch what happens.</p>
+    <button class="btn sec" id="vpNew">Vec::new()</button><button class="btn sec" id="vpMacro">vec![1, 2, 3]</button>
+    <label style="margin-left:10px">value <input type="text" id="vpVal" value="5" size="6"></label>
+    <button class="btn" id="vpPush">v.push(...)</button><button class="btn sec" id="vpPop">v.pop()</button>
+    <div class="two even" style="margin-top:8px"><div id="vpCode"></div><div id="vpMem"></div></div>
+    <div class="msgline" id="vpMsg"></div><div id="vpErr"></div>
+    <div class="remember"><b>Remember:</b> a vector needs <code>mut</code> to be changed, and a type annotation if nothing is inserted yet (<code>Vec::new()</code> alone cannot tell Rust the element type).</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Reading elements: <code>[]</code> or <code>get</code> (Listings 8-4, 8-5)</h3>
+    <label>index <input type="text" id="rdIdx" value="2" size="6"></label>
+    <div class="seg" style="margin-left:10px"><button data-rd="idx" class="on">&amp;v[index]</button><button data-rd="get">v.get(index)</button></div>
+    <div class="two even"><div id="rdCode"></div><div><div id="rdCells"></div></div></div>
+    <div id="rdOut"></div>
+    <p class="pic">Try index 100 with each. Two ways exist so <b>you</b> choose how the program behaves when the index is out of range.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Why you cannot push while holding a reference (Listing 8-6)</h3>
+    <p>Elements sit next to each other, so adding one may require a <b>bigger block</b>. Step through what <i>would</i> happen if Rust allowed it.</p>
+    <div class="two even"><div id="dgCode"></div><div id="dgMem"></div></div>
+    <div class="msgline" id="dgMsg"></div><div id="dgErr"></div><div id="dgBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Iterating (Listings 8-7, 8-8)</h3>
+    <div class="seg"><button data-it="ref" class="on">for i in &amp;v</button><button data-it="mut">for i in &amp;mut v</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="itPush"> try <code>v.push(1)</code> inside the loop</label>
+    <div class="two even"><div id="itCode"></div><div id="itCells"></div></div>
+    <div class="msgline" id="itMsg"></div><div id="itOut"></div><div id="itErr"></div><div id="itBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. Different types in one vector: use an enum (Listing 8-9)</h3>
+    <p>A vector holds one type, but an enum <b>is</b> one type whose variants carry different data.</p>
+    <div id="ecRow"></div>
+    <label>add <select id="ecType"><option>Int</option><option>Float</option><option>Text</option></select> <input type="text" id="ecVal" value="42" size="10"></label>
+    <button class="btn" id="ecAdd">Add to row</button><button class="btn sec" id="ecMatch">match every cell</button><button class="btn sec" id="ecBad">vec![3, "blue"]</button><button class="btn sec" id="ecReset">Reset</button>
+    <div id="ecCode" style="margin-top:8px"></div><div id="ecOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>6. Dropping a vector drops its elements (Listing 8-10)</h3>
+    <div class="two even"><div id="drCode"></div><div id="drMem"></div></div>
+    <div class="msgline" id="drMsg"></div><div id="drBtns"></div>
+  </div>
+</section>
+
+<!-- ======================= STRINGS ======================= -->
+<section id="p-str" class="panel" hidden>
+  <h2>Storing UTF-8 Encoded Text with Strings</h2>
+  <p class="lead">Rust has one string type in the core language: the string slice <code>str</code> (usually seen as <code>&amp;str</code>). <code>String</code> comes from the standard library: <b>growable, mutable, owned, UTF-8</b>. It is a wrapper around a <code>Vec&lt;u8&gt;</code>.</p>
+
+  <div class="card">
+    <h3>1. Creating a String (Listings 8-11 to 8-13)</h3>
+    <div class="seg" id="csSeg"></div>
+    <div id="csCode"></div><div id="csOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Bytes, scalar values and grapheme clusters (Listing 8-14 and after)</h3>
+    <p>Type any text (any language!) or pick a preset. There are <b>three</b> ways to look at the same string.</p>
+    <input type="text" id="enText" value="Здравствуйте" size="24"> <span id="enPre" class="seg"></span>
+    <div class="seg"><button data-ev="bytes">bytes (u8)</button><button data-ev="chars" class="on">scalar values (char)</button><button data-ev="graphemes">grapheme clusters</button></div>
+    <div id="enView"></div>
+    <div id="enSum"></div>
+    <div class="msgline" id="enMsg"></div>
+    <div class="remember"><b>Remember:</b> <code>"Hola".len()</code> is 4, but <code>"Здравствуйте".len()</code> is <b>24</b>, because each of its 12 letters takes 2 bytes. <code>len()</code> counts <b>bytes</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>3. Why <code>s[0]</code> is an error (Listing 8-19)</h3>
+    <div class="two even"><div id="ixCode"></div><div id="ixOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Slicing with a range</h3>
+    <p>If you really need indices, be specific with a <b>range</b>. But the cut must land on a character boundary. Try <code>0..4</code>, then <code>0..1</code>.</p>
+    <input type="text" id="slText" value="Здравствуйте" size="18">
+    <label>from <input type="text" id="slA" value="0" size="4"></label> <label>to <input type="text" id="slB" value="4" size="4"></label>
+    <span class="seg"><button data-sp="0,4">0..4</button><button data-sp="0,1">0..1</button><button data-sp="2,6">2..6</button></span>
+    <div id="slCode"></div><div id="slView"></div><div id="slOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. Iterating: be explicit</h3>
+    <input type="text" id="itcText" value="Зд" size="18">
+    <div class="seg" style="margin-left:10px"><button data-ic="chars" class="on">chars()</button><button data-ic="bytes">bytes()</button></div>
+    <div class="two even"><div id="itcCode"></div><div id="itcOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>6. Updating a String (Listings 8-15 to 8-18)</h3>
+    <div class="seg" id="suSeg"></div>
+    <div class="two even"><div id="suCode"></div><div><div id="suChips"></div><button class="btn sec" id="suTry"></button><div id="suOut"></div></div></div>
+    <div class="msgline" id="suMsg"></div>
+  </div>
+</section>
+
+<!-- ======================= HASH MAPS ======================= -->
+<section id="p-hm" class="panel" hidden>
+  <h2>Storing Keys with Associated Values in Hash Maps</h2>
+  <p class="lead"><code>HashMap&lt;K, V&gt;</code> maps <b>keys</b> of type <code>K</code> to <b>values</b> of type <code>V</code> using a <b>hashing function</b> that decides where each pair goes in memory. Look data up by key, not by position.</p>
+
+  <div class="card">
+    <h3>1. A scores table (Listings 8-20, 8-21, 8-23, 8-24)</h3>
+    <p>The 8 boxes are <b>toy buckets</b> to show the idea (my hash just adds the letters; the real default is SipHash). Insert, use <code>entry</code>, or look a key up.</p>
+    <label>key <input type="text" id="hmKey" value="Blue" size="10"></label> <label>value <input type="text" id="hmVal" value="25" size="6"></label>
+    <div style="margin:6px 0"><button class="btn" id="hmInsert">insert</button><button class="btn" id="hmEntry">entry(..).or_insert(..)</button><button class="btn green" id="hmGet">get (&amp;key)</button><button class="btn green" id="hmIter">for (k, v) in &amp;scores</button><button class="btn sec" id="hmReset">Reset</button></div>
+    <div class="two even"><div id="hmCode"></div><div id="hmBuckets"></div></div>
+    <div id="hmChain"></div><div class="msgline" id="hmMsg"></div><div id="hmErr"></div>
+    <div class="remember"><b>Remember:</b> hash maps store data on the heap, are <b>homogeneous</b> (all keys one type, all values one type), are <b>not in the prelude</b>, and have no built-in macro. Each key has <b>one</b> value at a time.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Who owns the data? (Listing 8-22)</h3>
+    <div class="seg"><button data-mo="str" class="on">String key and value (moved)</button><button data-mo="copy">i32 value (copied)</button></div>
+    <div class="two even"><div id="moCode"></div><div><div id="moChips"></div><div id="moMap" style="margin-top:6px"></div></div></div>
+    <div class="msgline" id="moMsg"></div><div id="moErr"></div><div id="moBtns"></div>
+    <p class="pic">If you insert <b>references</b> instead, the values are not moved, but they must stay valid at least as long as the map. That needs lifetimes (Chapter 10).</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Three ways to update a value</h3>
+    <div class="seg"><button data-up="over" class="on">overwrite (8-23)</button><button data-up="abs">only if absent: entry (8-24)</button><button data-up="wc">based on the old value: word count (8-25)</button></div>
+    <div id="wcRow" style="display:none;margin:6px 0"><label>text <input type="text" id="wcText" value="hello world wonderful world" size="32"></label></div>
+    <div class="two even"><div id="upCode"></div><div id="upMap"></div></div>
+    <div class="msgline" id="upMsg"></div><div id="upOut"></div><div id="upBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Hashing functions</h3>
+    <p>By default <code>HashMap</code> uses <b>SipHash</b>, which resists denial-of-service attacks on hash tables. It is not the fastest, but the security is worth it. If profiling shows it is too slow, you can switch to another <b>hasher</b>, a type that implements the <code>BuildHasher</code> trait (Chapter 10). You rarely write one yourself: crates.io has ready-made ones.</p>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Compile error, panic, or fine?</h2>
+  <p class="lead">Some mistakes are caught by the compiler. Others only show up when the program runs. Decide for each snippet.</p>
+  <div class="card">
+    <div id="finalQuiz"></div>
+    <div class="msgline" id="finalScore"></div>
+  </div>
+  <div class="remember"><b>Summary:</b> vectors, strings and hash maps give you most of the storage you need. Their data lives on the heap, so the ownership and borrowing rules from Chapter 4 apply to everything you put in them. Next in the book: error handling (Chapter 9).</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['vec', 'Vectors'], ['str', 'Strings'], ['hm', 'Hash Maps'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 8: highlighter + helpers ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|enum|impl|match|self|Self|pub|use|mod|as|crate|super)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str)$/.test(id) || /^[A-Z][A-Za-z0-9_]*$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const one = s => `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(s)}</span></div></div>`;
+function ev(tag, cells, cls) {
+  const pl = (cells || []).map(c => `<div class="pc">${c.l ? `<small>${esc(c.l)}</small>` : ''}${esc(c.v)}</div>`).join('');
+  return `<div class="ev ${cls || ''}"><div class="tag">${esc(tag)}</div>${pl ? `<div class="pl">${pl}</div>` : ''}</div>`;
+}
+const ENC = new TextEncoder(), DEC = new TextDecoder();
+const bytesOf = s => Array.from(ENC.encode(s));
+const cpHex = c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+function graphemes(s) {
+  if (s === 'नमस्ते') return ['न', 'म', 'स्', 'ते']; /* as printed in the book */
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment);
+  return Array.from(s);
+}
+/* Rust Vec<i32> capacity growth (current std behaviour; the book only says new memory may be needed) */
+const growCap = (cap, need) => Math.max(cap * 2, need, 4);
+
+/* memory picture helper: wraps html in a .mem with an arrow layer, then draws the arrows */
+function memShow(el, html) {
+  el.innerHTML = `<div class="mem" style="grid-template-columns:minmax(190px,230px) 1fr"><svg class="arrows"></svg>${html}</div>`;
+  requestAnimationFrame(() => drawArrows(el.querySelector('.mem')));
+}
+function vecCard(name, ty, ptrTo, len, cap, kind) {
+  return `<div class="var str"><div class="vn">${name} <span class="ty">${ty}</span></div><table><tr><td>ptr</td><td>${ptrTo ? `<i class="ptr" data-kind="${kind || 'own'}" data-to="${ptrTo}"></i>` : '<span class="pic">none yet</span>'}</td></tr><tr><td>len</td><td>${len}</td></tr><tr><td>capacity</td><td>${cap}</td></tr></table></div>`;
+}
+function vecBlock(id, vals, cap, st, head, hot) {
+  const cells = Array.from({ length: cap }, (_, i) => {
+    const has = i < vals.length;
+    return `<div class="bc wide${has ? '' : ' empty'}${hot && hot.includes(i) ? ' cur2' : ''}" id="c-${id}:${i}"><b>${has ? esc(vals[i]) : ''}</b><small>${i}</small></div>`;
+  }).join('');
+  return `<div class="block ${st || ''}" id="b-${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+}
+
+/* ===== Overview ===== */
+$('colPic').innerHTML = `<div class="three">
+  <div><h4>Vec&lt;T&gt;</h4><div class="cellrow"><div class="sc2"><div class="b">3</div><div class="i">0</div></div><div class="sc2"><div class="b">1</div><div class="i">1</div></div><div class="sc2"><div class="b">4</div><div class="i">2</div></div></div><p>Values <b>next to each other</b>, same type, found by <b>index</b>.</p></div>
+  <div><h4>String</h4><div class="cellrow"><div class="sc2"><div class="b">h</div><div class="i">104</div></div><div class="sc2"><div class="b">i</div><div class="i">105</div></div></div><p>A collection of <b>bytes</b> that mean UTF-8 text.</p></div>
+  <div><h4>HashMap&lt;K, V&gt;</h4><div class="chips2" style="display:flex;gap:6px;flex-wrap:wrap"><span class="nm">"Blue" &rarr; 10</span><span class="nm">"Yellow" &rarr; 50</span></div><p>A <b>value</b> found by a <b>key</b> of any type.</p></div></div>`;
+
+/* ===== 1. vector playground (Listings 8-1 to 8-3) ===== */
+(function () {
+  let v = [], cap = 0, blk = 0, ops = [], freed = null, msg = '', err = '', typ = 'Vec<i32>';
+  const reset = (vals, c, line) => { v = vals.slice(); cap = c; blk++; freed = null; ops = [line]; err = ''; msg = cap === 0 ? '<code>Vec::new()</code> creates an empty vector. It has not allocated any heap memory yet (capacity 0), and we must say which type it will hold.' : '<code>vec![...]</code> creates a vector with initial values. Rust infers <code>Vec&lt;i32&gt;</code>, and the capacity is exactly the number of values.'; };
+  function draw() {
+    $('vpCode').innerHTML = code(ops.slice(-9), [Math.min(ops.length, 9) - 1]);
+    const heap = (freed ? vecBlock(freed.id, freed.vals, freed.cap, 'freed', 'old block - FREED after the copy') : '') + (cap > 0 ? vecBlock('B' + blk, v, cap, '', 'heap block (capacity ' + cap + ')') : '<span class="pic">(no heap memory yet)</span>');
+    memShow($('vpMem'), `<div class="col stack"><h4>Stack</h4>${vecCard('v', 'Vec&lt;i32&gt;', cap > 0 ? 'c-B' + blk + ':0' : '', v.length, cap)}</div><div class="col heap"><h4>Heap</h4>${heap}</div>`);
+    $('vpMsg').innerHTML = msg; $('vpErr').innerHTML = err;
+  }
+  $('vpNew').onclick = () => { reset([], 0, 'let mut v: Vec<i32> = Vec::new();'); draw(); };
+  $('vpMacro').onclick = () => { reset([1, 2, 3], 3, 'let mut v = vec![1, 2, 3];'); draw(); };
+  $('vpPush').onclick = () => {
+    const t = $('vpVal').value.trim(); err = '';
+    if (!/^-?\d{1,4}$/.test(t)) { ops.push(`v.push("${t}");`); err = `<div class="err">error[E0308]: mismatched types\n  |\n  |     v.push("${esc(t)}");\n  |       ---- ^^^^^^ expected \`i32\`, found \`&str\`\n  |       |\n  |       arguments to this method are incorrect</div><p>A vector holds values of <b>one type</b>.</p>`; ops.pop(); ops.push(`v.push("${t}"); // error`); msg = ''; draw(); ops.pop(); return; }
+    const x = +t; ops.push(`v.push(${x});`);
+    if (v.length === cap) {
+      const nc = growCap(cap, v.length + 1), old = { id: 'B' + blk, vals: v.slice(), cap };
+      blk++; freed = cap > 0 ? old : null;
+      msg = cap === 0 ? `The first <code>push</code> allocates heap memory: capacity <b>${nc}</b>.` : `No room left (len = capacity = ${cap}). The vector allocates a <b>bigger block</b> (capacity <b>${nc}</b>), <b>copies</b> the old elements over, and frees the old block. <span class="pic">(The doubling is how today's standard library behaves; the book only says new memory may be needed.)</span>`;
+      cap = nc;
+    } else { freed = null; msg = `There is room (len ${v.length} &lt; capacity ${cap}), so ${x} is written at the end. No new memory needed.`; }
+    v.push(x); draw();
+  };
+  $('vpPop').onclick = () => { err = ''; freed = null; if (!v.length) { ops.push('v.pop();'); msg = '<code>pop</code> returns <code>None</code> when the vector is empty.'; } else { const x = v.pop(); ops.push('v.pop();'); msg = `<code>pop</code> removes and returns the last element: <code>Some(${x})</code>. The capacity stays ${cap}.`; } draw(); };
+  reset([], 0, 'let mut v: Vec<i32> = Vec::new();'); draw();
+})();
+
+/* ===== 2. reading: [] vs get (Listings 8-4, 8-5) ===== */
+(function () {
+  const V = [1, 2, 3, 4, 5];
+  let mode = 'idx', last = '';
+  function draw() {
+    const t = $('rdIdx').value.trim(), n = /^\d+$/.test(t) ? +t : NaN;
+    $('rdCells').innerHTML = '<div class="cellrow">' + V.map((x, i) => `<div class="sc2${i === n ? ' in' : ''}"><div class="b">${x}</div><div class="i">${i}</div></div>`).join('') + '</div>';
+    document.querySelectorAll('[data-rd]').forEach(b => b.classList.toggle('on', b.dataset.rd === mode));
+    if (Number.isNaN(n)) { $('rdOut').innerHTML = '<div class="err">An index is a <code>usize</code>: type a whole number, 0 or more.</div>'; return; }
+    const ok = n < V.length;
+    if (mode === 'idx') {
+      $('rdCode').innerHTML = code(['let v = vec![1, 2, 3, 4, 5];', `let element: &i32 = &v[${n}];`], [1]);
+      $('rdOut').innerHTML = ok ? `<div class="okbox"><code>&amp;v[${n}]</code> gives a <b>reference</b> to the element: <b>&amp;${V[n]}</b>.</div>` : `<div class="err">thread 'main' panicked at src/main.rs:4:19:\nindex out of bounds: the len is ${V.length} but the index is ${n}</div><p>The <b>program crashes</b>. Use <code>[]</code> when you <i>want</i> a crash if the index is past the end.</p>`;
+    } else {
+      $('rdCode').innerHTML = code(['let v = vec![1, 2, 3, 4, 5];', `let element: Option<&i32> = v.get(${n});`, 'match element {', '    Some(x) => println!("The element is {x}"),', '    None => println!("There is no such element."),', '}'], ok ? [1, 3] : [1, 4]);
+      $('rdOut').innerHTML = `<div class="okbox"><code>v.get(${n})</code> returns <b>${ok ? 'Some(&amp;' + V[n] + ')' : 'None'}</b>: no panic.</div><div class="console">${ok ? 'The element is ' + V[n] : 'There is no such element.'}</div><p>Use <code>get</code> when an out-of-range index may happen normally (for example a number typed by a user), and handle both <code>Some</code> and <code>None</code>.</p>`;
+    }
+  }
+  document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { mode = b.dataset.rd; draw(); });
+  $('rdIdx').oninput = draw; draw();
+})();
+
+/* ===== 3. a reference and push (Listing 8-6) ===== */
+(function () {
+  const lines = ['let mut v = vec![1, 2, 3, 4, 5];', '', 'let first = &v[0];', '', 'v.push(6);', '', 'println!("The first element is: {first}");'];
+  const E = 'error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable\n --> src/main.rs:6:5\n  |\n4 |     let first = &v[0];\n  |                  - immutable borrow occurs here\n5 |\n6 |     v.push(6);\n  |     ^^^^^^^^^ mutable borrow occurs here\n7 |\n8 |     println!("The first element is: {first}");\n  |                                      ----- immutable borrow later used here';
+  const A = [1, 2, 3, 4, 5], B = [1, 2, 3, 4, 5, 6];
+  const steps = [
+    { line: 0, msg: '<code>v</code> holds five elements next to each other in one heap block (capacity 5).', first: false, moved: false },
+    { line: 2, msg: '<code>first</code> is a <b>reference</b> to element 0: an address pointing into that block.', first: true, moved: false },
+    { line: 4, msg: '<b>What would happen if Rust let this compile:</b> there is no spare room, so <code>push</code> must allocate a <b>bigger block</b>, copy the elements, and free the old one. But <code>first</code> still points into the <b>freed</b> block: a dangling reference!', first: true, moved: true, err: E },
+    { line: 6, msg: 'Printing <code>first</code> would read <b>deallocated memory</b>. The borrow rules (no mutable borrow while a reference is still in use) stop the program from ever getting here.', first: true, moved: true, err: E }
+  ];
+  makeStepper($('dgBtns'), steps.length, i => {
+    const s = steps[i];
+    $('dgCode').innerHTML = code(lines, [s.line]);
+    const heap = s.moved ? vecBlock('A', A, 5, 'freed', 'old block - FREED') + vecBlock('B', B, 10, '', 'new block (capacity 10)') : vecBlock('A', A, 5, '', 'heap block (capacity 5)');
+    const first = s.first ? `<div class="var ref"><div class="vn">first <span class="ty">&amp;i32</span></div><div class="rf">address of v[0] <i class="ptr" data-kind="${s.moved ? 'dangling' : 'shared'}" data-to="c-A:0"></i></div></div>` : '';
+    memShow($('dgMem'), `<div class="col stack"><h4>Stack</h4><div class="frames"><div class="frame"><div class="fh">main</div><div class="fvars">${first}${vecCard('v', 'Vec&lt;i32&gt;', s.moved ? 'c-B:0' : 'c-A:0', s.moved ? 6 : 5, s.moved ? 10 : 5)}</div></div></div></div><div class="col heap"><h4>Heap</h4>${heap}</div>`);
+    $('dgMsg').innerHTML = s.msg; $('dgErr').innerHTML = s.err ? `<div class="err">${esc(s.err)}</div>` : '';
+  }).reset();
+})();
+
+/* ===== 4. iterating (Listings 8-7, 8-8) ===== */
+(function () {
+  let mode = 'ref', stepper;
+  const base = [100, 32, 57];
+  function lines() {
+    const push = $('itPush').checked;
+    return mode === 'ref' ? ['let v = vec![100, 32, 57];', 'for i in &v {', '    println!("{i}");'].concat(push ? ['    v.push(1);'] : [], ['}'])
+      : ['let mut v = vec![100, 32, 57];', 'for i in &mut v {', '    *i += 50;'].concat(push ? ['    v.push(1);'] : [], ['}']);
+  }
+  function render(k) {
+    document.querySelectorAll('[data-it]').forEach(b => b.classList.toggle('on', b.dataset.it === mode));
+    const n = base.length, cur = k - 1, vals = base.map((x, j) => mode === 'mut' && j <= cur ? x + 50 : x);
+    $('itCode').innerHTML = code(lines(), [k === 0 ? 0 : 2]);
+    $('itCells').innerHTML = '<div class="cellrow">' + vals.map((x, j) => `<div class="sc2${j === cur ? ' cur' : ''}${mode === 'mut' && j <= cur ? ' in' : ''}"><div class="mark">${j === cur ? 'i' : ''}</div><div class="b">${x}</div><div class="i">${j}</div></div>`).join('') + '</div>';
+    $('itMsg').innerHTML = k === 0 ? (mode === 'ref' ? 'The <code>for</code> loop borrows the vector (<code>&amp;v</code>) and hands out a <b>shared reference</b> to each element in turn.' : 'The loop borrows the vector <b>mutably</b> (<code>&amp;mut v</code>), so each <code>i</code> is a <b>mutable reference</b> to an element.')
+      : mode === 'ref' ? `<code>i</code> = &amp;${base[cur]}. Prints <b>${base[cur]}</b>.` : `<code>i</code> is a <code>&amp;mut i32</code>. To change the value it points to, <b>dereference</b> it: <code>*i += 50</code> turns ${base[cur]} into <b>${base[cur] + 50}</b>.`;
+    $('itOut').innerHTML = mode === 'ref' && k > 0 ? `<div class="console">${base.slice(0, k).join('\n')}</div>` : '';
+    $('itErr').innerHTML = $('itPush').checked ? `<div class="err">${mode === 'ref' ? 'error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable' : 'error[E0499]: cannot borrow `v` as mutable more than once at a time'}\n  |\n  |     for i in ${mode === 'ref' ? '&v' : '&mut v'} {\n  |              --------- ${mode === 'ref' ? 'immutable' : 'first mutable'} borrow occurs here\n  |         v.push(1);\n  |         ^^^^^^^^^ mutable borrow occurs here</div><p>The loop holds a reference to the vector, so you cannot insert or remove items inside it. That prevents simultaneous modification.</p>` : '';
+  }
+  stepper = makeStepper($('itBtns'), base.length + 1, render);
+  document.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { mode = b.dataset.it; stepper.reset(); });
+  $('itPush').onchange = () => stepper.draw();
+  stepper.reset();
+})();
+
+/* ===== 5. an enum to store multiple types (Listing 8-9) ===== */
+(function () {
+  let row = [['Int', '3'], ['Text', 'blue'], ['Float', '10.12']], hot = -1, out = '';
+  const cell = ([t, v], i) => ev('SpreadsheetCell::' + t, [{ l: t === 'Int' ? 'i32' : t === 'Float' ? 'f64' : 'String', v }], i === hot ? 'hot' : '');
+  function draw() {
+    $('ecRow').innerHTML = `<h4>row: Vec&lt;SpreadsheetCell&gt;</h4><div>${row.map(cell).join('')}</div>`;
+    $('ecCode').innerHTML = code(['enum SpreadsheetCell {', '    Int(i32),', '    Float(f64),', '    Text(String),', '}', '', 'let row = vec![', ...row.map(([t, v]) => `    SpreadsheetCell::${t}(${t === 'Text' ? `String::from("${v}")` : v}),`), '];']);
+    $('ecOut').innerHTML = out;
+  }
+  $('ecAdd').onclick = () => {
+    const t = $('ecType').value, v = $('ecVal').value.trim();
+    if (t === 'Int' && !/^-?\d+$/.test(v)) { out = '<div class="err">Int holds an <code>i32</code>: type a whole number.</div>'; draw(); return; }
+    if (t === 'Float' && !/^-?\d+(\.\d+)?$/.test(v)) { out = '<div class="err">Float holds an <code>f64</code>: type a number such as 10.12.</div>'; draw(); return; }
+    row.push([t, t === 'Float' && !v.includes('.') ? v + '.0' : v]); out = ''; hot = -1; draw();
+  };
+  $('ecMatch').onclick = () => {
+    let i = 0; const lines = [];
+    row.forEach(([t, v]) => lines.push(t === 'Int' ? `Int(n): n + 1 = ${+v + 1}` : t === 'Float' ? `Float(x): x * 2.0 = ${(+v * 2).toFixed(2)}` : `Text(s): "${v}" has ${v.length} bytes`));
+    out = `<div class="okbox"><b>match</b> on every cell: Rust checks at compile time that <b>every variant is handled</b> (Chapter 6).</div><div class="console">${esc(lines.join('\n'))}</div>`; draw();
+  };
+  $('ecBad').onclick = () => { out = '<div class="err">error[E0308]: mismatched types\n  |\n  |     let row = vec![3, "blue"];\n  |                  ^^^^^^ expected integer, found `&str`</div><p>A vector holds one type. The enum <b>is</b> one type, and its variants carry the different data. If you do not know the set of types in advance, use a trait object (Chapter 18).</p>'; draw(); };
+  $('ecReset').onclick = () => { row = [['Int', '3'], ['Text', 'blue'], ['Float', '10.12']]; out = ''; draw(); };
+  draw();
+})();
+
+/* ===== 6. dropping a vector (Listing 8-10) ===== */
+(function () {
+  const lines = ['{', '    let v = vec![1, 2, 3, 4];', '', '    // do stuff with v', '} // <- v goes out of scope and is freed here'];
+  const steps = [{ line: 0, msg: 'A new scope begins.', alive: false }, { line: 1, msg: '<code>v</code> owns a heap block with four integers.', alive: true }, { line: 4, msg: 'The scope ends: <code>v</code> is dropped, <b>and so are all of its elements</b>. The borrow checker makes sure any reference into the vector is only used while the vector itself is valid.', alive: false, gone: true }];
+  makeStepper($('drBtns'), steps.length, i => {
+    const s = steps[i];
+    $('drCode').innerHTML = code(lines, [s.line]);
+    memShow($('drMem'), `<div class="col stack"><h4>Stack</h4>${s.alive ? vecCard('v', 'Vec&lt;i32&gt;', 'c-D:0', 4, 4) : '<span class="pic">(no variables)</span>'}</div><div class="col heap"><h4>Heap</h4>${s.alive ? vecBlock('D', [1, 2, 3, 4], 4, '', 'heap block') : s.gone ? vecBlock('D', [1, 2, 3, 4], 4, 'freed', 'FREED with v') : '<span class="pic">(empty)</span>'}</div>`);
+    $('drMsg').innerHTML = s.msg;
+  }).reset();
+})();
+
+/* ===== 1. creating strings (Listings 8-11 .. 8-13) ===== */
+(function () {
+  const V = {
+    new: { label: 'String::new()', code: ['let mut s = String::new();'], text: '', msg: 'A new, empty <code>String</code>. Many <code>Vec&lt;T&gt;</code> functions, like <code>new</code>, work the same on <code>String</code> because a <code>String</code> is a wrapper around a <b><code>Vec&lt;u8&gt;</code></b> with extra guarantees (it is always valid UTF-8).' },
+    to: { label: '"..".to_string()', code: ['let data = "initial contents";', 'let s = data.to_string();', '', '// The method also works on a literal directly:', 'let s = "initial contents".to_string();'], text: 'initial contents', msg: '<code>to_string</code> works on any type that implements <code>Display</code>, such as string literals.' },
+    from: { label: 'String::from("..")', code: ['let s = String::from("initial contents");'], text: 'initial contents', msg: 'Does exactly the same as <code>to_string</code>. Which one you use is a matter of <b>style and readability</b>.' }
+  };
+  let cur = 'new';
+  function draw() {
+    const v = V[cur], bytes = bytesOf(v.text);
+    $('csSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('csSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $('csCode').innerHTML = code(v.code);
+    $('csOut').innerHTML = `<div class="two even"><div class="var str"><div class="vn">s <span class="ty">String</span></div><table><tr><td>ptr</td><td>${bytes.length ? '&rarr; heap' : '<span class="pic">none yet</span>'}</td></tr><tr><td>len</td><td>${bytes.length}</td></tr><tr><td>capacity</td><td>${bytes.length}</td></tr></table></div>
+      <div class="bytes">${bytes.map((b, i) => `<div class="bc wide"><b>${esc(String.fromCharCode(b))}</b><small>${b}</small></div>`).join('') || '<span class="pic">(no bytes)</span>'}</div></div><div class="msgline">${v.msg}</div>`;
+  }
+  draw();
+})();
+
+/* ===== 2. UTF-8 explorer: bytes, scalar values, grapheme clusters ===== */
+(function () {
+  const PRE = ['Hola', 'Здравствуйте', 'नमस्ते', 'こんにちは', '你好', 'Olá', 'hi'];
+  let view = 'chars', sel = -1;
+  function draw() {
+    const t = $('enText').value;
+    document.querySelectorAll('[data-ev]').forEach(b => b.classList.toggle('on', b.dataset.ev === view));
+    const chars = Array.from(t), bytes = bytesOf(t), gs = graphemes(t);
+    let off = 0; const info = chars.map(c => { const b = bytesOf(c); const o = { c, b, off }; off += b.length; return o; });
+    let html = '';
+    if (view === 'bytes') {
+      html = '<div class="bytes">' + bytes.map((b, i) => { const ci = info.findIndex(x => i >= x.off && i < x.off + x.b.length); return `<div class="bc wide${i === sel ? ' cur2' : ''}" data-i="${i}" style="cursor:pointer;background:${ci % 2 ? '#e1bee7' : '#ffe0b2'}"><b>${b}</b><small>${i}</small></div>`; }).join('') + '</div><p class="pic">This is how the computer really stores it. Alternating colours show which bytes belong to the same character. Click a byte.</p>';
+    } else if (view === 'chars') {
+      html = '<div class="enc">' + info.map(x => `<div class="ch"><div class="g">${esc(x.c)}</div><div class="u">${cpHex(x.c)}</div><div class="by">${x.b.map((b, k) => `<span data-i="${x.off + k}" class="${x.off + k === sel ? 'sel' : ''}">${b}</span>`).join('')}</div></div>`).join('') + '</div><p class="pic">Each box is one Unicode scalar value, which is what Rust\'s <code>char</code> is. Its UTF-8 bytes are underneath. Click a byte.</p>';
+    } else {
+      html = '<div class="enc">' + gs.map(g => `<div class="ch gcl"><div class="g">${esc(g)}</div><div class="u">${Array.from(g).length} char${Array.from(g).length > 1 ? 's' : ''}</div></div>`).join('') + '</div><p class="pic">What a person would call the <b>letters</b>. Rust\'s standard library does <b>not</b> provide this: use a crate from crates.io.' + (t === 'नमस्ते' ? ' (Clusters as printed in the book.)' : ' (Computed by your browser; the exact grouping depends on the Unicode version.)') + '</p>';
+    }
+    $('enView').innerHTML = html;
+    $('enSum').innerHTML = `<span class="nm">len() = ${bytes.length} bytes</span><span class="nm">chars().count() = ${chars.length}</span><span class="nm">grapheme clusters = ${gs.length}</span>`;
+    $('enView').querySelectorAll('[data-i]').forEach(e => e.onclick = () => { sel = +e.dataset.i; const b = bytes[sel], x = info.find(q => sel >= q.off && sel < q.off + q.b.length); const ascii = x.b.length === 1; $('enMsg').innerHTML = ascii ? `If <code>&amp;s[${sel}]</code> were valid, it would return the byte <b>${b}</b>, not the character <b>'${esc(x.c)}'</b>. Nobody asking for the first letter wants a number.` : `Byte ${sel} is <b>${b}</b>, but that is only ${x.b.indexOf(b) === 0 ? 'the <b>first</b>' : 'a later'} byte (${x.b.indexOf(b) + 1} of ${x.b.length}) of <b>'${esc(x.c)}'</b>. On its own, ${b} is <b>not a valid character</b>. That is why Rust refuses to index a <code>String</code>.`; draw(); });
+    if (sel < 0) $('enMsg').innerHTML = 'Pick a view, or click any byte to see what an index would have to return.';
+  }
+  $('enPre').innerHTML = PRE.map(p => `<button data-p="${esc(p)}">${esc(p)}</button>`).join('');
+  $('enPre').querySelectorAll('button').forEach(b => b.onclick = () => { $('enText').value = b.dataset.p; sel = -1; draw(); });
+  $('enText').oninput = () => { sel = -1; draw(); };
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { view = b.dataset.ev; draw(); });
+  draw();
+})();
+
+/* ===== 3. indexing is an error (Listing 8-19) ===== */
+(function () {
+  $('ixCode').innerHTML = code(['let s1 = String::from("hi");', 'let h = s1[0];'], [1]);
+  $('ixOut').innerHTML = '<div class="err">error[E0277]: the type `str` cannot be indexed by `{integer}`\n --> src/main.rs:3:16\n  |\n3 |     let h = s1[0];\n  |                ^ string indices are ranges of `usize`\n  |\n  = help: the trait `SliceIndex<str>` is not implemented for `{integer}`\n  = note: you can use `.chars().nth()` or `.bytes().nth()`</div>' +
+    '<h4>Three reasons</h4><table><tr><td><b>1. Bytes are not characters</b></td><td>The first byte of "Здравствуйте" is 208, not a valid letter on its own. Even for "hi", <code>[0]</code> would give 104, not <code>h</code>.</td></tr><tr><td><b>2. Unclear return type</b></td><td>A byte? a <code>char</code>? a grapheme cluster? a string slice?</td></tr><tr><td><b>3. Not constant time</b></td><td>Indexing is expected to be O(1), but finding the n-th character means walking the string from the start.</td></tr></table>';
+})();
+
+/* ===== 4. slicing (with char boundaries) ===== */
+(function () {
+  function draw() {
+    const t = $('slText').value, a = parseInt($('slA').value, 10), b = parseInt($('slB').value, 10);
+    const chars = Array.from(t), bytes = bytesOf(t); let off = 0; const info = chars.map(c => { const n = bytesOf(c).length; const o = { c, off, n }; off += n; return o; });
+    const inside = i => info.find(x => i > x.off && i < x.off + x.n);
+    let err = '', res = '';
+    if (Number.isNaN(a) || Number.isNaN(b) || a < 0 || b < 0) err = 'Type two whole numbers (0 or more).';
+    else if (a > b) err = `begin <= end (${a} <= ${b}) when slicing \`${t}\``;
+    else if (b > bytes.length) err = `byte index ${b} is out of bounds of \`${t}\``;
+    else if (inside(a)) { const x = inside(a); err = `start byte index ${a} is not a char boundary; it is inside '${x.c}' (bytes ${x.off}..${x.off + x.n} of string)`; }
+    else if (inside(b)) { const x = inside(b); err = `end byte index ${b} is not a char boundary; it is inside '${x.c}' (bytes ${x.off}..${x.off + x.n} of string)`; }
+    else res = DEC.decode(Uint8Array.from(bytes.slice(a, b)));
+    $('slView').innerHTML = '<div class="enc">' + info.map(x => { const cutBy = !err ? false : (inside(a) === x || inside(b) === x); return `<div class="ch${cutBy ? ' cut' : ''}${!err && x.off >= a && x.off + x.n <= b ? ' gcl' : ''}"><div class="g">${esc(x.c)}</div><div class="by">${bytesOf(x.c).map((v, k) => `<span class="${x.off + k >= a && x.off + k < b ? 'sel' : ''}">${x.off + k}</span>`).join('')}</div></div>`; }).join('') + '</div><p class="pic">The numbers under each letter are its <b>byte positions</b>. Highlighted bytes are inside the slice.</p>';
+    $('slCode').innerHTML = code([`let hello = "${t}";`, `let s = &hello[${Number.isNaN(a) ? '?' : a}..${Number.isNaN(b) ? '?' : b}];`], [1]);
+    $('slOut').innerHTML = err ? `<div class="err">thread 'main' panicked at src/main.rs:4:19:\n${esc(err)}</div><p>Creating string slices with ranges can <b>crash your program</b> if the range cuts a character in half. Be careful.</p>` : `<div class="okbox"><code>s</code> is a <code>&amp;str</code> holding <b>"${esc(res)}"</b> (${b - a} bytes).</div>`;
+  }
+  ['slText', 'slA', 'slB'].forEach(i => $(i).oninput = draw);
+  document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { const [a, c] = b.dataset.sp.split(','); $('slA').value = a; $('slB').value = c; draw(); });
+  draw();
+})();
+
+/* ===== 5. iterating over strings ===== */
+(function () {
+  let mode = 'chars';
+  function draw() {
+    const t = $('itcText').value;
+    document.querySelectorAll('[data-ic]').forEach(b => b.classList.toggle('on', b.dataset.ic === mode));
+    const items = mode === 'chars' ? Array.from(t) : bytesOf(t);
+    $('itcCode').innerHTML = code([`for ${mode === 'chars' ? 'c' : 'b'} in "${t}".${mode}() {`, `    println!("{${mode === 'chars' ? 'c' : 'b'}}");`, '}']);
+    $('itcOut').innerHTML = `<div class="console">${esc(items.join('\n')) || ' '}</div><p class="pic">${mode === 'chars' ? '<code>chars()</code> separates out each Unicode scalar value (<code>char</code>).' : '<code>bytes()</code> returns each raw byte. Remember a valid character may be more than one byte.'} Be explicit about which one you want.</p>`;
+  }
+  document.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => { mode = b.dataset.ic; draw(); });
+  $('itcText').oninput = draw; draw();
+})();
+
+/* ===== 6. updating strings ===== */
+(function () {
+  const V = {
+    pushstr: { label: 'push_str', code: ['let mut s1 = String::from("foo");', 'let s2 = "bar";', 's1.push_str(s2);', 'println!("s2 is {s2}");'], hot: [2], vars: [['s1', '"foobar"', ''], ['s2', '"bar"', '']], note: '<code>push_str</code> takes a <b>string slice</b>, so it does not take ownership of the argument: <code>s2</code> is still usable.' },
+    push: { label: 'push', code: ['let mut s = String::from("lo");', "s.push('l');"], hot: [1], vars: [['s', '"lol"', '']], note: '<code>push</code> adds a <b>single character</b>.' },
+    plus: { label: 's1 + &s2', code: ['let s1 = String::from("Hello, ");', 'let s2 = String::from("world!");', 'let s3 = s1 + &s2;', '// s1 has been moved here and can no longer be used'], hot: [2], vars: [['s1', '', 'moved'], ['s2', '"world!"', ''], ['s3', '"Hello, world!"', 'new']], note: 'The <code>+</code> operator calls <code>add(self, s: &amp;str) -&gt; String</code>. <b><code>self</code> is taken by value</b>, so <code>s1</code> is <b>moved</b>. The second argument is <code>&amp;str</code>, and <code>&amp;s2</code> (a <code>&amp;String</code>) is converted by <b>deref coercion</b> to <code>&amp;s2[..]</code>, so <code>s2</code> stays valid. It does not copy everything: it reuses <code>s1</code> and appends a copy of <code>s2</code>.' },
+    two: { label: 's1 + s2 (error)', code: ['let s1 = String::from("Hello, ");', 'let s2 = String::from("world!");', 'let s3 = s1 + s2;'], hot: [2], vars: [], err: 'error[E0308]: mismatched types\n  |\n  |     let s3 = s1 + s2;\n  |                   ^^ expected `&str`, found `String`\n  |\nhelp: consider borrowing here\n  |     let s3 = s1 + &s2;', note: 'You can only add a <b>string slice</b> to a <code>String</code>, not two <code>String</code>s.' },
+    chain: { label: 'many + (unwieldy)', code: ['let s1 = String::from("tic");', 'let s2 = String::from("tac");', 'let s3 = String::from("toe");', '', 'let s = s1 + "-" + &s2 + "-" + &s3;'], hot: [4], vars: [['s1', '', 'moved'], ['s2', '"tac"', ''], ['s3', '"toe"', ''], ['s', '"tic-tac-toe"', 'new']], note: 'Works, but with all the <code>+</code> and <code>"</code> it is hard to see what is going on.' },
+    format: { label: 'format!', code: ['let s1 = String::from("tic");', 'let s2 = String::from("tac");', 'let s3 = String::from("toe");', '', 'let s = format!("{s1}-{s2}-{s3}");'], hot: [4], vars: [['s1', '"tic"', ''], ['s2', '"tac"', ''], ['s3', '"toe"', ''], ['s', '"tic-tac-toe"', 'new']], note: '<code>format!</code> works like <code>println!</code> but <b>returns</b> a <code>String</code>. It uses references, so it <b>takes ownership of nothing</b>: all three originals stay valid. Much easier to read.' }
+  };
+  let cur = 'pushstr', used = '';
+  function draw() {
+    const v = V[cur];
+    $('suSeg').innerHTML = Object.keys(V).map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${esc(V[k].label)}</button>`).join('');
+    $('suSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; used = ''; draw(); });
+    $('suCode').innerHTML = code(v.code, v.hot);
+    $('suChips').innerHTML = v.err ? `<div class="err">${esc(v.err)}</div>` : '<h4>Variables afterwards</h4>' + v.vars.map(([n, val, st]) => `<span class="vc2 ${st}"><small>${n}${st === 'moved' ? ' (moved)' : ''}</small>${esc(val) || 'no longer valid'}</span>`).join('');
+    const first = v.vars[0];
+    $('suTry').style.display = !v.err && first ? '' : 'none';
+    if (first) $('suTry').textContent = `println!("{${first[0]}}")`;
+    $('suOut').innerHTML = used;
+    $('suMsg').innerHTML = v.note;
+  }
+  $('suTry').onclick = () => { const f = V[cur].vars[0]; used = f[2] === 'moved' ? `<div class="err">error[E0382]: borrow of moved value: \`${f[0]}\`\n  |\n  |     value moved here\n  |     println!("{${f[0]}}");\n  |                ^^^^ value borrowed here after move</div>` : `<div class="console">${esc(f[1].replace(/"/g, ''))}</div>`; draw(); };
+  draw();
+})();
+
+/* ===== hash map lab (Listings 8-20 .. 8-24) ===== */
+const toyHash = k => Array.from(k).reduce((a, c) => a + c.charCodeAt(0), 0) % 8;
+function bucketsHTML(m, hit, fresh) {
+  const B = Array.from({ length: 8 }, () => []);
+  m.forEach((v, k) => B[toyHash(k)].push([k, v]));
+  return '<div class="bkrow">' + B.map((b, i) => `<div class="bkc${hit === i ? ' hit' : ''}${fresh === i ? ' new' : ''}"><i>${i}</i>${b.map(([k, v]) => `<div class="kv">"${esc(k)}"<br>${esc(v)}</div>`).join('')}</div>`).join('') + '</div>';
+}
+const dbgMap = m => '{' + Array.from(m).sort((x, y) => toyHash(x[0]) - toyHash(y[0]) || (x[0] < y[0] ? -1 : 1)).map(([k, v]) => `"${k}": ${v}`).join(', ') + '}';
+
+(function () {
+  const map = new Map([['Blue', 10], ['Yellow', 50]]);
+  const ops = ['use std::collections::HashMap;', '', 'let mut scores = HashMap::new();', '', 'scores.insert(String::from("Blue"), 10);', 'scores.insert(String::from("Yellow"), 50);'];
+  let hit = -1, fresh = -1, msg = 'Two entries inserted (Listing 8-20). Each key goes through a <b>hashing function</b> that decides where it is stored.', chain = '', err = '';
+  function inputs() {
+    const k = $('hmKey').value, v = $('hmVal').value.trim();
+    return { k, v, n: /^-?\d{1,6}$/.test(v) ? +v : NaN };
+  }
+  function draw() {
+    $('hmCode').innerHTML = code(ops.slice(-9), [Math.min(ops.length, 9) - 1]);
+    $('hmBuckets').innerHTML = `<h4>HashMap&lt;String, i32&gt;: ${map.size} entr${map.size === 1 ? 'y' : 'ies'} (8 toy buckets)</h4>` + bucketsHTML(map, hit, fresh);
+    $('hmMsg').innerHTML = msg; $('hmChain').innerHTML = chain; $('hmErr').innerHTML = err;
+  }
+  const bad = (k, v) => { err = `<div class="err">error[E0308]: mismatched types\n  |\n  |     scores.insert(String::from("${esc(k)}"), "${esc(v)}");\n  |                                              ^^^^^ expected integer, found \`&str\`</div><p>A <code>HashMap</code> is <b>homogeneous</b>: all keys have one type and all values have one type (here <code>String</code> and <code>i32</code>).</p>`; };
+  $('hmInsert').onclick = () => {
+    const { k, v, n } = inputs(); chain = ''; err = ''; if (!k) { msg = 'Type a key.'; draw(); return; } if (Number.isNaN(n)) { bad(k, v); msg = ''; draw(); return; }
+    ops.push(`scores.insert(String::from("${k}"), ${n});`); const old = map.get(k); map.set(k, n); hit = toyHash(k); fresh = old === undefined ? hit : -1;
+    msg = old === undefined ? `<code>insert</code> added <b>"${esc(k)}" &rarr; ${n}</b>.` : `"${esc(k)}" already had <b>${old}</b>. <code>insert</code> <b>overwrote</b> it with <b>${n}</b>. Each key has only <b>one</b> value at a time (but two keys may share a value).`; draw();
+  };
+  $('hmEntry').onclick = () => {
+    const { k, v, n } = inputs(); chain = ''; err = ''; if (!k) { msg = 'Type a key.'; draw(); return; } if (Number.isNaN(n)) { bad(k, v); msg = ''; draw(); return; }
+    ops.push(`scores.entry(String::from("${k}")).or_insert(${n});`); hit = toyHash(k);
+    if (map.has(k)) { fresh = -1; msg = `<code>entry</code> found <b>"${esc(k)}"</b> with value <b>${map.get(k)}</b>. <code>or_insert</code> leaves the existing value alone and returns a mutable reference to it.`; }
+    else { map.set(k, n); fresh = hit; msg = `<code>entry</code> found <b>no</b> value for "${esc(k)}", so <code>or_insert</code> inserted <b>${n}</b> and returned a mutable reference to it.`; } draw();
+  };
+  $('hmGet').onclick = () => {
+    const { k } = inputs(); err = ''; fresh = -1; ops.push(`let score = scores.get(&String::from("${k}")).copied().unwrap_or(0);`); hit = map.has(k) ? toyHash(k) : -1;
+    const v = map.get(k), has = v !== undefined;
+    chain = `<div class="pillrow"><span class="st">get(&amp;"${esc(k)}")</span><span class="arrow2">&rarr;</span><span class="st">${has ? 'Some(&amp;' + v + ')' : 'None'}</span><span class="pic">Option&lt;&amp;i32&gt;</span><span class="arrow2">&rarr;</span><span class="st">.copied()</span><span class="arrow2">&rarr;</span><span class="st">${has ? 'Some(' + v + ')' : 'None'}</span><span class="pic">Option&lt;i32&gt;</span><span class="arrow2">&rarr;</span><span class="st">.unwrap_or(0)</span><span class="arrow2">&rarr;</span><span class="st"><b>${has ? v : 0}</b></span></div>`;
+    msg = has ? '<code>get</code> returns an <code>Option&lt;&amp;V&gt;</code>. <code>copied</code> turns the reference into a value, and <code>unwrap_or(0)</code> supplies a default when the key is missing.' : 'No such key: <code>get</code> returned <code>None</code>, so <code>unwrap_or(0)</code> gave the default <b>0</b>.'; draw();
+  };
+  $('hmIter').onclick = () => { err = ''; fresh = -1; hit = -1; ops.push('for (key, value) in &scores { println!("{key}: {value}"); }'); chain = `<div class="console">${esc(Array.from(map).sort((x, y) => toyHash(x[0]) - toyHash(y[0])).map(([k, v]) => `${k}: ${v}`).join('\n'))}</div>`; msg = 'Iterating visits every pair in an <b>arbitrary order</b>. (Here the order of my toy buckets; real <code>HashMap</code>s may print in a different order each run.)'; draw(); };
+  $('hmReset').onclick = () => { map.clear(); map.set('Blue', 10); map.set('Yellow', 50); ops.length = 6; hit = fresh = -1; chain = err = ''; msg = 'Back to the two starting entries.'; draw(); };
+  draw();
+})();
+
+/* ===== ownership in hash maps (Listing 8-22) ===== */
+(function () {
+  const V = {
+    str: { label: 'String key and value (moved)', code: ['let field_name = String::from("Favorite color");', 'let field_value = String::from("Blue");', '', 'let mut map = HashMap::new();', 'map.insert(field_name, field_value);', '// field_name and field_value are invalid at this point', 'println!("{field_name}");'], steps: [
+      { line: [0, 1], chips: [['field_name', '"Favorite color"', ''], ['field_value', '"Blue"', '']], map: null, msg: 'Two owned <code>String</code>s.' },
+      { line: 3, chips: [['field_name', '"Favorite color"', ''], ['field_value', '"Blue"', '']], map: [], msg: 'An empty map.' },
+      { line: 4, chips: [['field_name', '', 'moved'], ['field_value', '', 'moved']], map: [['Favorite color', 'Blue']], msg: 'For <b>owned</b> values like <code>String</code>, <code>insert</code> <b>moves</b> them. The hash map is now the <b>owner</b> of both the key and the value.' },
+      { line: 6, chips: [['field_name', '', 'moved'], ['field_value', '', 'moved']], map: [['Favorite color', 'Blue']], msg: 'Using a moved variable is a compile error.', err: 'error[E0382]: borrow of moved value: `field_name`\n  |\n  |     map.insert(field_name, field_value);\n  |                ---------- value moved here\n  |     println!("{field_name}");\n  |                ^^^^^^^^^^ value borrowed here after move' }] },
+    copy: { label: 'i32 value (copied)', code: ['let n = 10;', 'let mut map = HashMap::new();', 'map.insert(String::from("Blue"), n);', 'println!("{n}");'], steps: [
+      { line: 0, chips: [['n', '10', '']], map: null, msg: 'An <code>i32</code> is <code>Copy</code>.' },
+      { line: 1, chips: [['n', '10', '']], map: [], msg: 'An empty map.' },
+      { line: 2, chips: [['n', '10', 'copy']], map: [['Blue', '10']], msg: 'The <b>key</b> (a <code>String</code>) is moved into the map. The value <code>10</code> is a <code>Copy</code> type, so it is <b>copied</b> in and <code>n</code> stays valid.' },
+      { line: 3, chips: [['n', '10', 'copy']], map: [['Blue', '10']], msg: '<code>n</code> is still usable.', out: ['10'] }] }
+  };
+  let cur = 'str', stepper;
+  function render(i) {
+    const s = V[cur].steps[i];
+    document.querySelectorAll('[data-mo]').forEach(b => b.classList.toggle('on', b.dataset.mo === cur));
+    $('moCode').innerHTML = code(V[cur].code, [].concat(s.line));
+    $('moChips').innerHTML = '<h4>Variables</h4>' + s.chips.map(([n, v, st]) => `<span class="vc2 ${st === 'moved' ? 'moved' : ''}"><small>${n}${st === 'moved' ? ' (moved)' : st === 'copy' ? ' (copied)' : ''}</small>${esc(v) || 'invalid'}</span>`).join('');
+    $('moMap').innerHTML = s.map ? `<h4>map (owns its keys and values)</h4>${s.map.length ? s.map.map(([k, v]) => `<span class="nm">"${esc(k)}" &rarr; ${/^\d+$/.test(v) ? v : '"' + esc(v) + '"'}</span>`).join('') : '<span class="pic">(empty)</span>'}` : '';
+    $('moMsg').innerHTML = s.msg; $('moErr').innerHTML = s.err ? `<div class="err">${esc(s.err)}</div>` : s.out ? `<div class="console">${esc(s.out.join('\n'))}</div>` : '';
+  }
+  stepper = makeStepper($('moBtns'), V[cur].steps.length, render);
+  document.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { cur = b.dataset.mo; stepper.reset(V[cur].steps.length); });
+  stepper.reset();
+})();
+
+/* ===== three ways to update (Listings 8-23, 8-24, 8-25) ===== */
+(function () {
+  let mode = 'over', stepper, steps = [];
+  const mp = a => new Map(a);
+  function build() {
+    if (mode === 'over') {
+      const c = ['let mut scores = HashMap::new();', '', 'scores.insert(String::from("Blue"), 10);', 'scores.insert(String::from("Blue"), 25);', '', 'println!("{scores:?}");'];
+      steps = [{ code: c, line: 0, map: [], msg: 'An empty map.' },
+        { code: c, line: 2, map: [['Blue', 10]], hit: 'Blue', msg: 'Blue &rarr; 10.' },
+        { code: c, line: 3, map: [['Blue', 25]], hit: 'Blue', msg: 'The <b>same key</b> again with a different value: the old value <b>10 is replaced</b> by 25. Only one entry exists, even though <code>insert</code> was called twice.' },
+        { code: c, line: 5, map: [['Blue', 25]], out: ['{"Blue": 25}'], msg: 'Prints <code>{"Blue": 25}</code>.' }];
+    } else if (mode === 'abs') {
+      const c = ['let mut scores = HashMap::new();', 'scores.insert(String::from("Blue"), 10);', '', 'scores.entry(String::from("Yellow")).or_insert(50);', 'scores.entry(String::from("Blue")).or_insert(50);', '', 'println!("{scores:?}");'];
+      steps = [{ code: c, line: 1, map: [['Blue', 10]], hit: 'Blue', msg: 'Blue &rarr; 10.' },
+        { code: c, line: 3, map: [['Blue', 10], ['Yellow', 50]], hit: 'Yellow', msg: '<code>entry</code> returns an <b>Entry</b> enum: a value that might or might not exist. Yellow has no value, so <code>or_insert(50)</code> <b>inserts</b> 50.' },
+        { code: c, line: 4, map: [['Blue', 10], ['Yellow', 50]], hit: 'Blue', msg: 'Blue already has 10, so <code>or_insert</code> <b>changes nothing</b>. The existing value stays.' },
+        { code: c, line: 6, map: [['Blue', 10], ['Yellow', 50]], out: ['{"Yellow": 50, "Blue": 10}'], msg: 'Prints <code>{"Yellow": 50, "Blue": 10}</code> (order may differ).' }];
+    } else {
+      const text = $('wcText').value, words = text.split(/\s+/).filter(Boolean).slice(0, 9);
+      const c = ['let text = "' + text + '";', '', 'let mut map = HashMap::new();', 'for word in text.split_whitespace() {', '    let count = map.entry(word).or_insert(0);', '    *count += 1;', '}', '', 'println!("{map:?}");'];
+      const m = new Map(); steps = [{ code: c, line: [0, 2], map: [], msg: `<code>split_whitespace</code> will give ${words.length} word${words.length === 1 ? '' : 's'}: ${words.map(w => `<span class="nm">${esc(w)}</span>`).join('')}` }];
+      words.forEach(w => {
+        const had = m.has(w);
+        steps.push({ code: c, line: 4, map: Array.from(m), hit: w, word: w, msg: had ? `<b>"${esc(w)}"</b>: <code>entry</code> finds an existing count (${m.get(w)}). <code>or_insert(0)</code> just returns a <b>mutable reference</b> to it.` : `<b>"${esc(w)}"</b>: no entry yet, so <code>or_insert(0)</code> <b>inserts 0</b> and returns a mutable reference to it.` });
+        const before = had ? m.get(w) : 0; if (!had) m.set(w, 0);
+        const tmp = new Map(m); tmp.set(w, before);
+        steps[steps.length - 1].map = Array.from(tmp);
+        m.set(w, before + 1);
+        steps.push({ code: c, line: 5, map: Array.from(m), hit: w, word: w, msg: `<code>*count += 1</code>: <code>count</code> is a mutable reference, so we <b>dereference</b> it with <code>*</code> to change the number. <b>${esc(w)}</b> is now <b>${before + 1}</b>. The reference ends with the loop body, so this is allowed by the borrowing rules.` });
+      });
+      steps.push({ code: c, line: 8, map: Array.from(m), out: [dbgMap(m)], msg: 'Prints the counts. The pairs may appear in a different order each time.' });
+    }
+  }
+  function render(i) {
+    const s = steps[i];
+    document.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', b.dataset.up === mode));
+    $('upCode').innerHTML = code(s.code, [].concat(s.line));
+    $('upMap').innerHTML = '<h4>The map</h4>' + (s.map.length ? s.map.map(([k, v]) => `<span class="nm" style="${s.hit === k ? 'background:#a5d6a7;border-color:#2e7d32' : ''}">"${esc(k)}" &rarr; ${v}</span>`).join('') : '<span class="pic">(empty)</span>');
+    $('upMsg').innerHTML = s.msg; $('upOut').innerHTML = s.out ? `<div class="console">${esc(s.out.join('\n'))}</div>` : '';
+    $('wcRow').style.display = mode === 'wc' ? '' : 'none';
+  }
+  stepper = makeStepper($('upBtns'), 4, render);
+  const redo = () => { build(); stepper.reset(steps.length); };
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { mode = b.dataset.up; redo(); });
+  $('wcText').oninput = redo;
+  redo();
+})();
+
+/* ===== quiz ===== */
+classify('finalQuiz', [
+  { c: 'let v: Vec<i32> = Vec::new();', a: 'ok', why: 'An empty vector needs a type annotation, because there are no values to infer it from.' },
+  { c: 'let v = Vec::new();', a: 'err', why: 'Rust cannot infer what type the vector will hold when nothing is inserted: type annotations needed.' },
+  { c: 'let v = vec![1, 2, 3];\nv.push(4);', a: 'err', why: 'To change a vector it must be mutable: <code>let mut v</code>.' },
+  { c: 'let v = vec![1, 2, 3, 4, 5];\nlet x = &v[100];', a: 'panic', why: 'It compiles, but <code>[]</code> panics when the index is out of range: <code>index out of bounds: the len is 5 but the index is 100</code>.' },
+  { c: 'let v = vec![1, 2, 3, 4, 5];\nlet x = v.get(100);', a: 'ok', why: '<code>get</code> returns <code>None</code> instead of panicking.' },
+  { c: 'let mut v = vec![1, 2, 3, 4, 5];\nlet first = &v[0];\nv.push(6);\nprintln!("{first}");', a: 'err', why: 'E0502: a mutable borrow (<code>push</code>) while <code>first</code> is still used. Pushing may move the elements.' },
+  { c: 'let mut v = vec![100, 32, 57];\nfor i in &mut v {\n    *i += 50;\n}', a: 'ok', why: 'A mutable reference, dereferenced with <code>*</code> to change the value.' },
+  { c: 'let mut v = vec![100, 32, 57];\nfor i in &mut v {\n    i += 50;\n}', a: 'err', why: '<code>i</code> is a <code>&amp;mut i32</code>. You must dereference it (<code>*i += 50</code>) before using <code>+=</code>.' },
+  { c: 'let row = vec![3, "blue", 10.12];', a: 'err', why: 'A vector holds one type. Use an enum like <code>SpreadsheetCell</code> to store different kinds of values.' },
+  { c: 'let s1 = String::from("hi");\nlet h = s1[0];', a: 'err', why: 'E0277: strings cannot be indexed by a single integer.' },
+  { c: 'let s1 = String::from("Hello, ");\nlet s2 = String::from("world!");\nlet s3 = s1 + &s2;\nprintln!("{s2}");', a: 'ok', why: '<code>&amp;s2</code> is only borrowed, so <code>s2</code> stays valid. (<code>s1</code> was moved.)' },
+  { c: 'let s1 = String::from("Hello, ");\nlet s2 = String::from("world!");\nlet s3 = s1 + &s2;\nprintln!("{s1}");', a: 'err', why: '<code>+</code> takes ownership of <code>s1</code>, so using it afterwards is an error.' },
+  { c: 'let s3 = s1 + s2; // both are Strings', a: 'err', why: 'You can only add a <b>string slice</b> (<code>&amp;str</code>) to a <code>String</code>. Write <code>s1 + &amp;s2</code>.' },
+  { c: 'let hello = "Здравствуйте";\nlet s = &hello[0..4];', a: 'ok', why: 'Each Cyrillic letter takes 2 bytes, so the first 4 bytes are "Зд". The cut falls on a character boundary.' },
+  { c: 'let hello = "Здравствуйте";\nlet s = &hello[0..1];', a: 'panic', why: 'Byte 1 is inside the 2-byte letter "З": <code>end byte index 1 is not a char boundary</code>. Panics at run time.' },
+  { c: 'map.insert(field_name, field_value);\nprintln!("{field_name}");', a: 'err', why: 'Owned values are <b>moved</b> into the hash map, so the variables can no longer be used.' },
+  { c: 'scores.insert(String::from("Blue"), 10);\nscores.insert(String::from("Blue"), 25);\nprintln!("{scores:?}");', a: 'ok', why: 'Compiles and prints <code>{"Blue": 25}</code>: the second insert overwrote the first.' }
+], [['ok', 'Compiles and runs', 'green'], ['err', 'Compile error', 'sec'], ['panic', 'Compiles, panics at run time']], 'finalScore');
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>

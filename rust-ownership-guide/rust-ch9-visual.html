@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 9: Error Handling, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 1 additions ---------- */
+.term { background:#101418; color:#e6e6e6; border-radius:10px; padding:10px 12px; font:13px ui-monospace,SFMono-Regular,Menlo,monospace; height:320px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
+.term .pr { color:#7ee787; font-weight:700; } .term .cm2 { color:#79c0ff; } .term .er { color:#ff7b72; } .term .ok2 { color:#a5d6a7; } .term .dm { color:#8b949e; }
+.termin { display:flex; align-items:center; gap:6px; background:#0b0e12; border-radius:0 0 10px 10px; padding:6px 10px; margin-top:-4px; }
+.termin span { color:#7ee787; font:700 13px ui-monospace,monospace; }
+.termin input { flex:1; background:transparent; border:none; outline:none; color:#fff; font:13px ui-monospace,monospace; padding:4px; }
+.qc { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+.qc button { font:600 12px ui-monospace,monospace; border:2px solid #455a64; background:#fff; color:#37474f; border-radius:8px; padding:2px 8px; cursor:pointer; }
+.qc button:hover { background:#fff3e0; border-color:var(--rust); }
+.ftr { font:13px ui-monospace,monospace; line-height:1.5; }
+.ftr .nd { display:block; padding:0 6px; border-radius:6px; cursor:default; white-space:pre; }
+.ftr .nd.file { cursor:pointer; } .ftr .nd.file:hover { background:#fff3e0; }
+.ftr .nd.dir { color:#1565c0; font-weight:700; } .ftr .nd.hid { color:#9e9e9e; } .ftr .nd.exe { color:#2e7d32; font-weight:700; }
+.ftr .nd.new { background:#c8e6c9; animation:pop .4s; }
+.ftr .nd.sel { background:#ffd54f; }
+.task { display:flex; gap:8px; align-items:center; padding:2px 6px; font-size:14px; }
+.task .bx { width:18px; height:18px; border:2px solid #90a4ae; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; color:#fff; flex:none; }
+.task.done .bx { background:#2e7d32; border-color:#2e7d32; } .task.done { color:#2e7d32; }
+.tok2 { cursor:pointer; border-bottom:2px dotted #f9a825; padding:0 1px; }
+.tok2:hover, .tok2.on { background:rgba(249,168,37,.35); }
+.tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.tool { border:3px solid #455a64; border-radius:12px; padding:8px; text-align:center; background:#fff; cursor:pointer; font-weight:700; }
+.tool small { display:block; font-weight:400; color:#555; }
+.tool.on { border-color:var(--rust); background:#fff3e0; }
+.tool.root { border-color:var(--rust); background:#fff3e0; }
+.flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; margin:8px 0; }
+.flow .box { border:3px solid #455a64; border-radius:10px; padding:6px 12px; background:#fff; font:700 13px ui-monospace,monospace; text-align:center; }
+.flow .box.go { border-color:#2e7d32; background:#e8f5e9; } .flow .box.src { border-color:#f9a825; background:#fffde7; }
+.flow .ar { font-size:24px; color:var(--rust); font-weight:700; }
+.bar2 { height:16px; border-radius:8px; background:#90caf9; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+
+/* ---------- chapter 6 additions ---------- */
+.ev { display:inline-flex; align-items:stretch; border:3px solid #6a1b9a; border-radius:12px; overflow:hidden; background:#fff; vertical-align:middle; margin:2px 4px; animation:pop .3s; }
+.ev .tag { background:#6a1b9a; color:#fff; font:700 14px ui-monospace,monospace; padding:8px 12px; display:flex; align-items:center; }
+.ev .pl { display:flex; }
+.ev .pc { padding:4px 12px; font:700 17px ui-monospace,monospace; border-left:2px solid #ce93d8; background:#f6eefa; text-align:center; word-break:break-all; }
+.ev .pc small { display:block; font:600 10px ui-monospace,monospace; color:#6a1b9a; }
+.ev.none { border-style:dashed; border-color:#9e9e9e; background:#fafafa; } .ev.none .tag { background:#9e9e9e; }
+.ev.plain { border-color:#1565c0; } .ev.plain .tag { background:#1565c0; } .ev.plain .pc { background:#e3f2fd; border-color:#90caf9; }
+.ev.sm .tag { padding:3px 8px; font-size:12px; } .ev.sm .pc { padding:2px 8px; font-size:13px; }
+.arm { border:3px solid #cfd8dc; border-radius:10px; padding:5px 12px; margin:5px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#fafafa; font:14px ui-monospace,monospace; }
+.arm .bd { margin-left:auto; font:700 12px system-ui; border-radius:12px; padding:0 10px; background:#cfd8dc; }
+.arm.no { border-color:#ef9a9a; background:#ffebee; } .arm.no .bd { background:#ef9a9a; }
+.arm.yes, .arm.run { border-color:#66bb6a; background:#e8f5e9; box-shadow:0 0 0 3px rgba(102,187,106,.4); } .arm.yes .bd, .arm.run .bd { background:#66bb6a; color:#fff; }
+.arm.skip { opacity:.45; }
+.arm.cur { box-shadow:0 0 0 3px #f9a825; }
+.tok { display:inline-block; background:#fff3e0; border:3px solid var(--rust); border-radius:30px; padding:2px 16px; font:700 16px ui-monospace,monospace; }
+.bnd { display:inline-block; background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:0 10px; font:700 13px ui-monospace,monospace; margin:2px 4px; }
+.tri { text-align:center; font-size:26px; color:var(--rust); line-height:1; }
+.depth { display:inline-block; background:#ffe0b2; border-radius:10px; padding:0 10px; font-weight:700; }
+.vgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.switch { display:inline-flex; border:3px solid #455a64; border-radius:30px; overflow:hidden; }
+.switch span { padding:6px 22px; font:700 18px ui-monospace,monospace; background:#eceff1; color:#90a4ae; }
+.switch span.on { background:#6a1b9a; color:#fff; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.var table.sfields { width:100%; border-collapse:collapse; font:12px ui-monospace,monospace; margin-top:2px; }
+.sfields td { border:1px solid #cfd8dc; padding:1px 6px; vertical-align:middle; }
+.var.struct { min-width:210px; }
+.slots { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.slot { border:3px solid #455a64; border-radius:10px; background:#fffde7; padding:2px 10px 4px; min-width:100px; }
+.slot b { display:block; font:700 12px ui-monospace,monospace; color:#6a1b9a; }
+.slot span { font:700 15px ui-monospace,monospace; }
+
+/* ---------- chapter 7 additions ---------- */
+.mtree ul { list-style:none; margin:0; padding-left:24px; border-left:2px dashed #b0bec5; }
+.mtree > ul { border-left:none; padding-left:0; }
+.mtree li { margin:2px 0; }
+.mn { display:inline-flex; align-items:center; gap:6px; margin:3px 0; padding:2px 10px; border:3px solid #455a64; border-radius:10px; background:#fff; font:700 13px ui-monospace,monospace; cursor:default; transition:background .3s; }
+.mn.click { cursor:pointer; }
+.mn.crate { border-color:var(--rust); background:#fff3e0; }
+.mn.mod { border-color:#1565c0; background:#e3f2fd; }
+.mn.fn { border-color:#2e7d32; background:#e8f5e9; }
+.mn.struct, .mn.enum { border-color:#6a1b9a; background:#f3e5f5; }
+.mn.file { border-color:#8d6e63; background:#fff8e1; }
+.mn.sel { box-shadow:0 0 0 4px #f9a825; }
+.mn.here { outline:3px solid #c4401f; outline-offset:2px; }
+.mn.pathhit { background:#c8e6c9; }
+.mn.pathbad { background:#ffcdd2; animation:shake .4s; }
+.mn .pubb { font:700 10px system-ui; background:#2e7d32; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .priv { font:700 10px system-ui; background:#90a4ae; color:#fff; border-radius:8px; padding:0 6px; }
+.mn .rel { font:700 10px system-ui; background:#f9a825; color:#222; border-radius:8px; padding:0 6px; }
+.mn .hereb { font:700 10px system-ui; background:#c4401f; color:#fff; border-radius:8px; padding:0 6px; }
+.mn label.tg { font:700 11px system-ui; display:inline-flex; align-items:center; gap:3px; color:#2e7d32; cursor:pointer; }
+.pstep { display:flex; gap:10px; align-items:flex-start; border:3px solid #cfd8dc; border-radius:10px; padding:4px 10px; margin:5px 0; background:#fafafa; }
+.pstep.ok { border-color:#66bb6a; background:#e8f5e9; } .pstep.bad { border-color:#ef5350; background:#ffebee; }
+.pstep b.seg { font:700 13px ui-monospace,monospace; background:#fff; border:2px solid #455a64; border-radius:8px; padding:0 8px; white-space:nowrap; }
+.pstep .ic { font-weight:700; font-size:18px; }
+.fl { display:block; font:13px ui-monospace,monospace; padding:1px 8px; border-radius:6px; white-space:pre; }
+.fl.on { background:#ffd54f; font-weight:700; } .fl.new { background:#c8e6c9; font-weight:700; } .fl.bad { background:#ffcdd2; font-weight:700; }
+.fcard { border:2px solid var(--line); border-radius:10px; margin:6px 0; background:#fff; overflow:hidden; }
+.fcard > h5 { margin:0; padding:3px 10px; background:#fff3e0; font:700 12px ui-monospace,monospace; }
+.fcard.chg > h5 { background:#ffd54f; } .fcard.err > h5 { background:#ffcdd2; }
+.nest { border:3px solid var(--rust); border-radius:14px; padding:8px 10px 10px; background:#fff3e0; }
+.nest > b { font:700 13px system-ui; color:var(--rust); display:block; margin-bottom:4px; }
+.nest .nest { border-color:#1565c0; background:#e3f2fd; } .nest .nest > b { color:#1565c0; }
+.nest .nest .nest { border-color:#6a1b9a; background:#f3e5f5; } .nest .nest .nest > b { color:#6a1b9a; }
+.nest .nest .nest .nest { border-color:#2e7d32; background:#e8f5e9; } .nest .nest .nest .nest > b { color:#2e7d32; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.vgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.nm { display:inline-block; background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:0 10px; font:700 13px ui-monospace,monospace; margin:2px 3px; }
+
+/* ---------- chapter 8 additions ---------- */
+.ev { display:inline-flex; align-items:stretch; border:3px solid #6a1b9a; border-radius:12px; overflow:hidden; background:#fff; vertical-align:middle; margin:2px 4px; animation:pop .3s; }
+.ev .tag { background:#6a1b9a; color:#fff; font:700 13px ui-monospace,monospace; padding:6px 10px; display:flex; align-items:center; }
+.ev .pl { display:flex; }
+.ev .pc { padding:3px 10px; font:700 16px ui-monospace,monospace; border-left:2px solid #ce93d8; background:#f6eefa; text-align:center; word-break:break-all; }
+.ev .pc small { display:block; font:600 10px ui-monospace,monospace; color:#6a1b9a; }
+.ev.hot { box-shadow:0 0 0 4px #f9a825; }
+.bc.wide { width:46px; } .bc.wide b { font-size:14px; }
+.bc.cur2 { background:#90caf9 !important; outline:2px solid #1565c0; position:relative; z-index:1; }
+.bc.chg { background:#a5d6a7 !important; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+.vc2 { display:inline-block; border:3px solid #455a64; border-radius:10px; padding:2px 10px; margin:3px; background:#fffde7; font:700 13px ui-monospace,monospace; }
+.vc2 small { display:block; font:600 10px system-ui; color:#6a1b9a; }
+.vc2.moved { opacity:.5; border-style:dashed; background:#eee; text-decoration:line-through; }
+.vc2.new { border-color:#2e7d32; background:#e8f5e9; }
+.enc { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+.ch { border:2px solid #6a1b9a; border-radius:8px; padding:2px 6px 4px; text-align:center; background:#f6eefa; min-width:44px; }
+.ch .g { font:700 22px system-ui; line-height:1.2; }
+.ch .u { font:10px ui-monospace,monospace; color:#6a1b9a; }
+.ch .by { display:flex; gap:2px; justify-content:center; margin-top:2px; }
+.ch .by span { font:700 11px ui-monospace,monospace; background:#fff; border:1px solid #9e9e9e; padding:0 3px; border-radius:3px; cursor:pointer; }
+.ch .by span.sel { background:#ffd54f; border-color:#f57f17; }
+.ch.gcl { border-color:#2e7d32; background:#e8f5e9; }
+.ch.gone { opacity:.3; }
+.ch.cut { outline:3px solid #c62828; }
+.bkrow { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; }
+.bkc { border:2px solid #bbb; border-radius:8px; min-height:74px; padding:2px; font:11px ui-monospace,monospace; background:#fafafa; }
+.bkc > i { display:block; font-style:normal; color:#777; text-align:center; }
+.bkc .kv { background:#fff59d; border:2px solid #f9a825; border-radius:6px; margin:2px 0; padding:0 4px; font:700 11px ui-monospace,monospace; word-break:break-all; }
+.bkc.hit { border-color:#2e7d32; background:#e8f5e9; } .bkc.hit .kv { background:#a5d6a7; border-color:#2e7d32; }
+.bkc.new { animation:pop .35s; }
+.pillrow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.pillrow .st { background:#e1bee7; border:2px solid #6a1b9a; border-radius:10px; padding:2px 10px; font:700 13px ui-monospace,monospace; }
+.pillrow .arrow2 { font-size:20px; color:var(--rust); }
+
+/* ---------- chapter 9 additions ---------- */
+.kinds { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:8px 0; }
+.kinds > div { border:3px solid; border-radius:12px; padding:8px 14px; min-width:0; }
+.kinds .rec { border-color:#2e7d32; background:#e8f5e9; } .kinds .unrec { border-color:#c62828; background:#ffebee; }
+.kinds h4 { margin:0 0 4px; }
+@media (max-width:760px){ .kinds { grid-template-columns:1fr; } }
+.bt { background:#101418; color:#e6e6e6; border-radius:10px; padding:8px 10px; font:12px ui-monospace,Menlo,monospace; overflow-x:auto; }
+.bt .l { white-space:pre-wrap; word-break:break-all; }
+.bt .fr { padding:2px 6px; border-radius:6px; cursor:pointer; border:2px solid transparent; margin:1px 0; }
+.bt .fr:hover { background:#1c2430; }
+.bt .fr .at { color:#8b9eb3; padding-left:3.2em; display:block; }
+.bt .fr.sel { border-color:#f9a825; background:#1c2430; }
+.bt .fr.up .nm { color:#8b9eb3; } .bt .fr.mine .nm { color:#7ee787; font-weight:700; } .bt .fr.dn .nm { color:#8b9eb3; }
+.bt .fr.win { border-color:#7ee787; background:#12301c; }
+.stack { display:flex; flex-direction:column; gap:6px; margin:6px 0; }
+.sf { border:3px solid #455a64; border-radius:10px; padding:4px 10px; background:#fffde7; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font:700 13px ui-monospace,monospace; }
+.sf .own { margin-left:auto; border:2px dashed #8d6e63; border-radius:8px; padding:0 8px; background:#fff; font-size:12px; }
+.sf.cur { box-shadow:0 0 0 4px #ef5350; background:#ffebee; border-color:#c62828; }
+.sf.clean { background:#e8f5e9; border-color:#2e7d32; } .sf.clean .own { text-decoration:line-through; border-color:#2e7d32; }
+.sf.gone { opacity:.55; background:#eceff1; border-style:dashed; } .sf.gone .own { border-color:#90a4ae; }
+.sf .tagx { font:700 11px system-ui; border-radius:10px; padding:0 8px; background:#cfd8dc; }
+.mstrip { display:flex; flex-wrap:wrap; gap:3px; margin:8px 0; }
+.mc { width:56px; border:3px solid #455a64; border-radius:8px; text-align:center; padding:2px 0; background:#fffde7; font:700 15px ui-monospace,monospace; }
+.mc small { display:block; font:600 10px system-ui; color:#6a1b9a; }
+.mc.vec { border-color:#1565c0; background:#e3f2fd; } .mc.other { border-color:#9e9e9e; background:#eceff1; color:#78909c; }
+.mc.hit { box-shadow:0 0 0 4px #f9a825; } .mc.bad { box-shadow:0 0 0 4px #ef5350; }
+.flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
+.flow .b { border:3px solid #455a64; border-radius:10px; padding:4px 10px; background:#fff; font:700 13px ui-monospace,monospace; white-space:pre-wrap; max-width:100%; }
+.flow .b.ok { border-color:#2e7d32; background:#e8f5e9; } .flow .b.bad { border-color:#c62828; background:#ffebee; } .flow .b.in { border-color:#f9a825; background:#fffde7; } .flow .b.skip { opacity:.4; border-style:dashed; }
+.flow .a { font-size:20px; color:var(--rust); font-weight:700; }
+.nl { background:#ffd54f; border-radius:4px; padding:0 3px; color:#5d4037; font-size:11px; }
+textarea.ta { font:13px ui-monospace,monospace; width:100%; max-width:420px; height:54px; border:2px solid #455a64; border-radius:8px; padding:4px 8px; }
+.cmp3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:8px 0; }
+.cmp3 > div { border:2px solid var(--line); border-radius:10px; padding:6px 10px; background:#fff; min-width:0; }
+.cmp3 h5 { margin:0 0 4px; font:700 13px ui-monospace,monospace; color:#6a1b9a; }
+
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 9: Error Handling</h1>
+  <p>Crash on purpose, read a backtrace, follow a <code>?</code> out of a function, and decide when a program should panic. Every listing is from the book.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">Errors are a fact of life. In many cases Rust requires you to <b>acknowledge the possibility of an error</b> and take some action before your code will compile, so you discover problems before production.</p>
+  <div class="card"><h3>Two kinds of errors</h3><div id="kindPic"></div></div>
+  <div class="card">
+    <h3>Your toolbox</h3>
+    <table>
+      <tr><th>Tool</th><th>What it does</th><th>Section</th></tr>
+      <tr><td><code>panic!</code></td><td>Prints a message, unwinds (or aborts), quits</td><td data-tab-go="pan" style="cursor:pointer">panic!</td></tr>
+      <tr><td><code>match</code> on a <code>Result</code></td><td>Handle <code>Ok</code> and <code>Err</code> yourself</td><td data-tab-go="res" style="cursor:pointer">Result</td></tr>
+      <tr><td><code>unwrap</code> / <code>expect</code></td><td>Give back the <code>Ok</code> value or panic (with your message)</td><td data-tab-go="res" style="cursor:pointer">Result</td></tr>
+      <tr><td><code>?</code></td><td>Give back the <code>Ok</code> value or return the <code>Err</code> to the caller</td><td data-tab-go="prop" style="cursor:pointer">The ? operator</td></tr>
+      <tr><td>Custom types</td><td>Make invalid values impossible to hold</td><td data-tab-go="dec" style="cursor:pointer">panic or not</td></tr>
+    </table>
+  </div>
+  <div class="card"><h3>Which kind is it?</h3><div id="kindQuiz"></div><div class="msgline" id="kindScore"></div></div>
+  <div class="map">
+    <div class="card" data-tab-go="pan"><h3>panic!</h3><p>Messages, backtraces, unwinding.</p></div>
+    <div class="card" data-tab-go="res"><h3>Result</h3><p><code>match</code>, <code>unwrap</code>, <code>expect</code>.</p></div>
+    <div class="card" data-tab-go="prop"><h3>The ? operator</h3><p>Propagating errors.</p></div>
+    <div class="card" data-tab-go="dec"><h3>panic or not</h3><p>Guidelines and custom types.</p></div>
+  </div>
+</section>
+
+<!-- ======================= PANIC ======================= -->
+<section id="p-pan" class="panel" hidden>
+  <h2>Unrecoverable Errors with <code>panic!</code></h2>
+  <p class="lead">Sometimes bad things happen in your code and there is nothing you can do about it. There are two ways to cause a panic: <b>take an action that panics</b> (such as accessing an array past the end) or <b>call <code>panic!</code></b> yourself. By default a panic prints a failure message, unwinds, cleans up the stack, and quits.</p>
+
+  <div class="card">
+    <h3>1. Two ways to panic (Listing 9-1)</h3>
+    <div class="seg"><button data-pn="mac" class="on">panic!("crash and burn")</button><button data-pn="vec">v[99] on a 3-element vector</button></div>
+    <label style="margin-left:8px">index: <input type="text" id="pnIdx" value="99" size="4"></label>
+    <div class="two even"><div id="pnCode"></div><div id="pnOut"></div></div>
+    <div class="msgline" id="pnNote"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Reading a backtrace (Listing 9-2)</h3>
+    <p>A <b>backtrace</b> is a list of all the functions called to get to this point. Set the environment variable and then <b>click the frame where the problem originated</b>.</p>
+    <label>RUST_BACKTRACE=<input type="text" id="btEnv" value="1" size="6"></label>
+    <label style="margin-left:12px"><input type="checkbox" id="btRel"> <code>--release</code></label>
+    <span class="pic"> (try <code>0</code>, empty, or any other value)</span>
+    <div id="btOut" style="margin-top:6px"></div>
+    <div class="msgline" id="btMsg"></div>
+    <p class="pic">The exact output you see depends on your operating system and Rust version. The <code>--release</code> effect (no file and line details) is described in the book; the missing <code>at</code> lines here are an illustration.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Unwinding the stack or aborting</h3>
+    <p>Walking back and cleaning up is a lot of work, so Rust lets you <b>abort</b> instead and leave the cleanup to the operating system.</p>
+    <div class="seg"><button data-ua="unwind" class="on">unwind (default)</button><button data-ua="abort">abort</button></div>
+    <div class="two even"><div><h4>Cargo.toml</h4><div id="uaToml"></div></div><div><h4>The call stack</h4><div id="uaStack"></div></div></div>
+    <div id="uaBtns"></div>
+    <div class="msgline" id="uaMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Why Rust panics instead of reading past the end</h3>
+    <div class="seg"><button data-or="c" class="on">in C</button><button data-or="rust">in Rust</button></div>
+    <label style="margin-left:8px">index: <input type="range" id="orIdx" min="0" max="7" value="5" style="vertical-align:middle"> <b id="orIdxV">5</b></label>
+    <div id="orMem"></div><div id="orOut"></div>
+    <p class="pic">The grey values are made up to illustrate; the book only says you "might get whatever is at the location in memory".</p>
+  </div>
+</section>
+
+<!-- ======================= RESULT ======================= -->
+<section id="p-res" class="panel" hidden>
+  <h2>Recoverable Errors with <code>Result</code></h2>
+  <p class="lead">Most errors aren't serious enough to stop the program. If opening a file fails because it doesn't exist, you might want to <b>create the file instead</b>. <code>Result&lt;T, E&gt;</code> has two variants: <code>Ok(T)</code> for success and <code>Err(E)</code> for failure.</p>
+
+  <div class="card">
+    <h3>1. A function that can fail: <code>File::open</code> (Listings 9-3, 9-4)</h3>
+    <p>What does the file system say? <span id="rsType"></span></p>
+    <div class="seg"><button data-fs="exists" class="on">hello.txt exists</button><button data-fs="missing">hello.txt is missing</button><button data-fs="denied">no permission</button></div>
+    <div class="two even"><div id="rsCode"></div><div><div id="rsVal"></div><div id="rsArms"></div></div></div>
+    <div id="rsOut"></div>
+    <p class="pic">Like <code>Option</code>, <code>Result</code> and its variants are in the prelude, so no <code>Result::</code> prefix is needed.</p>
+  </div>
+
+  <div class="card">
+    <h3>2. Matching on different errors (Listing 9-5)</h3>
+    <p>If it failed because the file doesn't exist, create it. For any other reason, panic.</p>
+    <div class="seg"><button data-sc="ok" class="on">file exists</button><button data-sc="made">missing, create works</button><button data-sc="cfail">missing, create fails</button><button data-sc="denied">other error</button></div>
+    <div class="seg" style="margin-left:10px"><button data-st="match" class="on">nested match</button><button data-st="closure">unwrap_or_else (closures)</button></div>
+    <div class="two even"><div id="mkCode"></div><div id="mkOut"></div></div>
+    <p class="pic"><code>io::Error</code> has a <code>kind</code> method returning an <code>io::ErrorKind</code> enum. That is a lot of <code>match</code>: Chapter 13 covers the closures used by <code>unwrap_or_else</code> and many more helper methods.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Shortcuts for panic on error: <code>unwrap</code> and <code>expect</code></h3>
+    <div class="seg"><button data-sh="match">match (9-4)</button><button data-sh="unwrap" class="on">unwrap</button><button data-sh="expect">expect</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="shExists"> hello.txt exists</label>
+    <label style="margin-left:10px">message: <input type="text" id="shMsg" value="hello.txt should be included in this project" size="40"></label>
+    <div class="two even"><div id="shCode"></div><div id="shOut"></div></div>
+  </div>
+</section>
+
+<!-- ======================= PROPAGATING ======================= -->
+<section id="p-prop" class="panel" hidden>
+  <h2>Propagating Errors and the <code>?</code> Operator</h2>
+  <p class="lead">When a function calls something that might fail, it can <b>return the error to the caller</b> instead of handling it. The caller often has more information about what to do. This is so common that Rust has the <code>?</code> operator.</p>
+
+  <div class="card">
+    <h3>1. Four ways to write <code>read_username_from_file</code></h3>
+    <p>Pick a version and a situation, then step through it.</p>
+    <div class="seg"><button data-pv="m" class="on">9-6 match</button><button data-pv="q">9-7 ?</button><button data-pv="c">9-8 chained ?</button><button data-pv="f">9-9 fs::read_to_string</button></div>
+    <div class="seg" style="margin-left:10px"><button data-ps="ok" class="on">file contains "ferris"</button><button data-ps="open">file is missing</button><button data-ps="read">open works, read fails</button></div>
+    <div class="two even"><div id="ppCode"></div><div><div id="ppVars"></div><div id="ppRet"></div></div></div>
+    <div id="ppBtns"></div>
+    <div class="msgline" id="ppMsg"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. <code>?</code> goes through <code>From</code></h3>
+    <p>Error values that <code>?</code> is called on go through <code>from</code> (the <code>From</code> trait), which converts them into the function's return error type.</p>
+    <div class="seg"><button data-fr="same" class="on">returns io::Error</button><button data-fr="conv">returns OurError + impl From</button><button data-fr="nofrom">returns OurError, no impl</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="frFail" checked> File::open fails</label>
+    <div id="frPic"></div>
+    <div class="two even"><div id="frCode"></div><div id="frOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Where can you use <code>?</code>? (Listings 9-10, 9-12)</h3>
+    <p>Only in a function whose return type is compatible with the value <code>?</code> is used on. So far every <code>main</code> returned <code>()</code>.</p>
+    <div class="seg"><button data-mt="unit" class="on">fn main()</button><button data-mt="res">fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt;</button></div>
+    <label style="margin-left:10px"><input type="checkbox" id="mtFile"> hello.txt exists</label>
+    <div class="two even"><div id="mtCode"></div><div id="mtOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>4. <code>?</code> also works on <code>Option</code> (Listing 9-11)</h3>
+    <p>If the value is <code>None</code>, <code>None</code> is returned early; if <code>Some</code>, the inside is the value of the expression. Type any text (Enter makes a new line):</p>
+    <textarea class="ta" id="opText" spellcheck="false">Hello, world
+How are you today?</textarea>
+    <div class="seg"><button data-op="Hello, world\nHow are you today?">Hello, world / How are you today?</button><button data-op="">(empty)</button><button data-op="\nhi">(blank line) / hi</button></div>
+    <div id="opPipe"></div>
+    <div class="two even"><div id="opCode"></div><div id="opOut"></div></div>
+    <div class="remember"><b>You can't mix and match:</b> <code>?</code> on a <code>Result</code> needs a function returning <code>Result</code>, and on an <code>Option</code> one returning <code>Option</code>. To convert, use <code>ok</code> on <code>Result</code> or <code>ok_or</code> on <code>Option</code>.</div>
+  </div>
+
+  <div class="card"><h3>Does it compile?</h3><div id="mixQuiz"></div><div class="msgline" id="mixScore"></div></div>
+</section>
+
+<!-- ======================= DECIDE ======================= -->
+<section id="p-dec" class="panel" hidden>
+  <h2>To <code>panic!</code> or Not to <code>panic!</code></h2>
+  <p class="lead">When code panics there is no way to recover, and you are deciding on behalf of the calling code. Returning a <code>Result</code> <b>gives the caller options</b>, so it is a good default for a function that might fail. The caller can still turn your <code>Err</code> into a panic.</p>
+
+  <div class="card"><h3>1. Which one fits?</h3><div id="decQuiz"></div><div class="msgline" id="decScore"></div></div>
+
+  <div class="card">
+    <h3>2. When you have more information than the compiler</h3>
+    <p>Change the string and where it comes from.</p>
+    <div class="seg"><button data-ip="hard" class="on">hardcoded in the code</button><button data-ip="user">typed by a user</button></div>
+    <label style="margin-left:10px">string: <input type="text" id="ipVal" value="127.0.0.1" size="22"></label>
+    <div class="two even"><div id="ipCode"></div><div id="ipOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Guidelines: when should <i>your</i> code panic?</h3>
+    <p>It is advisable to panic when your code could end up in a <b>bad state</b>: an assumption, guarantee, contract or invariant has been broken (invalid, contradictory or missing values), <b>plus</b> one or more of:</p>
+    <ul>
+      <li>The bad state is <b>unexpected</b>, not something that happens occasionally like a user entering data in the wrong format.</li>
+      <li>Your code after this point <b>relies on not being in this bad state</b> rather than checking at every step.</li>
+      <li>There's <b>no good way to encode</b> this information in your types.</li>
+    </ul>
+    <p>But when <b>failure is expected</b> (a parser given malformed data, an HTTP request hitting a rate limit), return a <code>Result</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>4. Custom types for validation (Listing 9-13)</h3>
+    <p>Guessing game: the guess must be 1 to 100. Compare checking everywhere with a type that can only hold valid values.</p>
+    <div class="seg"><button data-gt="type" class="on">Guess::new (the type)</button><button data-gt="if">check in the loop (the if)</button></div>
+    <label style="margin-left:10px">guess: <input type="text" id="gtIn" value="42" size="8"></label>
+    <button class="btn sec" id="gtPriv">try <code>Guess { value: 500 }</code> outside the module</button>
+    <div class="two even"><div id="gtCode"></div><div id="gtOut"></div></div>
+    <div id="gtPrivOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. Let the types do the checking</h3>
+    <table>
+      <tr><th>Parameter type</th><th>What the compiler already guarantees</th></tr>
+      <tr><td><code>T</code> instead of <code>Option&lt;T&gt;</code></td><td>There is <i>something</i>, never nothing: one case to handle, not <code>Some</code> and <code>None</code>. Code passing nothing won't even compile.</td></tr>
+      <tr><td><code>u32</code></td><td>Never negative.</td></tr>
+      <tr><td><code>Guess</code></td><td>Between 1 and 100, because the only way to make one is <code>Guess::new</code> and the <code>value</code> field is private.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Quiz</h2>
+  <p class="lead">Check what you learned about error handling.</p>
+  <div class="card"><div id="finalQuiz"></div><div class="msgline" id="finalScore"></div></div>
+  <div class="remember"><b>Summary:</b> <code>panic!</code> signals that your program is in a state it can't handle and stops. <code>Result</code> uses the type system to indicate that operations might fail in a way your code could recover from, and tells callers to handle success or failure. Using each in the right situation makes your code more reliable. Next: Chapter 10 explains generics, which <code>Option</code> and <code>Result</code> already use.</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['pan', 'panic!'], ['res', 'Result'], ['prop', 'The ? operator'], ['dec', 'panic or not'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 1 helpers ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|enum|impl|match|self|Self|pub|use|mod|as|crate|super)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str)$/.test(id) || /^[A-Z][A-Za-z0-9_]*$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const one = s => `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(s)}</span></div></div>`;
+/* shell lines: a leading "$ " is the prompt (you do not type it) */
+function shell(lines) {
+  return '<div class="code">' + lines.map(l => `<div class="ln"><span class="no"></span><span class="tx">${l.startsWith('$ ') || l.startsWith('> ') ? `<span class="cm">${esc(l.slice(0, 2))}</span><span class="st">${esc(l.slice(2))}</span>` : `<span class="cm">${esc(l)}</span>`}</span></div>`).join('') + '</div>';
+}
+function toml(lines, active) {
+  return '<div class="code">' + lines.map((l, i) => {
+    const t = /^\[.*\]$/.test(l) ? `<span class="kw">${esc(l)}</span>` : /^(\w+)\s*=\s*(.*)$/.test(l) ? l.replace(/^(\w+)(\s*=\s*)(.*)$/, (m, k, eq, v) => `${esc(k)}${eq}<span class="st">${esc(v)}</span>`) : esc(l);
+    return `<div class="ln${active && active.includes(i) ? ' on' : ''}" data-l="${i}"><span class="no">${i + 1}</span><span class="tx">${t || '&nbsp;'}</span></div>`;
+  }).join('') + '</div>';
+}
+/* multiple choice quiz: items {q, o:[...], a:index, why} */
+function mcq(mountId, items, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><div style="flex-basis:100%;font-weight:600">${it.q}</div>${it.o.map((o, k) => `<button class="btn ${k % 2 ? 'sec' : ''}" data-k="${k}">${o}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (+b.dataset.k === it.a) { el.classList.add('ok'); done.add(+el.dataset.i); m.className = 'm why'; m.innerHTML = it.why; el.querySelectorAll('button').forEach(x => x.disabled = true); score(); }
+      else { m.className = 'm hint'; m.textContent = 'Not quite. Try another.'; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 9 helpers (hl, one, shell, toml, mcq come from chapter 1's core) ===== */
+function ev(tag, cells, cls) {
+  const pl = (cells || []).map(c => `<div class="pc">${c.l ? `<small>${esc(c.l)}</small>` : ''}${esc(c.v)}</div>`).join('');
+  return `<div class="ev ${cls || ''}"><div class="tag">${esc(tag)}</div>${pl ? `<div class="pl">${pl}</div>` : ''}</div>`;
+}
+/* terminal text: each line is a string, or [cls, text] with cls in pr (prompt) / er (red) / dm (grey) / ok2 (green) */
+function termHTML(lines, minH) {
+  return `<div class="term" style="height:auto;min-height:${minH || 90}px">` + lines.map(l => {
+    if (typeof l === 'string') return esc(l);
+    if (l[0] === 'pr') return `<span class="pr">$ </span><span class="cm2">${esc(l[1])}</span>`;
+    return `<span class="${l[0]}">${esc(l[1])}</span>`;
+  }).join('\n') + '</div>';
+}
+/* the text rustc/cargo prints around a run */
+const cargoRun = (name, secs) => [['pr', 'cargo run'], `   Compiling ${name} v0.1.0 (file:///projects/${name})`, `    Finished \`dev\` profile [unoptimized + debuginfo] target(s) in ${secs}s`, `     Running \`target/debug/${name}\``, ''];
+const NOTFOUND = 'Os { code: 2, kind: NotFound, message: "No such file or directory" }';
+const DENIED = 'Os { code: 13, kind: PermissionDenied, message: "Permission denied" }';
+const BADUTF = 'Error { kind: InvalidData, message: "stream did not contain valid UTF-8" }';
+
+/* ===== Overview ===== */
+$('kindPic').innerHTML = `<div class="kinds">
+<div class="rec"><h4>Recoverable errors</h4><p>For example a <b>file not found</b> error. We most likely just want to report the problem to the user and <b>retry</b> the operation.</p><div class="flow"><div class="b ok">Result&lt;T, E&gt;</div></div></div>
+<div class="unrec"><h4>Unrecoverable errors</h4><p>Always <b>symptoms of bugs</b>, such as trying to access a location beyond the end of an array. We want to <b>stop the program</b> immediately.</p><div class="flow"><div class="b bad">panic!</div></div></div></div>
+<p class="pic">Most languages handle both the same way, using exceptions. <b>Rust doesn't have exceptions.</b></p>`;
+classify('kindQuiz', [
+  { c: 'File::open("hello.txt")\n// the file does not exist', a: 'rec', why: 'A <i>file not found</i> error is the book\'s example of a recoverable error: report it to the user, or create the file, and carry on.' },
+  { c: 'let v = vec![1, 2, 3];\nv[99];', a: 'unrec', why: 'Reading beyond the end is a <b>bug</b> in the program. <code>panic!</code> stops it instead of reading memory that is not yours.' },
+  { c: '"abc".parse::<u32>()\n// typed in by a user', a: 'rec', why: 'A user entering the wrong format is something that "will likely happen occasionally". Return a <code>Result</code> so the caller decides what to do.' },
+  { c: 'Guess::new(500)\n// documented to accept 1 to 100', a: 'unrec', why: 'A broken <b>contract</b> is a bug on the caller\'s side, and "there\'s no reasonable way for calling code to recover". Panic so the programmer fixes it.' }
+], [['rec', 'Recoverable: Result', ''], ['unrec', 'Unrecoverable: panic!', 'sec']], 'kindScore');
+
+/* ===== panic!: the two ways (Listing 9-1) ===== */
+(function () {
+  let mode = 'mac';
+  const MAC = ['fn main() {', '    panic!("crash and burn");', '}'];
+  const vecCode = idx => ['fn main() {', '    let v = vec![1, 2, 3];', '', `    v[${idx}];`, '}'];
+  function render() {
+    $('pnIdx').parentElement.style.display = mode === 'vec' ? '' : 'none';
+    const raw = $('pnIdx').value.trim(), idx = /^\d+$/.test(raw) ? +raw : NaN;
+    let lines, hot = [], out;
+    if (mode === 'mac') {
+      lines = MAC; hot = [1];
+      out = cargoRun('panic', '0.25').concat(["thread 'main' (6018279) panicked at src/main.rs:2:5:", 'crash and burn', 'note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace'].map((t, i) => [i < 2 ? 'er' : 'dm', t]));
+      out = out.map(l => typeof l === 'string' ? l : l);
+      $('pnNote').innerHTML = 'The panic message and the place it happened: <code>src/main.rs:2:5</code> is the <b>second line, fifth character</b> of <i>src/main.rs</i>. Here that line is our own <code>panic!</code> call.';
+    } else if (isNaN(idx)) {
+      lines = vecCode(raw || '?'); out = [['er', 'Type a whole number (0 or more) for the index.']];
+      $('pnNote').textContent = '';
+    } else {
+      lines = vecCode(idx);
+      if (idx < 3) { out = cargoRun('panic', '0.27'); $('pnNote').innerHTML = `Index ${idx} is inside the vector (it has indexes 0, 1 and 2), so nothing happens. Try 99, the book\'s value.`; }
+      else {
+        hot = [3];
+        out = cargoRun('panic', '0.27').concat([["thread 'main' (6017887) panicked at src/main.rs:4:6:", 'er'], [`index out of bounds: the len is 3 but the index is ${idx}`, 'er'], ['note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace', 'dm']].map(x => [x[1], x[0]]));
+        $('pnNote').innerHTML = `We ask for the ${idx + 1}th element (index ${idx}) but the vector has only <b>three</b>. <code>[]</code> is supposed to return an element, and "there's no element that Rust could return here that would be correct". Notice the position <code>src/main.rs:4:6</code> points at <b>our</b> line even though the <code>panic!</code> call is inside the library.`;
+      }
+    }
+    $('pnCode').innerHTML = code(lines, hot);
+    $('pnOut').innerHTML = termHTML(out.map(l => typeof l === 'string' ? l : l), 140);
+  }
+  document.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => { mode = b.dataset.pn; document.querySelectorAll('[data-pn]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('pnIdx').oninput = render;
+  render();
+})();
+
+/* ===== Reading a backtrace (Listing 9-2) ===== */
+(function () {
+  const RC = '/rustc/4d91de4e48198da2e33413efdcd9cd2cc0c46688/library/';
+  const TC = 'file:///home/.rustup/toolchains/1.85/lib/rustlib/src/rust/library/';
+  const F = [
+    ['rust_begin_unwind', RC + 'std/src/panicking.rs:692:5'],
+    ['core::panicking::panic_fmt', RC + 'core/src/panicking.rs:75:14'],
+    ['core::panicking::panic_bounds_check', RC + 'core/src/panicking.rs:273:5'],
+    ['<usize as core::slice::index::SliceIndex<[T]>>::index', TC + 'core/src/slice/index.rs:274:10'],
+    ['core::slice::index::<impl core::ops::index::Index<I> for [T]>::index', TC + 'core/src/slice/index.rs:16:9'],
+    ['<alloc::vec::Vec<T,A> as core::ops::index::Index<I>>::index', TC + 'alloc/src/vec/mod.rs:3361:9'],
+    ['panic::main', './src/main.rs:4:6'],
+    ['core::ops::function::FnOnce::call_once', TC + 'core/src/ops/function.rs:250:5']
+  ];
+  let sel = -1, found = false;
+  function render() {
+    const env = $('btEnv').value.trim(), rel = $('btRel').checked, on = env !== '' && env !== '0';
+    const cmd = (env !== '' ? `RUST_BACKTRACE=${env} ` : '') + 'cargo run' + (rel ? ' --release' : '');
+    let h = `<div class="l"><span style="color:#7ee787">$ </span><span style="color:#79c0ff">${esc(cmd)}</span></div><div class="l" style="color:#ff7b72">thread 'main' panicked at src/main.rs:4:6:\nindex out of bounds: the len is 3 but the index is 99</div>`;
+    if (!on) h += '<div class="l" style="color:#8b949e">note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</div>';
+    else {
+      h += '<div class="l">stack backtrace:</div>';
+      F.forEach((f, i) => {
+        const cls = i < 6 ? 'up' : i === 6 ? 'mine' : 'dn';
+        h += `<div class="fr ${cls}${sel === i ? ' sel' : ''}${found && i === 6 ? ' win' : ''}" data-f="${i}"><div class="l"><span style="color:#8b949e">${String(i).padStart(4)}: </span><span class="nm">${esc(f[0])}</span></div>${rel ? '' : `<span class="at l">at ${esc(f[1])}</span>`}</div>`;
+      });
+      h += '<div class="l" style="color:#8b949e">note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.</div>';
+    }
+    $('btOut').innerHTML = `<div class="bt">${h}</div>`;
+    $('btOut').querySelectorAll('.fr').forEach(el => el.onclick = () => pick(+el.dataset.f));
+  }
+  function pick(i) {
+    sel = i;
+    const rel = $('btRel').checked;
+    let m;
+    if (i === 6) { found = true; m = '<b>That is the one.</b> <code>panic::main</code> at <code>./src/main.rs:4:6</code> is the <b>first frame that mentions a file we wrote</b>, so that is where the problem originated: line 4 of <i>src/main.rs</i>. The frames <b>above</b> it are code our code called; the frames <b>below</b> are code that called ours.'; }
+    else if (i < 6) m = `Frame ${i} is library code that <b>our code called</b> (core Rust or the standard library). Read down the list until you see a file <b>you wrote</b>.`;
+    else m = 'Frame 7 is below our code: it is code that <b>called</b> our <code>main</code>. The trail we want was one frame earlier.';
+    $('btMsg').innerHTML = m;
+    render();
+  }
+  $('btEnv').oninput = () => { sel = -1; found = false; $('btMsg').innerHTML = 'Read from the <b>top</b> and stop at the first frame that mentions a file <b>you</b> wrote. Click it.'; render(); };
+  $('btRel').onchange = () => { render(); $('btMsg').innerHTML = $('btRel').checked ? 'With <code>--release</code> debug symbols are off, so the frames lose their <code>at file:line</code> details and are much harder to read. (<code>cargo run</code> and <code>cargo build</code> <b>without</b> <code>--release</code> keep them on.)' : 'Debug symbols are on again: each frame shows <code>at file:line:column</code>.'; };
+  $('btMsg').innerHTML = 'Read from the <b>top</b> and stop at the first frame that mentions a file <b>you</b> wrote. Click it.';
+  render();
+})();
+
+/* ===== Unwinding or aborting ===== */
+(function () {
+  let mode = 'unwind', stepper;
+  const FR = [['step_two', 'f: File'], ['step_one', 'v: Vec<i32>'], ['main', 's: String']];
+  const U = [
+    { msg: '<code>step_two</code> called <code>panic!("crash and burn")</code>. The message is printed and the <b>stack is about to be unwound</b>.', st: [1, 0, 0] },
+    { msg: '<b>Unwinding</b>: Rust walks back up the stack. First <code>step_two</code>: its data (the file handle) is cleaned up.', st: [2, 1, 0] },
+    { msg: 'Next <code>step_one</code>: its vector is cleaned up.', st: [2, 2, 1] },
+    { msg: 'Finally <code>main</code>: its string is cleaned up, then the program quits. All that walking and cleaning is "a lot of work".', st: [2, 2, 2] }
+  ];
+  const A = [
+    { msg: '<code>step_two</code> called <code>panic!("crash and burn")</code>. The message is printed.', st: [1, 0, 0] },
+    { msg: '<b>Aborting</b>: the program ends <b>immediately without cleaning up</b>. The memory it was using must be cleaned up by the <b>operating system</b>. The binary is smaller because the unwinding code is not needed.', st: [3, 3, 3] }
+  ];
+  function render(i) {
+    const S = (mode === 'unwind' ? U : A)[i];
+    $('uaStack').innerHTML = '<div class="stack">' + FR.map((f, k) => {
+      const s = S.st[k], cls = s === 1 ? 'cur' : s === 2 ? 'clean' : s === 3 ? 'gone' : '';
+      const tag = s === 1 ? 'panics here' : s === 2 ? 'cleaned up' : s === 3 ? 'left for the OS' : 'waiting';
+      return `<div class="sf ${cls}">fn ${f[0]}()<span class="tagx">${tag}</span><span class="own">${esc(f[1])}</span></div>`;
+    }).join('') + '</div><div class="pic">top of the stack is at the top</div>';
+    $('uaMsg').innerHTML = S.msg;
+  }
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('[data-ua]').forEach(x => x.classList.toggle('on', x.dataset.ua === m));
+    $('uaToml').innerHTML = toml(m === 'abort' ? ['[profile.release]', "panic = 'abort'"] : ['# nothing to add: unwinding is the default']);
+    stepper.reset(m === 'abort' ? A.length : U.length);
+  }
+  stepper = makeStepper($('uaBtns'), U.length, render);
+  document.querySelectorAll('[data-ua]').forEach(b => b.onclick = () => setMode(b.dataset.ua));
+  setMode('unwind');
+})();
+
+/* ===== Buffer overread: C vs Rust ===== */
+(function () {
+  let lang = 'c';
+  const MEM = [1, 2, 3, 47, 250, 9, 133, 18];
+  function render() {
+    const idx = +$('orIdx').value, inside = idx < 3;
+    $('orIdxV').textContent = idx;
+    $('orMem').innerHTML = '<div class="mstrip">' + MEM.map((v, i) => `<div class="mc ${i < 3 ? 'vec' : 'other'}${i === idx ? (inside || lang === 'rust' ? (inside ? ' hit' : ' bad') : ' bad') : ''}">${i < 3 ? v : '?'}<small>${i < 3 ? 'v[' + i + ']' : 'not v'}</small></div>`).join('') + '</div><div class="pic">blue = the vector\'s three elements, grey = memory that belongs to something else</div>';
+    let h;
+    if (inside) h = ev('v[' + idx + ']', [{ v: String(MEM[idx]) }], 'plain') + '<p>In range: both languages return the element.</p>';
+    else if (lang === 'c') h = ev('v[' + idx + ']', [{ l: 'whatever was there', v: String(MEM[idx]) }], '') + '<div class="err">Undefined behavior: a <b>buffer overread</b>. You get whatever is at that location, even though the memory does not belong to the vector. If an attacker can manipulate the index, this can leak data they should not read: a security vulnerability.</div>';
+    else h = ev('v[' + idx + ']', [], 'none') + `<div class="err">thread 'main' panicked at src/main.rs:4:6:\nindex out of bounds: the len is 3 but the index is ${idx}</div><p>Rust "will stop execution and refuse to continue" instead of reading memory that is not the vector's.</p>`;
+    $('orOut').innerHTML = h;
+  }
+  document.querySelectorAll('[data-or]').forEach(b => b.onclick = () => { lang = b.dataset.or; document.querySelectorAll('[data-or]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('orIdx').oninput = render;
+  render();
+})();
+
+/* ===== Result and File::open (Listings 9-3, 9-4) ===== */
+(function () {
+  const L = ['use std::fs::File;', '', 'fn main() {', '    let greeting_file_result = File::open("hello.txt");', '', '    let greeting_file = match greeting_file_result {', '        Ok(file) => file,', '        Err(error) => panic!("Problem opening the file: {error:?}"),', '    };', '}'];
+  let fs = 'exists';
+  const arm = (t, st, bd) => `<div class="arm ${st}"><code>${hl(t)}</code><span class="bd">${bd}</span></div>`;
+  function render() {
+    const ok = fs === 'exists', msg = fs === 'missing' ? NOTFOUND : DENIED;
+    $('rsType').innerHTML = `<code>${hl('Result<File, io::Error>')}</code> <span class="pic">T = <code>std::fs::File</code> (a file handle), E = <code>std::io::Error</code></span>`;
+    $('rsCode').innerHTML = code(L, ok ? [3, 5, 6] : [3, 5, 7]);
+    $('rsVal').innerHTML = '<h4>What <code>File::open</code> returned</h4>' + (ok ? ev('Ok', [{ l: 'T = std::fs::File', v: 'file handle' }], 'plain') : ev('Err', [{ l: 'E = std::io::Error', v: fs === 'missing' ? 'kind: NotFound' : 'kind: PermissionDenied' }]));
+    $('rsArms').innerHTML = '<h4>The <code>match</code> arms</h4>' + arm('Ok(file) => file', ok ? 'yes' : 'no', ok ? 'matches' : 'no match') + arm('Err(error) => panic!(...)', ok ? 'no' : 'yes', ok ? 'no match' : 'matches');
+    $('rsOut').innerHTML = ok ? '<p>The <code>Ok</code> arm returns the inner <code>file</code>, and we assign that file handle to <code>greeting_file</code>. After the <code>match</code> we can use it for reading or writing.</p>'
+      : termHTML(cargoRun('error-handling', '0.73').concat([['er', `thread 'main' (6018048) panicked at src/main.rs:8:23:`], ['er', `Problem opening the file: ${msg}`], ['dm', 'note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace']]), 140) + (fs === 'denied' ? '<p class="pic">The permission-denied wording is the standard OS message, not from the book.</p>' : '');
+  }
+  document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { fs = b.dataset.fs; document.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  render();
+})();
+
+/* ===== Matching on different errors (Listing 9-5) and unwrap_or_else ===== */
+(function () {
+  const M = ['use std::fs::File;', 'use std::io::ErrorKind;', '', 'fn main() {', '    let greeting_file_result = File::open("hello.txt");', '', '    let greeting_file = match greeting_file_result {', '        Ok(file) => file,', '        Err(error) => match error.kind() {', '            ErrorKind::NotFound => match File::create("hello.txt") {', '                Ok(fc) => fc,', '                Err(e) => panic!("Problem creating the file: {e:?}"),', '            },', '            _ => {', '                panic!("Problem opening the file: {error:?}");', '            }', '        },', '    };', '}'];
+  const C = ['use std::fs::File;', 'use std::io::ErrorKind;', '', 'fn main() {', '    let greeting_file = File::open("hello.txt").unwrap_or_else(|error| {', '        if error.kind() == ErrorKind::NotFound {', '            File::create("hello.txt").unwrap_or_else(|error| {', '                panic!("Problem creating the file: {error:?}");', '            })', '        } else {', '            panic!("Problem opening the file: {error:?}");', '        }', '    });', '}'];
+  const SC = {
+    ok: { m: [4, 6, 7], c: [4], t: 'ok', msg: '<code>File::open</code> succeeded: the <code>Ok(file)</code> arm hands back the handle. Nothing else runs.' },
+    made: { m: [4, 6, 8, 9, 10], c: [4, 5, 6], t: 'ok', msg: '<code>File::open</code> failed, and <code>error.kind()</code> is <code>ErrorKind::NotFound</code>: the file does not exist yet, so we <b>create</b> it with <code>File::create</code>, which succeeds. We get the new file\'s handle.' },
+    cfail: { m: [4, 6, 8, 9, 11], c: [4, 5, 6, 7], t: 'pan', err: 'Problem creating the file: ' + DENIED, msg: 'Not found, so we try to create it, but <code>File::create</code> could also fail (this run: no permission to write). The second arm of the <b>inner</b> match prints a different message.' },
+    denied: { m: [4, 6, 8, 13, 14], c: [4, 5, 9, 10], t: 'pan', err: 'Problem opening the file: ' + DENIED, msg: 'The file could not be opened for a reason <b>other than</b> NotFound (here: no permission). The <code>_</code> arm panics "in the same way it did in Listing 9-4".' }
+  };
+  let sc = 'ok', st = 'match';
+  function render() {
+    const s = SC[sc];
+    $('mkCode').innerHTML = code(st === 'match' ? M : C, st === 'match' ? s.m : s.c);
+    $('mkOut').innerHTML = (s.t === 'ok' ? ev('greeting_file', [{ l: 'std::fs::File', v: 'file handle' }], 'plain') : ev('panic!', [{ v: s.err }], '')) + `<p>${s.msg}</p>` + (sc === 'cfail' || sc === 'denied' ? '<p class="pic">This failure scenario and its wording are not from the book (it only shows the not-found case).</p>' : '');
+  }
+  document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { sc = b.dataset.sc; document.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { st = b.dataset.st; document.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  render();
+})();
+
+/* ===== Shortcuts: unwrap and expect ===== */
+(function () {
+  let sh = 'unwrap';
+  function render() {
+    const exists = $('shExists').checked, msg = $('shMsg').value;
+    $('shMsg').parentElement.style.display = sh === 'expect' ? '' : 'none';
+    let lines, out, note;
+    if (sh === 'match') {
+      lines = ['use std::fs::File;', '', 'fn main() {', '    let greeting_file_result = File::open("hello.txt");', '', '    let greeting_file = match greeting_file_result {', '        Ok(file) => file,', '        Err(error) => panic!("Problem opening the file: {error:?}"),', '    };', '}'];
+      out = ["thread 'main' (6018048) panicked at src/main.rs:8:23:", `Problem opening the file: ${NOTFOUND}`];
+      note = 'The long way (Listing 9-4).';
+    } else if (sh === 'unwrap') {
+      lines = ['use std::fs::File;', '', 'fn main() {', '    let greeting_file = File::open("hello.txt").unwrap();', '}'];
+      out = ["thread 'main' panicked at src/main.rs:4:49:", `called \`Result::unwrap()\` on an \`Err\` value: ${NOTFOUND}`];
+      note = '<code>unwrap</code> is a shortcut implemented just like the <code>match</code> in Listing 9-4: <code>Ok</code> gives back the value inside, <code>Err</code> calls <code>panic!</code> for us. The message is the <b>default</b> one: it says nothing about <i>why</i> you thought this could not fail.';
+    } else {
+      lines = ['use std::fs::File;', '', 'fn main() {', '    let greeting_file = File::open("hello.txt")', `        .expect("${msg}");`, '}'];
+      out = ["thread 'main' panicked at src/main.rs:5:10:", `${msg}: ${NOTFOUND}`];
+      note = '<code>expect</code> lets <b>you</b> choose the panic message. Edit the text above and watch it appear. "In production-quality code, most Rustaceans choose <code>expect</code> rather than <code>unwrap</code> and give more context about why the operation is expected to always succeed", so your assumptions are easier to debug if they are ever proven wrong.';
+    }
+    $('shCode').innerHTML = code(lines, exists ? [] : [sh === 'match' ? 7 : lines.length - 2]);
+    $('shOut').innerHTML = exists ? termHTML(cargoRun('error-handling', '0.73').slice(0, 4), 70) + '<p>hello.txt exists, so <code>greeting_file</code> holds the file handle and nothing is printed.</p>' : termHTML(out.map((t, i) => [i < 2 ? 'er' : 'dm', t]), 70) + `<p>${note}</p>`;
+  }
+  document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { sh = b.dataset.sh; document.querySelectorAll('[data-sh]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('shExists').onchange = render; $('shMsg').oninput = render;
+  render();
+})();
+
+/* ===== Propagating errors: Listings 9-6 to 9-9, stepped ===== */
+(function () {
+  const U = 'use std::fs::File;\nuse std::io::{self, Read};'.split('\n');
+  const SIG = 'fn read_username_from_file() -> Result<String, io::Error> {';
+  const V = {
+    m: { name: 'Listing 9-6: match', lines: [...U, '', SIG, '    let username_file_result = File::open("hello.txt");', '', '    let mut username_file = match username_file_result {', '        Ok(file) => file,', '        Err(e) => return Err(e),', '    };', '', '    let mut username = String::new();', '', '    match username_file.read_to_string(&mut username) {', '        Ok(_) => Ok(username),', '        Err(e) => Err(e),', '    }', '}'] },
+    q: { name: 'Listing 9-7: ?', lines: [...U, '', SIG, '    let mut username_file = File::open("hello.txt")?;', '    let mut username = String::new();', '    username_file.read_to_string(&mut username)?;', '    Ok(username)', '}'] },
+    c: { name: 'Listing 9-8: chain', lines: [...U, '', SIG, '    let mut username = String::new();', '', '    File::open("hello.txt")?.read_to_string(&mut username)?;', '', '    Ok(username)', '}'] },
+    f: { name: 'Listing 9-9: fs::read_to_string', lines: ['use std::fs;', 'use std::io;', '', SIG, '    fs::read_to_string("hello.txt")', '}'] }
+  };
+  const OKR = { ok: 1, v: '"ferris"' };
+  const errR = (t) => ({ err: 1, v: t });
+  const st = (hot, msg, vars, r) => ({ hot, msg, vars: vars || [], r: r || null });
+  const first = hot => st(hot, 'Called. The return type <code>Result&lt;String, io::Error&gt;</code> means: success is an <code>Ok</code> holding the username <code>String</code>, failure is an <code>Err</code> holding an <code>io::Error</code> describing what went wrong.');
+  const NF = 'kind: NotFound', BAD = 'kind: InvalidData';
+  function steps(v, sc) {
+    const e = sc === 'open' ? errR(NOTFOUND) : errR(BADUTF);
+    if (v === 'm') {
+      const S = [first([3])];
+      if (sc === 'open') { S.push(st([4], '<code>File::open</code> returns an <b><code>Err</code></b> (' + NF + '), held in <code>username_file_result</code>.', [['username_file_result', 'Err(NotFound)']])); S.push(st([6, 8], 'The <code>Err(e)</code> arm uses <code>return</code> to <b>return early</b> out of the whole function, passing the error back to the calling code. The rest of the function never runs.', [['username_file_result', 'Err(NotFound)']], e)); return S; }
+      S.push(st([4], '<code>File::open</code> returns <code>Ok</code> with a file handle.', [['username_file_result', 'Ok(file handle)']]));
+      S.push(st([6, 7], 'The <code>Ok(file)</code> arm matches: the handle becomes the mutable variable <code>username_file</code>, and the function continues.', [['username_file', 'file handle']]));
+      S.push(st([11], 'A new, empty <code>String</code> for the username.', [['username_file', 'file handle'], ['username', '""']]));
+      if (sc === 'ok') { S.push(st([13], '<code>read_to_string</code> reads the file\'s contents into <code>username</code>. It also returns a <code>Result</code> (here <code>Ok(6)</code>, the bytes read).', [['username_file', 'file handle'], ['username', '"ferris"']])); S.push(st([13, 14], '<code>Ok(_)</code> arm: we return <code>Ok(username)</code>. No <code>return</code> keyword is needed because this is the <b>last expression</b> in the function.', [['username', '"ferris"']], OKR)); }
+      else { S.push(st([13], '<code>read_to_string</code> fails even though <code>File::open</code> succeeded, so it returns an <code>Err</code>.', [['username_file', 'file handle'], ['username', '""']])); S.push(st([13, 15], 'The <code>Err(e)</code> arm returns the error value in the same way, as the last expression (no <code>return</code> needed).', [['username', '""']], e)); }
+      return S;
+    }
+    if (v === 'q') {
+      const S = [first([3])];
+      if (sc === 'open') { S.push(st([4], 'The <code>?</code> follows an <code>Err</code>: it <b>returns early from the whole function</b>, giving the <code>Err</code> to the calling code (as if we had written <code>return</code>). The error also goes through <code>From::from</code>; here it is already an <code>io::Error</code>.', [], e)); return S; }
+      S.push(st([4], 'The <code>?</code> follows an <code>Ok</code>: the value inside the <code>Ok</code> (the file handle) is returned from the expression and the program continues.', [['username_file', 'file handle']]));
+      S.push(st([5], 'A new, empty <code>String</code>.', [['username_file', 'file handle'], ['username', '""']]));
+      if (sc === 'ok') { S.push(st([6], '<code>read_to_string(...)?</code>: the read succeeded, <code>?</code> evaluates to the byte count (we ignore it) and the function continues.', [['username', '"ferris"']])); S.push(st([7], '<code>Ok(username)</code> is returned.', [['username', '"ferris"']], OKR)); }
+      else S.push(st([6], 'The read failed. This <code>?</code> sees an <code>Err</code> and <b>returns early</b> out of the function, just like the first one.', [['username', '""']], e));
+      return S;
+    }
+    if (v === 'c') {
+      const S = [first([3]), st([4], 'The new <code>String</code> now comes first.', [['username', '""']])];
+      if (sc === 'open') { S.push(st([6], '<code>File::open("hello.txt")?</code> sees an <code>Err</code> and returns early. The chain after it never runs.', [['username', '""']], e)); return S; }
+      S.push(st([6], '<code>File::open("hello.txt")?</code> gives the file handle <b>directly</b>, so no <code>username_file</code> variable is needed. We chain <code>.read_to_string(...)</code> straight on to it.', [['username', '""']]));
+      if (sc === 'ok') { S.push(st([6], 'The second <code>?</code> (after <code>read_to_string</code>) sees <code>Ok</code> and continues. <code>username</code> now holds the contents.', [['username', '"ferris"']])); S.push(st([8], '<code>Ok(username)</code> is returned. Same behavior as 9-6 and 9-7, just more ergonomic.', [['username', '"ferris"']], OKR)); }
+      else S.push(st([6], 'The second <code>?</code> sees the read\'s <code>Err</code> and returns early.', [['username', '""']], e));
+      return S;
+    }
+    const S = [first([3])];
+    if (sc === 'ok') S.push(st([4], '<code>fs::read_to_string</code> "opens the file, creates a new <code>String</code>, reads the contents of the file, puts the contents into that <code>String</code>, and returns it". There is no <code>?</code> because its <code>Result</code> is exactly what we return.', [], OKR));
+    else S.push(st([4], '<code>fs::read_to_string</code> returns the <code>Err</code> and, since our return type matches, we return it untouched.', [], e));
+    return S;
+  }
+  let ver = 'm', sc = 'ok', stepper, S = steps(ver, sc);
+  function render(i) {
+    const s = S[i];
+    $('ppCode').innerHTML = code(V[ver].lines, s.hot);
+    $('ppVars').innerHTML = '<h4>Variables</h4><div class="slots">' + (s.vars.length ? s.vars.map(x => `<div class="slot"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') : '<span class="pic">none yet</span>') + '</div>';
+    $('ppRet').innerHTML = '<h4>What the caller receives</h4>' + (s.r ? (s.r.ok ? ev('Ok', [{ l: 'String', v: s.r.v }], 'plain') : ev('Err', [{ l: 'io::Error', v: s.r.v }])) : '<span class="pic">nothing yet</span>');
+    $('ppMsg').innerHTML = s.msg + (s.r ? '<br><b>The calling code decides what to do next:</b> it could <code>panic!</code>, use a default username, or look the name up somewhere other than a file. We do not know what it is trying to do, so we <b>propagate</b> all the success or error information upward.' : '') + (s.r && s.r.err && sc === 'read' ? '<br><span class="pic">The read-failure scenario and its wording are not from the book.</span>' : '');
+  }
+  function setup() { S = steps(ver, sc); stepper.reset(S.length); }
+  stepper = makeStepper($('ppBtns'), S.length, render);
+  document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { ver = b.dataset.pv; document.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('on', x === b)); setup(); });
+  document.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { sc = b.dataset.ps; document.querySelectorAll('[data-ps]').forEach(x => x.classList.toggle('on', x === b)); setup(); });
+  setup();
+})();
+
+/* ===== ? goes through From ===== */
+(function () {
+  let mode = 'same';
+  const BODY = ['fn read_username_from_file() -> Result<String, #T#> {', '    let mut username_file = File::open("hello.txt")?;', '    let mut username = String::new();', '    username_file.read_to_string(&mut username)?;', '    Ok(username)', '}'];
+  const ENUM = ['enum OurError {', '    Io(io::Error),', '}', ''];
+  const FROM = ['impl From<io::Error> for OurError {', '    fn from(e: io::Error) -> OurError {', '        OurError::Io(e)', '    }', '}', ''];
+  const b = (t, c) => `<div class="b ${c || ''}">${esc(t)}</div>`, a = '<span class="a">&rarr;</span>';
+  function render() {
+    const fail = $('frFail').checked;
+    let lines, hot, pic, out = '';
+    const body = BODY.map(l => l.replace('#T#', mode === 'same' ? 'io::Error' : 'OurError'));
+    if (mode === 'same') { lines = body; hot = [1]; }
+    else if (mode === 'conv') { lines = [...ENUM, ...FROM, ...body]; hot = [ENUM.length + FROM.length + 1, ENUM.length + 1, ENUM.length + 2]; }
+    else { lines = [...ENUM, ...body]; hot = [ENUM.length + 1]; }
+    if (!fail) pic = b('File::open(...)') + a + b('Ok(file handle)', 'ok') + a + b('?', 'in') + a + b('file handle: the function continues', 'ok');
+    else if (mode === 'same') pic = b('File::open(...)') + a + b('Err(io::Error)', 'bad') + a + b('?', 'in') + a + b('From::from(e)\n(same type: nothing changes)', 'in') + a + b('return Err(io::Error)', 'bad');
+    else if (mode === 'conv') pic = b('File::open(...)') + a + b('Err(io::Error)', 'bad') + a + b('?', 'in') + a + b('From::from(e)\nOurError::Io(e)', 'ok') + a + b('return Err(OurError)', 'bad');
+    else pic = b('File::open(...)') + a + b('Err(io::Error)', 'bad') + a + b('?', 'in') + a + b('no From<io::Error>\nfor OurError', 'bad');
+    if (mode === 'nofrom') out = '<div class="err">error[E0277]: `?` couldn\'t convert the error to `OurError`\n  |\n  |     let mut username_file = File::open("hello.txt")?;\n  |                                                    ^ the trait `From<std::io::Error>` is not implemented for `OurError`</div><p class="pic">Compiler wording simplified: not from the book. This error appears even if the file exists, because the types are checked at compile time.</p>';
+    else if (mode === 'conv') out = '<p>"If we also define <code>impl From&lt;io::Error&gt; for OurError</code> to construct an instance of <code>OurError</code> from an <code>io::Error</code>, then the <code>?</code> operator calls in the body will call <code>from</code> and convert the error types <b>without needing to add any more code</b> to the function."</p><p class="pic">The <code>OurError</code> enum here is only an illustration: the book just says "a custom error type named <code>OurError</code> that we define".</p>';
+    else out = '<p>Here both calls fail with <code>io::Error</code>, the same type the function returns, so the conversion changes nothing. <code>?</code> is "almost the same" as the <code>match</code> in Listing 9-6, except for this trip through <code>from</code>.</p>';
+    $('frCode').innerHTML = code(lines, hot);
+    $('frPic').innerHTML = `<div class="flow">${pic}</div>`;
+    $('frOut').innerHTML = out;
+  }
+  document.querySelectorAll('[data-fr]').forEach(x => x.onclick = () => { mode = x.dataset.fr; document.querySelectorAll('[data-fr]').forEach(y => y.classList.toggle('on', y === x)); render(); });
+  $('frFail').onchange = render;
+  render();
+})();
+
+/* ===== Where ? can be used: main (Listings 9-10, 9-12) ===== */
+(function () {
+  let mode = 'unit';
+  const E0277 = 'error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)\n --> src/main.rs:4:48\n  |\n3 | fn main() {\n  | --------- this function should return `Result` or `Option` to accept `?`\n4 |     let greeting_file = File::open("hello.txt")?;\n  |                                                ^ cannot use the `?` operator in a function that returns `()`\n  |\nhelp: consider adding return type\n  |\n3 ~ fn main() -> Result<(), Box<dyn std::error::Error>> {\n4 |     let greeting_file = File::open("hello.txt")?;\n5 +     Ok(())\n  |\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `error-handling` (bin "error-handling") due to 1 previous error';
+  function render() {
+    const exists = $('mtFile').checked;
+    $('mtFile').parentElement.style.display = mode === 'res' ? '' : 'none';
+    if (mode === 'unit') {
+      $('mtCode').innerHTML = code(['use std::fs::File;', '', 'fn main() {', '    let greeting_file = File::open("hello.txt")?;', '}'], [2, 3]);
+      $('mtOut').innerHTML = `<div class="err">${esc(E0277)}</div><p>The <code>?</code> returns early out of the function, so the return type must be able to hold what is returned: <code>Result</code>, <code>Option</code>, or another type implementing <code>FromResidual</code>. Here <code>main</code> returns <code>()</code>. Two fixes: change the return type, or handle the <code>Result</code> with a <code>match</code> or one of its methods.</p>`;
+    } else {
+      $('mtCode').innerHTML = code(['use std::error::Error;', 'use std::fs::File;', '', 'fn main() -> Result<(), Box<dyn Error>> {', '    let greeting_file = File::open("hello.txt")?;', '', '    Ok(())', '}'], exists ? [3, 4, 6] : [3, 4]);
+      $('mtOut').innerHTML = (exists ? ev('main returned', [{ v: 'Ok(())' }], 'plain') + ev('exit code', [{ v: '0' }], 'plain') + '<p><code>main</code> returned <code>Ok(())</code>, so the executable exits with <b>0</b>, the C convention for success.</p>'
+        : termHTML([['er', `Error: ${NOTFOUND}`]], 40) + ev('main returned', [{ l: 'Box<dyn Error>', v: 'Err(...)' }]) + ev('exit code', [{ v: 'non-zero' }]) + '<p>The <code>?</code> returned the error from <code>main</code>, so the executable exits with a <b>non-zero</b> value, the C convention for failure.</p><p class="pic">The printed <code>Error: ...</code> line and the usual exit code 1 are what Rust does in practice; the book only says "a nonzero value".</p>')
+        + '<p><code>Box&lt;dyn Error&gt;</code> can be read as "any kind of error", so this signature stays correct if more code returning other errors is added later. (Trait objects: Chapter 18.) <code>main</code> may return any type implementing <code>std::process::Termination</code>.</p>';
+    }
+  }
+  document.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { mode = x.dataset.mt; document.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === x)); render(); });
+  $('mtFile').onchange = render;
+  render();
+})();
+
+/* ===== ? on Option (Listing 9-11) ===== */
+(function () {
+  const rustLines = t => { const p = t.split('\n'); if (p[p.length - 1] === '') p.pop(); return p.map(l => l.replace(/\r$/, '')); };
+  const vis = s => esc(s).replace(/\n/g, '<span class="nl">\\n</span>') || '(empty)';
+  function render() {
+    const t = $('opText').value, ls = rustLines(t), first = ls.length ? ls[0] : null;
+    const chars = first === null ? [] : Array.from(first), last = chars.length ? chars[chars.length - 1] : null;
+    const b = (x, c) => `<div class="b ${c || ''}">${x}</div>`, a = '<span class="a">&rarr;</span>';
+    let h = b('text<br>' + vis(t), 'in') + a + b('.lines()<br>' + ls.length + ' line' + (ls.length === 1 ? '' : 's')) + a + b('.next()<br>' + (first === null ? 'None' : 'Some(' + JSON.stringify(first) + ')'), first === null ? 'bad' : 'ok') + a;
+    let res;
+    if (first === null) { h += b('?<br>sees None: return None now', 'bad') + a + b('.chars()', 'skip') + a + b('.last()', 'skip'); res = ev('returns', [{ l: 'Option<char>', v: 'None' }], 'none'); }
+    else { h += b('?<br>unwraps Some: continue', 'ok') + a + b('.chars()<br>' + chars.length + ' char' + (chars.length === 1 ? '' : 's')) + a + b('.last()<br>' + (last === null ? 'None' : "Some('" + last + "')"), last === null ? 'bad' : 'ok'); res = last === null ? ev('returns', [{ l: 'Option<char>', v: 'None' }], 'none') : ev('returns', [{ l: 'Option<char>', v: "Some('" + last + "')" }], 'plain'); }
+    $('opPipe').innerHTML = `<div class="flow">${h}</div>`;
+    $('opOut').innerHTML = res + '<p>' + (first === null ? 'The text is empty, so <code>next()</code> is <code>None</code>. The <code>?</code> stops there and returns <code>None</code> from <code>last_char_of_first_line</code>.' : last === null ? 'The first line is empty (the text starts with a blank line), so it has no last character: <code>last()</code> is <code>None</code> even though other lines have characters.' : 'The <code>?</code> extracts the first line, and <code>last</code> gives its final character.') + '</p>';
+  }
+  $('opText').oninput = render;
+  document.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { $('opText').value = b.dataset.op.replace(/\\n/g, '\n'); render(); });
+  $('opCode').innerHTML = code(['fn last_char_of_first_line(text: &str) -> Option<char> {', '    text.lines().next()?.chars().last()', '}'], [1]);
+  render();
+})();
+
+classify('mixQuiz', [
+  { c: 'fn f() -> Result<String, io::Error> {\n    let s = fs::read_to_string("a.txt")?;\n    Ok(s)\n}', a: 'ok', why: '<code>?</code> on a <code>Result</code> inside a function that returns <code>Result</code>: the early-return value fits.' },
+  { c: 'fn f(t: &str) -> Option<char> {\n    t.lines().next()?.chars().last()\n}', a: 'ok', why: '<code>?</code> on an <code>Option</code> in a function returning <code>Option</code>: <code>None</code> is returned early, <code>Some</code> is unwrapped (Listing 9-11).' },
+  { c: 'fn f() -> Option<String> {\n    let s = fs::read_to_string("a.txt")?;\n    Some(s)\n}', a: 'no', why: 'You can\'t mix and match: <code>?</code> won\'t automatically convert a <code>Result</code> to an <code>Option</code>. Convert explicitly.' },
+  { c: 'fn f() -> Option<String> {\n    let s = fs::read_to_string("a.txt").ok()?;\n    Some(s)\n}', a: 'ok', why: 'The <code>ok</code> method on <code>Result</code> converts it into an <code>Option</code> explicitly. (<code>ok_or</code> goes the other way, from <code>Option</code> to <code>Result</code>.)' },
+  { c: 'fn main() {\n    let f = File::open("hello.txt")?;\n}', a: 'no', why: '<code>main</code> returns <code>()</code>, so <code>?</code> is not allowed (Listing 9-10, error E0277). Give <code>main</code> a return type such as <code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code>.' }
+], [['ok', 'Compiles', ''], ['no', 'Does not compile', 'sec']], 'mixScore');
+
+/* ===== Which one? ===== */
+classify('decQuiz', [
+  { c: '// an example in a tutorial\nlet f = File::open("hello.txt").unwrap();', a: 'pan', why: 'In examples, "a call to a method like <code>unwrap</code> is meant as a placeholder for the way you\'d want your application to handle errors". Robust handling would make the example less clear.' },
+  { c: '#[test]\nfn loads_config() {\n    let cfg = load().unwrap();\n    // ...\n}', a: 'pan', why: 'If a call fails in a test, you want the whole test to fail. <code>panic!</code> is how a test is marked as a failure, so <code>unwrap</code> or <code>expect</code> is exactly right.' },
+  { c: 'let home: IpAddr = "127.0.0.1"\n    .parse()\n    .expect("Hardcoded IP address should be valid");', a: 'pan', why: 'You have <b>more information than the compiler</b>: the hardcoded string is always valid. Say why in the <code>expect</code> message.' },
+  { c: '// a parser is given malformed data\nfn parse(input: &str) -> ???', a: 'res', why: 'When failure is <b>expected</b> (a parser given malformed data), return a <code>Result</code> so the calling code must decide how to handle it.' },
+  { c: '// an HTTP request answers with\n// "you have hit a rate limit"\nfn fetch(url: &str) -> ???', a: 'res', why: 'Another expected failure from the book: the caller can wait and retry, so return a <code>Result</code>.' },
+  { c: '// caller passes 500 to a function that\n// documents "1 to 100 only"\nGuess::new(500)', a: 'pan', why: 'A violated <b>contract</b> is always a bug on the caller side, not something to recover from. Panic, and document it in the API docs.' },
+  { c: '// a user types the wrong format\n// into your program\nlet n: u32 = input.parse()?;', a: 'res', why: 'Wrong-format input "will likely happen occasionally", so it is not a bad state. Return a <code>Result</code> (or use <code>match</code>) and let the caller recover.' },
+  { c: '// out-of-bounds memory access\nv[99]', a: 'pan', why: 'Operating on invalid data can expose code to vulnerabilities. This is the main reason the standard library panics for out-of-bounds access.' }
+], [['res', 'Return a Result', ''], ['pan', 'panic! / unwrap / expect', 'sec']], 'decScore');
+
+/* ===== Hardcoded IP: when you know more than the compiler ===== */
+(function () {
+  let src = 'hard';
+  const isV4 = s => { const m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/); return !!m && m.slice(1).every(o => +o <= 255 && (o.length === 1 || o[0] !== '0')); };
+  function isV6(s) {
+    let t = s; const mm = t.match(/^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+    if (mm) { if (!isV4(mm[2])) return false; t = mm[1] + '0:0'; }
+    const dbl = t.split('::'); if (dbl.length > 2) return false;
+    const g = dbl.map(x => x === '' ? [] : x.split(':')).flat();
+    if (g.some(x => !/^[0-9a-fA-F]{1,4}$/.test(x))) return false;
+    return dbl.length === 2 ? g.length <= 7 : g.length === 8;
+  }
+  function render() {
+    const v = $('ipVal').value, ok = isV4(v) || (v.includes(':') && isV6(v));
+    $('ipCode').innerHTML = code(['use std::net::IpAddr;', '', src === 'hard' ? `let home: IpAddr = "${v}"` : 'let home: IpAddr = user_input', '    .parse()', '    .expect("Hardcoded IP address should be valid");'], ok ? [2, 3] : [2, 3, 4]);
+    let h = ok ? ev('parse returned', [{ l: 'Result<IpAddr, AddrParseError>', v: 'Ok(' + (isV4(v) ? 'V4' : 'V6') + ' ' + v + ')' }], 'plain') + ev('home', [{ l: 'IpAddr', v: v }], 'plain')
+      : ev('parse returned', [{ l: 'Result<IpAddr, AddrParseError>', v: 'Err(AddrParseError)' }]) + `<div class="err">panicked: Hardcoded IP address should be valid: AddrParseError(Ip)</div>`;
+    let t;
+    if (src === 'hard') t = ok ? 'We can see that <code>127.0.0.1</code> is a valid IP address, so <code>expect</code> is acceptable. But the return type of <code>parse</code> is still a <code>Result</code>: "the compiler isn\'t smart enough to see that this string is always a valid IP address", so it makes us handle it anyway.' : 'A typo in the hardcoded literal is a <b>bug in the program</b>, and the panic points straight at it. The message even says what we assumed. (The <code>AddrParseError</code> wording is std behavior, not shown in the book.)';
+    else t = ok ? 'This run happens to work, but nothing guarantees the next string typed by a user will. "If the IP address string came from a user rather than being hardcoded &hellip; and therefore <i>did</i> have a possibility of failure, we\'d definitely want to handle the <code>Result</code> in a more robust way instead."' : '<b>This is the situation the book warns about.</b> A user mistyping an address crashed the program, and the message claims the address was "hardcoded", which is now false. Handle the <code>Err</code> instead. Mentioning the assumption in <code>expect</code> is what prompts you to change it when the source of the string changes.';
+    $('ipOut').innerHTML = h + `<p>${t}</p>`;
+  }
+  document.querySelectorAll('[data-ip]').forEach(b => b.onclick = () => { src = b.dataset.ip; document.querySelectorAll('[data-ip]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('ipVal').oninput = render;
+  render();
+})();
+
+/* ===== The Guess type (Listing 9-13) ===== */
+(function () {
+  let mode = 'type';
+  const G = ['pub struct Guess {', '    value: i32,', '}', '', 'impl Guess {', '    pub fn new(value: i32) -> Guess {', '        if value < 1 || value > 100 {', '            panic!("Guess value must be between 1 and 100, got {value}.");', '        }', '', '        Guess { value }', '    }', '', '    pub fn value(&self) -> i32 {', '        self.value', '    }', '}'];
+  const IF = ['        if guess < 1 || guess > 100 {', '            println!("The secret number will be between 1 and 100.");', '            continue;', '        }', '', '        match guess.cmp(&secret_number) {', '            // --snip--'];
+  function render() {
+    const raw = $('gtIn').value.trim(), isInt = /^-?\d+$/.test(raw) && Math.abs(+raw) <= 2147483647, n = +raw, ok = isInt && n >= 1 && n <= 100;
+    $('gtPrivOut').innerHTML = '';
+    $('gtPriv').style.display = mode === 'type' ? '' : 'none';
+    if (!isInt) { $('gtCode').innerHTML = code(mode === 'type' ? G : IF, []); $('gtOut').innerHTML = '<p>Type a whole number (an <code>i32</code>, so negatives are fine). In the game a non-number never gets this far: the <code>Err(_) =&gt; continue</code> arm skips it.</p>'; return; }
+    if (mode === 'if') {
+      $('gtCode').innerHTML = code(IF, ok ? [0, 5] : [0, 1, 2]);
+      $('gtOut').innerHTML = (ok ? termHTML([['dm', '> ' + n], 'You guessed: ' + n], 50) + '<p>In range, so we proceed with the comparison "knowing that <code>guess</code> is between 1 and 100".</p>' : termHTML([['dm', '> ' + n], 'The secret number will be between 1 and 100.', ['dm', '(continue: ask again)']], 50) + '<p>The user is told about the problem and <code>continue</code> starts the next iteration of the loop.</p>') + '<p class="pic">"Not an ideal solution": if many functions needed this requirement, a check like this in <b>every</b> function would be tedious (and might impact performance).</p>';
+    } else {
+      $('gtCode').innerHTML = code(G, ok ? [5, 6, 10] : [5, 6, 7]);
+      $('gtOut').innerHTML = (ok ? ev('Guess::new(' + n + ')', [{ l: 'Guess', v: '{ value: ' + n + ' }' }], 'plain') + '<p>The check passed, so we create the <code>Guess</code>. A function can now take or return a <code>Guess</code> in its signature "and wouldn\'t need to do any additional checks in its body".</p>'
+        : ev('Guess::new(' + n + ')', [], 'none') + `<div class="err">panicked: Guess value must be between 1 and 100, got ${n}.</div><p>This alerts "the programmer who is writing the calling code that they have a bug they need to fix", because creating a <code>Guess</code> outside this range would violate the contract that <code>Guess::new</code> relies on. Document when it can panic in the API docs.</p>`);
+    }
+  }
+  document.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { mode = b.dataset.gt; document.querySelectorAll('[data-gt]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('gtIn').oninput = render;
+  $('gtPriv').onclick = () => { $('gtPrivOut').innerHTML = '<div class="err">error[E0451]: field `value` of struct `Guess` is private\n  |\n  |     let g = Guess { value: 500 };\n  |                     ^^^^^^^^^^ private field</div><p>The <code>value</code> field is <b>private</b>, so code outside the module "must use the <code>Guess::new</code> function", and there is no way to hold a <code>Guess</code> whose value was not checked. That is why the getter <code>value()</code> exists.</p><p class="pic">Compiler wording simplified: not from the book.</p>'; };
+  render();
+})();
+
+/* ===== Quiz ===== */
+const FQ = [
+  { q: 'Which error does the book call <b>recoverable</b>?', o: ['Reading past the end of an array', 'A file that was not found', 'A broken function contract'], a: 1, why: 'A <i>file not found</i> error: report it, retry, or create the file. Out-of-bounds access is a bug, so it is unrecoverable.' },
+  { q: 'Rust has no exceptions. What does it have instead?', o: ['<code>Result&lt;T, E&gt;</code> and <code>panic!</code>', 'try/catch blocks', 'Only <code>panic!</code>'], a: 0, why: '<code>Result&lt;T, E&gt;</code> for recoverable errors and the <code>panic!</code> macro for unrecoverable ones.' },
+  { q: 'By default, what happens to the stack when a panic occurs?', o: ['The program aborts at once', 'Rust unwinds: it walks back up and cleans up each function\'s data', 'Nothing is cleaned up'], a: 1, why: 'Unwinding is the default. Aborting (ending without cleanup, the OS reclaims memory) is the alternative.' },
+  { q: 'How do you make the release binary smaller by aborting on panic?', o: ['<code>RUST_BACKTRACE=0</code>', 'Add <code>panic = \'abort\'</code> to <code>[profile.release]</code> in Cargo.toml', 'Use <code>expect</code> instead of <code>unwrap</code>'], a: 1, why: 'The <code>panic = \'abort\'</code> setting in the right <code>[profile]</code> section of <i>Cargo.toml</i>.' },
+  { q: 'A vector has 3 elements. What does <code>v[99]</code> do?', o: ['Returns garbage, as C would', 'Returns 0', 'Panics: index out of bounds: the len is 3 but the index is 99'], a: 2, why: 'Rust refuses to continue rather than allow a buffer overread.' },
+  { q: 'How do you read a backtrace?', o: ['From the bottom up', 'From the top until you see a file you wrote', 'Only the last line matters'], a: 1, why: 'That spot is where the problem originated. Lines above are code yours called; lines below called yours.' },
+  { q: 'What value of <code>RUST_BACKTRACE</code> shows a backtrace?', o: ['Only <code>1</code>', 'Any value except <code>0</code>', 'Only <code>full</code>'], a: 1, why: '"Setting the <code>RUST_BACKTRACE</code> environment variable to any value except <code>0</code>". (<code>full</code> gives a more verbose one.)' },
+  { q: 'What does <code>expect</code> do that <code>unwrap</code> does not?', o: ['It lets you choose the panic message', 'It never panics', 'It returns the error instead'], a: 0, why: 'Both panic on <code>Err</code>; <code>expect</code> uses your message, which conveys intent and makes the source of a panic easier to track down.' },
+  { q: 'What does <code>?</code> do when it sees an <code>Err</code>?', o: ['Panics', 'Ignores it', 'Returns the <code>Err</code> from the whole function (after <code>From::from</code>)'], a: 2, why: 'It works like the <code>match</code> with an early <code>return</code>, but the error also goes through <code>from</code> to convert it to the function\'s error type.' },
+  { q: 'Can you use <code>?</code> in <code>fn main()</code> that returns <code>()</code>?', o: ['Yes, always', 'No: compile error E0277', 'Only on <code>Option</code>'], a: 1, why: '<code>?</code> needs a return type like <code>Result</code> or <code>Option</code>. Make main return <code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code>.' },
+  { q: 'Inside a function returning <code>Option</code>, you have a <code>Result</code>. How do you use <code>?</code>?', o: ['It converts automatically', 'Convert explicitly, for example with <code>.ok()</code>', 'It is impossible in Rust'], a: 1, why: 'You can\'t mix and match: use methods like <code>ok</code> on <code>Result</code> or <code>ok_or</code> on <code>Option</code>.' },
+  { q: 'When <code>main</code> returns an <code>Err</code>, the executable exits with...', o: ['0', 'a non-zero value', 'it cannot return an <code>Err</code>'], a: 1, why: 'Zero for <code>Ok(())</code>, non-zero for <code>Err</code>, the same convention as C programs.' },
+  { q: 'What is a good <b>default</b> for a function that might fail?', o: ['<code>panic!</code>, to be safe', 'Return a <code>Result</code>', 'Return <code>None</code>'], a: 1, why: '"Returning <code>Result</code> is a good default choice": it gives the caller the option to recover, or to panic itself.' },
+  { q: 'Why does <code>Guess::new</code> panic on 500 instead of returning a <code>Result</code>?', o: ['Panicking is faster', 'A contract violation is a caller bug that cannot be recovered from', 'Result cannot hold an i32'], a: 1, why: 'The caller\'s programmers need to fix their code; document the contract in the API docs.' },
+  { q: 'When is <code>expect("Hardcoded IP address should be valid")</code> on <code>"127.0.0.1".parse()</code> fine?', o: ['Never', 'When the string is a hardcoded literal you can see is valid', 'Only for user input'], a: 1, why: 'You have more information than the compiler. If the string came from a user, handle the <code>Result</code> instead.' }
+];
+/* rotate each question's options so the right answer is not always in the same slot */
+mcq('finalQuiz', FQ.map((it, i) => { const t = [2, 0, 1, 1, 2, 0, 0, 1, 2, 1, 0, 2, 0, 2, 1][i], k = (t - it.a + 3) % 3, o = []; it.o.forEach((x, j) => { o[(j + k) % 3] = x; }); return Object.assign({}, it, { o, a: t }); }), 'finalScore');
+
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>

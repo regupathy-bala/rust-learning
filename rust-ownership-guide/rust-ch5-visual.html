@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 5: Structs, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+
+/* ---------- chapter 5 additions ---------- */
+.var table.sfields { width:100%; border-collapse:collapse; font:12px ui-monospace,monospace; margin-top:2px; }
+.sfields td { border:1px solid #cfd8dc; padding:1px 6px; vertical-align:middle; }
+.sfields tr.moved td { opacity:.5; text-decoration:line-through; background:#eee; }
+.sfields tr.copied td { background:#e3f2fd; }
+.ftag { font:700 10px system-ui; background:#ef6c00; color:#fff; border-radius:8px; padding:0 6px; text-decoration:none; display:inline-block; }
+.ftag.c { background:#1565c0; }
+.var.partial { border-style:dashed; }
+.var.struct { min-width:210px; }
+
+.form { display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; }
+.form label { font:600 13px ui-monospace,monospace; }
+.slots { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.slot { border:3px solid #455a64; border-radius:10px; background:#fffde7; padding:2px 10px 4px; min-width:120px; cursor:pointer; }
+.slot b { display:block; font:700 12px ui-monospace,monospace; color:#6a1b9a; }
+.slot span { font:700 15px ui-monospace,monospace; word-break:break-all; }
+.slot.pick { background:#a5d6a7; border-color:#2e7d32; }
+.slots.locked .slot { border-color:#455a64; background:#eceff1; }
+.slots.open .slot { border-color:#2e7d32; background:#f1f8e9; }
+.rectbox { position:relative; background:repeating-linear-gradient(0deg,#fafafa,#fafafa 19px,#eee 20px); border:2px solid var(--line); border-radius:10px; min-height:230px; padding:10px; }
+.rectd { position:absolute; left:14px; top:14px; background:rgba(66,165,245,.35); border:3px solid #1565c0; transition:all .4s; }
+.rectd.o { background:rgba(255,167,38,.35); border:3px dashed #e65100; }
+.rectd .lbl { position:absolute; font:700 11px ui-monospace,monospace; color:#0d47a1; background:#fff; border-radius:4px; padding:0 4px; }
+.chips2 { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+.chips2 span { background:#f3e5f5; border:2px solid #6a1b9a; border-radius:10px; padding:2px 10px; font:700 13px ui-monospace,monospace; }
+.diff { background:rgba(129,199,132,.35); }
+
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.pair > * { min-width:0; }
+@media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 5: Using Structs to Structure Related Data</h1>
+  <p>Fill in forms, watch structs sit in memory, and turn a function into a method, one click at a time. Every example is from the book.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch05-00-structs.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">A <b>struct</b> packages several related values into one custom type and gives <b>each piece a name</b>. Structs (and enums, next chapter) are how you build types that fit your problem, so the compiler can check them for you.</p>
+
+  <div class="card">
+    <h3>Tuple or struct?</h3>
+    <div class="two even">
+      <div><h4>Tuple</h4><div class="cellrow"><div class="sc2"><div class="b">30</div><div class="i">.0</div></div><div class="sc2"><div class="b">50</div><div class="i">.1</div></div></div><p>Which is the width? You must remember the <b>order</b>.</p></div>
+      <div><h4>Struct</h4><div class="slots" style="margin:0"><div class="slot"><b>width</b><span>30</span></div><div class="slot"><b>height</b><span>50</span></div></div><p>Each piece has a <b>name</b>. Order does not matter when you build or read it.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Syntax at a glance</h3>
+    <table>
+      <tr><th>Idea</th><th>Code</th></tr>
+      <tr><td>Define a struct (the template)</td><td><code>struct User { active: bool, username: String }</code></td></tr>
+      <tr><td>Create an instance</td><td><code>let user1 = User { active: true, username: String::from("bob") };</code></td></tr>
+      <tr><td>Read / change a field (instance must be <code>mut</code>)</td><td><code>user1.username</code> &nbsp; <code>user1.email = ...</code></td></tr>
+      <tr><td>Field init shorthand</td><td><code>User { username, email, ... }</code></td></tr>
+      <tr><td>Struct update syntax</td><td><code>User { email: ..., ..user1 }</code></td></tr>
+      <tr><td>Tuple struct</td><td><code>struct Color(i32, i32, i32);</code></td></tr>
+      <tr><td>Unit-like struct</td><td><code>struct AlwaysEqual;</code></td></tr>
+      <tr><td>Print for debugging</td><td><code>#[derive(Debug)]</code> then <code>{:?}</code>, <code>{:#?}</code> or <code>dbg!</code></td></tr>
+      <tr><td>Methods</td><td><code>impl Rectangle { fn area(&amp;self) -&gt; u32 { ... } }</code> then <code>rect1.area()</code></td></tr>
+      <tr><td>Associated function</td><td><code>Rectangle::square(3)</code></td></tr>
+    </table>
+  </div>
+
+  <div class="map">
+    <div class="card" data-tab-go="def"><h3>Define &amp; Create</h3><p>Template vs instance, <code>mut</code>, shorthand, tuple and unit-like structs.</p></div>
+    <div class="card" data-tab-go="own"><h3>Update &amp; Ownership</h3><p>What lives in memory, what <code>..user1</code> moves, why <code>String</code> not <code>&amp;str</code>.</p></div>
+    <div class="card" data-tab-go="rect"><h3>Rectangles</h3><p>Refactor variables, to a tuple, to a struct. Printing with <code>Debug</code>.</p></div>
+    <div class="card" data-tab-go="meth"><h3>Methods</h3><p><code>impl</code>, <code>self</code>, <code>can_hold</code>, associated functions.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Will it compile?</p></div>
+  </div>
+</section>
+
+<!-- ======================= DEFINE & CREATE ======================= -->
+<section id="p-def" class="panel" hidden>
+  <h2>Defining and Instantiating Structs</h2>
+  <p class="lead">The <b>struct</b> is a general template. An <b>instance</b> fills in every field with real data.</p>
+
+  <div class="card">
+    <h3>1. Fill in the template (Listings 5-1, 5-2, 5-3)</h3>
+    <div class="two even">
+      <div><h4>Template (the definition)</h4><div id="fmTemplate"></div></div>
+      <div><h4>Fill it in</h4>
+        <div class="form">
+          <label>active</label><label><input type="checkbox" id="fmActive" checked> true</label>
+          <label>username</label><input type="text" id="fmUser" value="someusername123">
+          <label>email</label><input type="text" id="fmEmail" value="someone@example.com">
+          <label>sign_in_count</label><input type="number" id="fmCount" value="1" style="width:100px">
+        </div>
+      </div>
+    </div>
+    <div class="seg" style="margin-top:10px"><button data-fm="let">let user1</button><button data-fm="mut">let mut user1</button></div>
+    <div class="seg" style="margin-left:10px"><button data-ord="orig">fields in definition order</button><button data-ord="shuf">any other order</button></div>
+    <div id="fmCode"></div>
+    <h4 style="margin-top:10px">The instance (click a field: dot notation)</h4>
+    <div class="slots" id="fmSlots"></div>
+    <div class="msgline" id="fmMsg">Click a field above.</div>
+    <label>Change the email to <input type="text" id="fmNew" value="anotheremail@example.com" size="28"></label> <button class="btn" id="fmChange">Run: user1.email = ...</button>
+    <div id="fmErr"></div>
+    <div class="remember"><b>Remember:</b> the <b>entire instance</b> must be mutable (all fields turn green together). Rust does not allow marking only some fields as <code>mut</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Field init shorthand (Listings 5-4 and 5-5)</h3>
+    <p>Rename the function parameters and see when the shorthand still works.</p>
+    <label>email parameter <input type="text" id="buEmail" value="email" size="12"></label>
+    <label>username parameter <input type="text" id="buUser" value="username" size="12"></label>
+    <div class="seg"><button data-sh="long">full form (field: value)</button><button data-sh="short">shorthand</button></div>
+    <div id="buCode"></div>
+    <div id="buMsg" style="margin-top:8px"></div>
+    <div class="remember"><b>Remember:</b> a struct can be the <b>last expression</b> of a function, so it is returned automatically.</div>
+  </div>
+
+  <div class="card">
+    <h3>3. Tuple structs and unit-like structs</h3>
+    <p>A tuple struct has a <b>name</b> but its fields have <b>no names</b>. Two tuple structs with identical fields are still <b>different types</b>.</p>
+    <div id="tsCode"></div>
+    <div id="tsBtns" style="margin-top:8px"></div>
+    <div id="tsOut" style="margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- ======================= UPDATE & OWNERSHIP ======================= -->
+<section id="p-own" class="panel" hidden>
+  <h2>Struct Data, Moves and Ownership</h2>
+  <p class="lead">A struct is just a block of fields. Fields that hold <code>String</code>s <b>own</b> heap data, so everything from chapter 4 about moves, copies and drops applies to them.</p>
+
+  <div class="card">
+    <h3>1. A struct instance in memory</h3>
+    <div id="sc-struct"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Struct update syntax moves data (Listings 5-6 and 5-7)</h3>
+    <p><code>..user1</code> uses <code>=</code>-style semantics: a <b>move</b>. Pick a variant and press Next.</p>
+    <div id="sc-update"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Try it: which fields do you set yourself?</h3>
+    <p>Tick the fields you write out explicitly. Everything else comes from <code>..user1</code>.</p>
+    <div id="ulChecks"></div>
+    <div id="ulCode" style="margin-top:8px"></div>
+    <div id="ulCards" style="margin-top:10px"></div>
+    <div id="ulUse" style="margin-top:6px"></div>
+    <div class="msgline" id="ulMsg"></div>
+    <div class="remember"><b>Remember:</b> <code>String</code> fields <b>move</b>; <code>bool</code> and <code>u64</code> fields are <code>Copy</code> and are just copied.</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Why <code>String</code> and not <code>&amp;str</code>? (ownership of struct data)</h3>
+    <div class="seg"><button data-own="string">String (owned)</button><button data-own="str">&amp;str (borrowed)</button></div>
+    <div id="lfCode"></div><div id="lfOut"></div>
+  </div>
+</section>
+
+<!-- ======================= RECTANGLES ======================= -->
+<section id="p-rect" class="panel" hidden>
+  <h2>An Example Program: Rectangles</h2>
+  <p class="lead">Calculate the area of a rectangle, then refactor until a struct makes the code say what it means.</p>
+
+  <div class="card">
+    <h3>1. Three versions of the same program (Listings 5-8, 5-9, 5-10)</h3>
+    <div class="seg"><button data-rv="vars">5-8: two variables</button><button data-rv="tuple">5-9: a tuple</button><button data-rv="struct">5-10: a struct</button></div>
+    <label>width <input type="number" id="rcW" value="30" style="width:80px"></label>
+    <label>height <input type="number" id="rcH" value="50" style="width:80px"></label>
+    <div class="two even" style="margin-top:8px">
+      <div id="rcCode"></div>
+      <div><div class="rectbox" id="rcDraw"></div><div class="msgline" id="rcOut"></div></div>
+    </div>
+    <div class="msgline" id="rcNote"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Borrowing the struct: what happens in memory</h3>
+    <p>We pass <code>&amp;rect1</code> so <code>main</code> keeps ownership. Notice that reading fields through a reference does <b>not move</b> them.</p>
+    <div id="sc-area"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Printing a struct (Listings 5-11 and 5-12)</h3>
+    <div id="pvBtns" class="seg"></div>
+    <label style="margin-left:10px">width <input type="number" id="pvW" value="30" style="width:70px"></label>
+    <label>height <input type="number" id="pvH" value="50" style="width:70px"></label>
+    <div class="two even"><div id="pvCode"></div><div><div id="pvOut"></div><div id="pvChips"></div></div></div>
+    <div class="msgline" id="pvWhy"></div>
+  </div>
+</section>
+
+<!-- ======================= METHODS ======================= -->
+<section id="p-meth" class="panel" hidden>
+  <h2>Methods</h2>
+  <p class="lead">A <b>method</b> is a function defined inside an <code>impl</code> block for a type. Its first parameter is always <code>self</code>: the instance it is called on.</p>
+
+  <div class="card">
+    <h3>1. Turn the function into a method (Listing 5-13)</h3>
+    <div id="rfCode"></div>
+    <div class="msgline" id="rfMsg"></div>
+    <div id="rfBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. A method call in memory</h3>
+    <div id="sc-meth"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Three kinds of <code>self</code></h3>
+    <p>A method can <b>borrow to read</b> (<code>&amp;self</code>), <b>borrow to change</b> (<code>&amp;mut self</code>) or <b>take ownership</b> (<code>self</code>).</p>
+    <div id="sc-self"></div>
+    <div class="remember"><b>Remember:</b> <code>&amp;self</code> is short for <code>self: &amp;Self</code>, and <code>Self</code> is an alias for the type of the <code>impl</code> block. Taking plain <code>self</code> is rare.</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Where is the <code>-&gt;</code> operator? Automatic referencing</h3>
+    <p>In C and C++ you use <code>.</code> on an object but <code>-&gt;</code> on a pointer. Rust has no <code>-&gt;</code>: when you write <code>object.something()</code>, Rust adds <code>&amp;</code>, <code>&amp;mut</code> or <code>*</code> for you to match the method's signature. Pick a signature:</p>
+    <div class="seg"><button data-ar="ref">fn something(&amp;self)</button><button data-ar="mut">fn something(&amp;mut self)</button><button data-ar="own">fn something(self)</button></div>
+    <div id="arOut"></div>
+    <p class="pic">From the book: <code>p1.distance(&amp;p2);</code> and <code>(&amp;p1).distance(&amp;p2);</code> are the same call. The first looks much cleaner.</p>
+  </div>
+
+  <div class="card">
+    <h3>5. A method with the same name as a field</h3>
+    <label>width = <input type="number" id="fmW" value="30" style="width:80px"></label>
+    <div class="seg"><button data-fv="field" class="on">rect1.width</button><button data-fv="method">rect1.width()</button></div>
+    <div id="fmCode2"></div>
+    <div class="msgline" id="fmRes"></div>
+    <div class="remember"><b>Remember:</b> parentheses decide: <code>rect1.width</code> is the field, <code>rect1.width()</code> is the method. A method that just returns a field is a <b>getter</b>. Rust does not write getters for you, but they let you keep a field private and its getter public (Chapter 7).</div>
+  </div>
+
+  <div class="card">
+    <h3>6. More parameters: <code>can_hold</code> (Listings 5-14 and 5-15)</h3>
+    <p><code>rect1.can_hold(&amp;rect2)</code> is true if <code>rect2</code> fits completely inside <code>rect1</code>. Edit the sizes, or use the book's examples.</p>
+    <label><b>self</b> (rect1): <input type="number" id="chW" value="30" style="width:70px"> x <input type="number" id="chH" value="50" style="width:70px"></label>
+    <label style="margin-left:14px"><b>other</b>: <input type="number" id="chW2" value="10" style="width:70px"> x <input type="number" id="chH2" value="40" style="width:70px"></label>
+    <div style="margin:6px 0"><button class="btn sec" data-chp="10,40">rect2 (10 x 40)</button><button class="btn sec" data-chp="60,45">rect3 (60 x 45)</button></div>
+    <div class="two even"><div class="rectbox" id="chDraw"></div><div class="msgline" id="chOut"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>7. Associated functions</h3>
+    <p>Every function in an <code>impl</code> block is an <b>associated function</b>. The ones <b>without <code>self</code></b> are not methods. They are called with <code>::</code>, often as constructors (<code>new</code> is just a common name, not a keyword). You have already used one: <code>String::from</code>.</p>
+    <label>Rectangle::square( <input type="number" id="sqN" value="3" style="width:70px"> )</label>
+    <div id="sqOut"></div>
+    <h4 style="margin-top:14px">Method or associated function?</h4>
+    <div id="assocQuiz"></div>
+    <div class="msgline" id="assocScore"></div>
+  </div>
+
+  <div class="card">
+    <h3>8. Multiple <code>impl</code> blocks (Listing 5-16)</h3>
+    <div class="seg"><button data-mi="one">one block (5-15)</button><button data-mi="two">two blocks (5-16)</button></div>
+    <div id="miCode"></div>
+    <div class="msgline" id="miMsg"></div>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Will it compile?</h2>
+  <p class="lead">Decide for each snippet.</p>
+  <div class="card">
+    <div id="finalQuiz"></div>
+    <div class="msgline" id="finalScore"></div>
+  </div>
+  <div class="remember"><b>Summary:</b> structs let you keep related data together and name each piece. <code>impl</code> blocks give them behaviour through methods and associated functions. Structs are not the only way to make custom types: next up in the book, enums (Chapter 6).</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['def', 'Define & Create'], ['own', 'Update & Ownership'], ['rect', 'Rectangles'], ['meth', 'Methods'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent', partial: 'partly moved' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut ' : '&amp;'}${esc(v.rty || 'String')}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    if (v.k === 'struct') {
+      const rows = v.fields.map(f => {
+        const tag = f.st === 'moved' ? '<span class="ftag">moved</span>' : f.st === 'copied' ? '<span class="ftag c">copied</span>' : '';
+        if (f.p) return `<tr class="${f.st || ''}"><td>${f.n}</td><td><span class="ty">String</span></td><td><i class="ptr" data-kind="${f.st === 'moved' ? 'moved' : 'own'}" data-to="c-${f.p}:0"></i> len ${f.len} cap ${f.cap}</td><td>${tag}</td></tr>`;
+        return `<tr class="${f.st || ''}"><td>${f.n}</td><td><span class="ty">${esc(f.t)}</span></td><td>${esc(f.v)}</td><td>${tag}</td></tr>`;
+      }).join('');
+      return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table class="sfields">${rows}</table></div>`;
+    }
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [].concat(st.line));
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== chapter 5: extended highlighter + helpers ===== */
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|(#\[[^\]]*\])|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, at, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (at) return `<span class="mac">${m}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (/^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false|struct|impl|self|Self|pub|use)$/.test(id)) return `<span class="kw">${id}</span>`;
+      if (/^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String|User|Rectangle|Point|Color|AlwaysEqual)$/.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+const ST = (n, ty, fields, st) => ({ k: 'struct', n, ty, fields, st });
+const fi = (n, t, v, st) => ({ n, t, v, st });
+const fs = (n, p, len, cap, st) => ({ n, t: 'String', p, len, cap, st });
+const RC = (n, to, mut, st) => R(n, to, mut, st, { rty: 'Rectangle' });
+const rect = (w, h, st) => ST('rect1', 'Rectangle', [fi('width', 'u32', w), fi('height', 'u32', h)], st);
+
+/* ===== Scenes ===== */
+const USER_DEF = ['struct User {', '    active: bool,', '    username: String,', '    email: String,', '    sign_in_count: u64,', '}', ''];
+const U1 = (st, un, em) => ST('user1', 'User', [fi('active', 'bool', 'true'), fs('username', 'h1', 5, 5, un), fs('email', 'h2', 8, 8, em), fi('sign_in_count', 'u64', '1')], st);
+
+Scene('sc-struct', { code: USER_DEF.concat(['fn main() {', '    let user1 = User {', '        active: true,', '        username: String::from("bob99"),', '        email: String::from("bob@x.io"),', '        sign_in_count: 1,', '    };', '}']), steps: [
+  stp(7, '<code>main</code> starts. (The strings are shortened here to fit on screen.)', MAIN()),
+  stp([8, 9, 10, 11, 12, 13], 'An <b>instance</b> of the struct is one block on the stack holding all its fields. The <code>String</code> fields keep their text on the heap, exactly like in chapter 4. The struct <b>owns</b> all of it.',
+    MAIN(U1()), [H('h1', 'bob99'), H('h2', 'bob@x.io')]),
+  stp(14, 'The closing <code>}</code> ends the scope. The struct is dropped, and <b>every field is dropped with it</b>, so both heap blocks are freed.', MAIN(), [H('h1', 'bob99', 5, 'freed'), H('h2', 'bob@x.io', 8, 'freed')])
+] });
+
+const UPD_HEAD = USER_DEF.concat(['let user1 = User {', '    email: String::from("bob@x.io"),', '    username: String::from("bob99"),', '    active: true,', '    sign_in_count: 1,', '};']);
+Scene('sc-update', { variants: {
+  one: { label: '..user1 (Listing 5-7)', code: UPD_HEAD.concat(['let user2 = User {', '    email: String::from("amy@y.io"),', '    ..user1', '};', 'println!("{}", user1.email);    // still fine', 'println!("{}", user1.username); // error']), steps: [
+    stp([7, 8, 9, 10, 11, 12], '<code>user1</code> owns two Strings on the heap.', MAIN(U1()), [H('h1', 'bob99'), H('h2', 'bob@x.io')]),
+    stp([13, 14, 15, 16], 'Struct update syntax <b>moves data</b>, just like <code>let b = a;</code>. <code>email</code> gets a brand-new String. <code>username</code> is <b>moved</b> from <code>user1</code>. <code>active</code> and <code>sign_in_count</code> are <code>Copy</code>, so they are simply copied.',
+      MAIN(U1('partial', 'moved'), ST('user2', 'User', [fi('active', 'bool', 'true', 'copied'), fs('username', 'h1', 5, 5), fs('email', 'h3', 8, 8), fi('sign_in_count', 'u64', '1', 'copied')])),
+      [H('h1', 'bob99'), H('h2', 'bob@x.io'), H('h3', 'amy@y.io')]),
+    stp(17, '<code>user1.email</code> was <b>not</b> moved, so it can still be used.', MAIN(U1('partial', 'moved'), ST('user2', 'User', [fi('active', 'bool', 'true', 'copied'), fs('username', 'h1', 5, 5), fs('email', 'h3', 8, 8), fi('sign_in_count', 'u64', '1', 'copied')])),
+      [H('h1', 'bob99'), H('h2', 'bob@x.io'), H('h3', 'amy@y.io')], { out: ['bob@x.io'] }),
+    stp(18, '<code>user1.username</code> was moved into <code>user2</code>, so this is a compile error. The whole of <code>user1</code> can no longer be used either.',
+      MAIN(U1('partial', 'moved'), ST('user2', 'User', [fi('active', 'bool', 'true', 'copied'), fs('username', 'h1', 5, 5), fs('email', 'h3', 8, 8), fi('sign_in_count', 'u64', '1', 'copied')])),
+      [H('h1', 'bob99'), H('h2', 'bob@x.io'), H('h3', 'amy@y.io')], { out: ['bob@x.io'], err: 'error[E0382]: borrow of moved value: `user1.username`\n  |\n  |     let user2 = User {\n  |         email: String::from("amy@y.io"),\n  |         ..user1\n  |           ----- value partially moved here\n  |     println!("{}", user1.username);\n  |                    ^^^^^^^^^^^^^^ value borrowed here after partial move\n  = note: partial move occurs because `user1.username` has type `String`, which does not implement the `Copy` trait' })
+  ] },
+  two: { label: 'Both Strings new (user1 stays valid)', code: UPD_HEAD.concat(['let user2 = User {', '    email: String::from("amy@y.io"),', '    username: String::from("amy77"),', '    ..user1', '};']), steps: [
+    stp([7, 8, 9, 10, 11, 12], '<code>user1</code> owns two Strings.', MAIN(U1()), [H('h1', 'bob99'), H('h2', 'bob@x.io')]),
+    stp([13, 14, 15, 16, 17], 'Both String fields get <b>new</b> values. Only <code>active</code> and <code>sign_in_count</code> come from <code>user1</code>, and they are <code>Copy</code>. Nothing is moved, so <code>user1</code> is <b>still completely valid</b>.',
+      MAIN(U1(), ST('user2', 'User', [fi('active', 'bool', 'true', 'copied'), fs('username', 'h4', 5, 5), fs('email', 'h3', 8, 8), fi('sign_in_count', 'u64', '1', 'copied')])),
+      [H('h1', 'bob99'), H('h2', 'bob@x.io'), H('h3', 'amy@y.io'), H('h4', 'amy77')])
+  ] }
+} });
+
+const RECT_DEF = ['struct Rectangle {', '    width: u32,', '    height: u32,', '}', ''];
+Scene('sc-area', { code: RECT_DEF.concat(['fn main() {', '    let rect1 = Rectangle {', '        width: 30,', '        height: 50,', '    };', '', '    println!("The area is {} square pixels.", area(&rect1));', '}', '', 'fn area(rectangle: &Rectangle) -> u32 {', '    rectangle.width * rectangle.height', '}']), cols: ['stack'], steps: [
+  stp([6, 7, 8, 9], '<code>rect1</code> is a struct instance on the stack with two named fields.', MAIN(rect(30, 50))),
+  stp(11, '<code>&amp;rect1</code> <b>borrows</b> the struct. <code>area</code> gets a reference, so <code>main</code> keeps ownership.', [F('main', rect(30, 50, 'lent')), F('area', RC('rectangle', 'main.rect1', false))]),
+  stp(15, 'Reading <code>rectangle.width</code> and <code>rectangle.height</code> through the reference does <b>not move</b> the fields: 30 x 50 = 1500.', [F('main', rect(30, 50, 'lent')), F('area', RC('rectangle', 'main.rect1', false))]),
+  stp(11, 'The borrow ends. <code>rect1</code> is still ours and can be used again.', MAIN(rect(30, 50)), [], { out: ['The area is 1500 square pixels.'] })
+] });
+
+const IMPL_AREA = ['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '}', ''];
+Scene('sc-meth', { code: RECT_DEF.concat(IMPL_AREA, ['fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '', '    println!("The area is {} square pixels.", rect1.area());', '}']), cols: ['stack'], steps: [
+  stp(12, '<code>rect1</code> is a <code>Rectangle</code> on the stack.', MAIN(rect(30, 50))),
+  stp(14, '<code>rect1.area()</code> is a <b>method call</b>. Rust sees that <code>area</code> takes <code>&amp;self</code>, so it automatically passes <code>&amp;rect1</code>. <code>self</code> is the borrowed instance.', [F('main', rect(30, 50, 'lent')), F('area', RC('self', 'main.rect1', false))]),
+  stp(7, '<code>self.width * self.height</code> reads the fields through the reference.', [F('main', rect(30, 50, 'lent')), F('area', RC('self', 'main.rect1', false))]),
+  stp(14, 'Done. The borrow ends and <code>rect1</code> is untouched.', MAIN(rect(30, 50)), [], { out: ['The area is 1500 square pixels.'] })
+] });
+
+Scene('sc-self', { variants: {
+  ref: { label: '&self: read', banner: 'The three forms of self are described in the book in words; the code here is a small illustration.', code: RECT_DEF.concat(['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '}', '', 'let rect1 = Rectangle { width: 30, height: 50 };', 'let a = rect1.area();']), cols: ['stack'], steps: [
+    stp(11, 'Start with a <code>Rectangle</code>.', MAIN(rect(30, 50))),
+    stp(12, '<code>&amp;self</code> = <b>borrow to read</b>. Blue arrow. The caller keeps the struct.', [F('main', rect(30, 50, 'lent')), F('area', RC('self', 'main.rect1', false))]),
+    stp(12, 'After the call everything is as before, plus the result.', MAIN(rect(30, 50), I('a', 1500)))
+  ] },
+  mut: { label: '&mut self: change', banner: 'Illustration: a <code>double</code> method is not in the book. The book only says <code>&amp;mut self</code> is used to change the instance.', code: RECT_DEF.concat(['impl Rectangle {', '    fn double(&mut self) {', '        self.width = self.width * 2;', '    }', '}', '', 'let mut rect1 = Rectangle { width: 30, height: 50 };', 'rect1.double();']), cols: ['stack'], steps: [
+    stp(11, 'The instance must be <code>mut</code> to be changed.', MAIN(rect(30, 50))),
+    stp(12, '<code>&amp;mut self</code> = <b>borrow to modify</b>. Orange arrow. Nobody else may touch <code>rect1</code> meanwhile.', [F('main', rect(30, 50, 'lentmut')), F('double', R('self', 'main.rect1', true, null, { rty: 'Rectangle' }))]),
+    stp(7, 'The method changes the field through the reference.', [F('main', rect(60, 50, 'lentmut')), F('double', R('self', 'main.rect1', true, null, { rty: 'Rectangle' }))]),
+    stp(12, 'The borrow ends. <code>rect1</code> now has <code>width: 60</code>.', MAIN(rect(60, 50)))
+  ] },
+  own: { label: 'self: consume', banner: 'Illustration: <code>into_tuple</code> is not in the book. The book says taking <code>self</code> is rare and is used when a method transforms the instance into something else.', code: RECT_DEF.concat(['impl Rectangle {', '    fn into_tuple(self) -> (u32, u32) {', '        (self.width, self.height)', '    }', '}', '', 'let rect1 = Rectangle { width: 30, height: 50 };', 'let dims = rect1.into_tuple();', 'println!("{}", rect1.width); // error']), cols: ['stack'], steps: [
+    stp(11, 'Start with a <code>Rectangle</code>.', MAIN(rect(30, 50))),
+    stp(12, '<code>self</code> (no <code>&amp;</code>) = <b>take ownership</b>. The whole struct is <b>moved</b> into the method, just like passing a value to a function.', [F('main', rect(30, 50, 'moved')), F('into_tuple', ST('self', 'Rectangle', [fi('width', 'u32', '30'), fi('height', 'u32', '50')]))]),
+    stp(12, 'The method returns something new. The original is gone for good, which is the point: it <b>prevents the caller from using the old instance</b>.', MAIN(rect(30, 50, 'moved'), I('dims', '(30, 50)'))),
+    stp(13, 'Using <code>rect1</code> after the move is a compile error.', MAIN(rect(30, 50, 'moved'), I('dims', '(30, 50)')), [], { err: 'error[E0382]: borrow of moved value: `rect1`\n  |\n  |     let rect1 = Rectangle { width: 30, height: 50 };\n  |         ----- move occurs because `rect1` has type `Rectangle`, which does not implement the `Copy` trait\n  |     let dims = rect1.into_tuple();\n  |                      ------------ `rect1` moved due to this method call\n  |     println!("{}", rect1.width);\n  |                    ^^^^^^^^^^^ value borrowed here after move' })
+  ] }
+} });
+
+/* ===== 1. struct template + instance form ===== */
+(function () {
+  $('fmTemplate').innerHTML = code(['struct User {', '    active: bool,', '    username: String,', '    email: String,', '    sign_in_count: u64,', '}']);
+  let mutable = false, shuffled = false, picked = null, edited = null;
+  const ORDER = { orig: ['active', 'username', 'email', 'sign_in_count'], shuf: ['email', 'username', 'active', 'sign_in_count'] };
+  const ids = ['fmActive', 'fmUser', 'fmEmail', 'fmCount'];
+  function vals() { return { active: $('fmActive').checked, username: $('fmUser').value, email: $('fmEmail').value, sign_in_count: $('fmCount').value.trim() }; }
+  function lit(n, v) { return n === 'active' ? String(v) : n === 'sign_in_count' ? v : `String::from("${v}")`; }
+  function draw() {
+    const v = vals(), bad = !/^\d+$/.test(v.sign_in_count);
+    document.querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', b.dataset.fm === (mutable ? 'mut' : 'let')));
+    document.querySelectorAll('[data-ord]').forEach(b => b.classList.toggle('on', (b.dataset.ord === 'shuf') === shuffled));
+    const order = shuffled ? ORDER.shuf : ORDER.orig;
+    const lines = [`let ${mutable ? 'mut ' : ''}user1 = User {`].concat(order.map(n => `    ${n}: ${lit(n, v[n])},`), ['};']);
+    if (edited !== null) lines.push(`user1.email = String::from("${edited}");`);
+    $('fmCode').innerHTML = code(lines, edited !== null ? [lines.length - 1] : []);
+    $('fmSlots').className = 'slots ' + (mutable ? 'open' : 'locked');
+    $('fmSlots').innerHTML = ORDER.orig.map(n => `<div class="slot${picked === n ? ' pick' : ''}" data-n="${n}"><b>${n}</b><span>${esc(String(v[n]))}</span></div>`).join('');
+    $('fmSlots').querySelectorAll('.slot').forEach(s => s.onclick = () => { picked = s.dataset.n; draw(); $('fmMsg').innerHTML = `<code>user1.${picked}</code> = <b>${esc(String(v[picked]))}</b>. The dot picks one named field.`; });
+    if (bad) $('fmErr').innerHTML = '<div class="err">sign_in_count is a u64: type a whole number, 0 or more.</div>'; else if (!$('fmErr').dataset.keep) $('fmErr').innerHTML = '';
+  }
+  document.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => { mutable = b.dataset.fm === 'mut'; edited = null; $('fmErr').innerHTML = ''; $('fmErr').dataset.keep = ''; draw(); });
+  document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { shuffled = b.dataset.ord === 'shuf'; draw(); });
+  ids.forEach(id => $(id).oninput = () => { $('fmErr').dataset.keep = ''; draw(); });
+  $('fmChange').onclick = () => {
+    const nv = $('fmNew').value;
+    $('fmErr').dataset.keep = '1';
+    if (!mutable) {
+      edited = nv;
+      $('fmErr').innerHTML = '<div class="err">error[E0594]: cannot assign to `user1.email`, as `user1` is not declared as mutable\n  |\n  |     user1.email = String::from("' + esc(nv) + '");\n  |     ^^^^^^^^^^^ cannot assign\n  |\nhelp: consider changing this to be mutable\n  |     let mut user1 = User {\n  |         +++</div>';
+      draw(); $('fmErr').dataset.keep = '1';
+    } else { $('fmEmail').value = nv; edited = nv; $('fmErr').innerHTML = '<div class="okbox">Compiles. With <code>let mut</code> the <b>whole instance</b> is mutable, so one field can be changed. Rust has no way to make only some fields mutable.</div>'; draw(); $('fmErr').dataset.keep = '1'; }
+  };
+  draw();
+})();
+
+/* ===== 2. build_user and field init shorthand ===== */
+(function () {
+  let short = true;
+  function draw() {
+    const pe = $('buEmail').value.trim() || 'email', pu = $('buUser').value.trim() || 'username';
+    document.querySelectorAll('[data-sh]').forEach(b => b.classList.toggle('on', (b.dataset.sh === 'short') === short));
+    const ok = /^[a-z_][a-z0-9_]*$/;
+    if (!ok.test(pe) || !ok.test(pu)) { $('buCode').innerHTML = ''; $('buMsg').innerHTML = '<div class="err">Parameter names must be snake_case identifiers (lowercase letters, digits, underscores).</div>'; return; }
+    const field = (f, p) => (short && f === p) ? `        ${f},` : `        ${f}: ${p},`;
+    const lines = [`fn build_user(${pe}: String, ${pu}: String) -> User {`, '    User {', '        active: true,', field('username', pu), field('email', pe), '        sign_in_count: 1,', '    }', '}'];
+    $('buCode').innerHTML = code(lines, short ? [3, 4].filter(i => (i === 3 ? pu === 'username' : pe === 'email')) : []);
+    const row = (f, p) => `<tr><td><code>${f}</code> (field)</td><td><code>${esc(p)}</code> (parameter)</td><td>${f === p ? '<span class="pill y">same name: shorthand works</span>' : '<span class="pill n">different names: write <code>' + f + ': ' + esc(p) + '</code></span>'}</td></tr>`;
+    $('buMsg').innerHTML = `<table><tr><th>Struct field</th><th>Function parameter</th><th></th></tr>${row('username', pu)}${row('email', pe)}</table>` +
+      (short ? '<p class="pic">Shorthand is only used where the names match; the other field still needs the full <code>field: value</code> form.</p>' : '');
+  }
+  document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { short = b.dataset.sh === 'short'; draw(); });
+  ['buEmail', 'buUser'].forEach(id => $(id).oninput = draw);
+  draw();
+})();
+
+/* ===== 3. tuple structs and unit-like structs ===== */
+(function () {
+  const defs = ['struct Color(i32, i32, i32);', 'struct Point(i32, i32, i32);', 'struct AlwaysEqual;', '', 'fn paint(c: Color) { /* ... */ }', '', 'let black = Color(0, 0, 0);', 'let origin = Point(0, 0, 0);', 'let subject = AlwaysEqual;'];
+  $('tsCode').innerHTML = code(defs);
+  const A = {
+    black: ['paint(black);', 'ok', 'Compiles. <code>black</code> is a <span class="chip">Color</span>, which is exactly what <code>paint</code> asks for.'],
+    origin: ['paint(origin);', 'err', 'error[E0308]: mismatched types\n  |\n  |     paint(origin);\n  |           ----- ^^^^^^ expected `Color`, found `Point`\n  |           |\n  |           arguments to this function are incorrect\n\nColor and Point both hold three i32 values, but every struct you define is its <b>own type</b>.'],
+    idx: ['origin.0', 'ok', '<code>origin.0</code> = <b>0</b>. Tuple structs use a dot and an index, like tuples (they have no field names).'],
+    des: ['let Point(x, y, z) = origin;', 'ok', 'x = 0, y = 0, z = 0. Unlike a plain tuple, you must <b>name the struct type</b> (<code>Point(...)</code>) when destructuring.'],
+    unit: ['let subject = AlwaysEqual;', 'ok', '<code>AlwaysEqual</code> has <b>no fields</b>, so it behaves like <code>()</code>. No curly brackets or parentheses are needed, even when creating an instance. It is useful when you need to implement a trait but have no data to store (Chapter 10).']
+  };
+  $('tsBtns').innerHTML = [['black', 'paint(black)'], ['origin', 'paint(origin)'], ['idx', 'origin.0'], ['des', 'destructure'], ['unit', 'unit-like struct']].map(([k, l]) => `<button class="btn${k === 'origin' ? ' sec' : ''}" data-k="${k}">${l}</button>`).join('');
+  $('tsBtns').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const [c, t, m] = A[b.dataset.k];
+    $('tsOut').innerHTML = `<div>${hl(c) ? '<div class="code"><div class="ln"><span class="no"></span><span class="tx">' + hl(c) + '</span></div></div>' : ''}</div>` + (t === 'ok' ? `<div class="okbox">${m}</div>` : `<div class="err">${m.split('\n\n')[0]}</div><p>${m.split('\n\n')[1]}</p>`);
+  });
+  $('tsOut').innerHTML = '<span class="pic">Press a button to try it.</span>';
+})();
+
+/* ===== 4. &str field ===== */
+(function () {
+  let own = true;
+  function draw() {
+    document.querySelectorAll('[data-own]').forEach(b => b.classList.toggle('on', (b.dataset.own === 'string') === own));
+    const t = own ? 'String' : '&str';
+    $('lfCode').innerHTML = code(['struct User {', '    active: bool,', `    username: ${t},`, `    email: ${t},`, '    sign_in_count: u64,', '}'], [2, 3]);
+    $('lfOut').innerHTML = own
+      ? '<div class="okbox">Compiles. Each <code>User</code> <b>owns</b> its data, and the data is valid for as long as the whole struct is. This is the deliberate choice in the book.</div>'
+      : '<div class="err">error[E0106]: missing lifetime specifier\n --> src/main.rs:3:15\n  |\n3 |     username: &str,\n  |               ^ expected named lifetime parameter\n  |\nhelp: consider introducing a named lifetime parameter\n  |\n1 ~ struct User<\'a> {\n2 |     active: bool,\n3 ~     username: &\'a str,</div><p>A struct can hold references, but then Rust needs <b>lifetimes</b> (Chapter 10) to be sure the borrowed data lives at least as long as the struct. For now, use owned types like <code>String</code>.</p>';
+  }
+  document.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { own = b.dataset.own === 'string'; draw(); });
+  draw();
+})();
+
+/* ===== 5. struct update lab ===== */
+(function () {
+  const F = [['active', 'false', false], ['username', 'String::from("new_name")', true], ['email', 'String::from("another@example.com")', true], ['sign_in_count', '2', false]];
+  const set = new Set(['email']);
+  function draw() {
+    const lines = ['let user2 = User {'];
+    F.forEach(([n, v]) => { if (set.has(n)) lines.push(`    ${n}: ${v},`); });
+    const all = set.size === 4;
+    if (!all) lines.push('    ..user1');
+    lines.push('};');
+    $('ulCode').innerHTML = code(lines);
+    const moved = F.filter(([n, , heap]) => !set.has(n) && heap).map(f => f[0]);
+    const copied = F.filter(([n, , heap]) => !set.has(n) && !heap).map(f => f[0]);
+    const row = (n, state, label) => `<tr class="${state}"><td>${n}</td><td>${label}</td></tr>`;
+    const u1 = F.map(([n, , heap]) => set.has(n) ? row(n, '', 'untouched') : heap ? row(n, 'moved', '<span class="ftag">moved to user2</span>') : row(n, 'copied', '<span class="ftag c">copied (still valid)</span>')).join('');
+    const u2 = F.map(([n]) => row(n, set.has(n) ? '' : (moved.includes(n) ? '' : 'copied'), set.has(n) ? 'new value written in the code' : 'taken from user1')).join('');
+    $('ulCards').innerHTML = `<div class="pair"><div class="var struct${moved.length ? ' partial' : ''}"><div class="vn">user1 <span class="ty">User</span>${moved.length ? '<span class="tagx">partly moved</span>' : ''}</div><table class="sfields">${u1}</table></div>
+      <div class="var struct"><div class="vn">user2 <span class="ty">User</span></div><table class="sfields">${u2}</table></div></div>`;
+    const uses = [['user1', moved.length === 0]].concat(F.map(([n, , heap]) => ['user1.' + n, !(heap && !set.has(n))]));
+    $('ulUse').innerHTML = '<h4>Can I still use...?</h4>' + uses.map(([e, ok]) => `<span class="pill ${ok ? 'y' : 'n'}" style="margin:2px">${e}: ${ok ? 'yes' : 'no'}</span>`).join(' ');
+    $('ulMsg').innerHTML = all ? 'Every field was written out, so nothing comes from <code>user1</code> and <code>..user1</code> is not needed.'
+      : moved.length ? `The update syntax <b>moves</b> ${moved.map(m => '<code>user1.' + m + '</code>').join(' and ')} (a <code>String</code> is not <code>Copy</code>), so <code>user1</code> can no longer be used as a whole. Fields that were not moved can still be used one by one.`
+        : 'Only <code>Copy</code> fields (<code>bool</code>, <code>u64</code>) were taken from <code>user1</code>. They were copied, not moved, so <code>user1</code> is still completely valid.';
+    document.querySelectorAll('#ulChecks input').forEach(c => { c.checked = set.has(c.value); });
+  }
+  $('ulChecks').innerHTML = F.map(([n]) => `<label style="margin-right:14px"><input type="checkbox" value="${n}"> set <code>${n}</code> explicitly</label>`).join('');
+  $('ulChecks').querySelectorAll('input').forEach(c => c.onchange = () => { c.checked ? set.add(c.value) : set.delete(c.value); draw(); });
+  draw();
+})();
+
+/* ===== 6. three versions of the rectangle program ===== */
+(function () {
+  let ver = 'struct', swapped = false;
+  const V = {
+    vars: { lines: ['fn main() {', '    let width1 = 30;', '    let height1 = 50;', '', '    println!("The area is {}.", area(width1, height1));', '}', '', 'fn area(width: u32, height: u32) -> u32 {', '    width * height', '}'], note: 'Two separate variables. Nothing in the code says <code>width1</code> and <code>height1</code> belong together, and <code>area</code> has two unrelated-looking parameters.' },
+    tuple: { lines: ['fn main() {', '    let rect1 = (30, 50);', '', '    println!("The area is {}.", area(rect1));', '}', '', 'fn area(dimensions: (u32, u32)) -> u32 {', '    dimensions.0 * dimensions.1', '}'], note: 'One argument now, but the parts have <b>no names</b>. You must remember <code>.0</code> is width and <code>.1</code> is height.' },
+    struct: { lines: ['struct Rectangle {', '    width: u32,', '    height: u32,', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '', '    println!("The area is {}.", area(&rect1));', '}', '', 'fn area(rectangle: &Rectangle) -> u32 {', '    rectangle.width * rectangle.height', '}'], note: 'The struct has a name for the whole (<code>Rectangle</code>) and names for the parts. The signature says exactly what we mean. We borrow with <code>&amp;</code> so <code>main</code> keeps ownership.' }
+  };
+  function draw() {
+    const w = Math.max(1, parseInt($('rcW').value, 10) || 1), h = Math.max(1, parseInt($('rcH').value, 10) || 1);
+    document.querySelectorAll('[data-rv]').forEach(b => b.classList.toggle('on', b.dataset.rv === ver));
+    $('rcCode').innerHTML = code(V[ver].lines);
+    $('rcNote').innerHTML = V[ver].note;
+    const sc = Math.min(3, 190 / Math.max(w, h, 1));
+    const dw = (swapped && ver === 'tuple') ? h : w, dh = (swapped && ver === 'tuple') ? w : h;
+    let labels = '';
+    if (ver === 'struct') labels = `<span class="lbl" style="left:${Math.max(2, dw * sc / 2 - 30)}px;top:-18px">width ${w}</span><span class="lbl" style="left:${dw * sc + 4}px;top:${dh * sc / 2 - 8}px">height ${h}</span>`;
+    else if (ver === 'tuple') labels = `<span class="lbl" style="left:${Math.max(2, dw * sc / 2 - 14)}px;top:-18px">.0 = ${swapped ? h : w}?</span><span class="lbl" style="left:${dw * sc + 4}px;top:${dh * sc / 2 - 8}px">.1 = ${swapped ? w : h}?</span>`;
+    else labels = `<span class="lbl" style="left:${Math.max(2, dw * sc / 2 - 30)}px;top:-18px">width1 = ${w}</span><span class="lbl" style="left:${dw * sc + 4}px;top:${dh * sc / 2 - 8}px">height1 = ${h}</span>`;
+    $('rcDraw').innerHTML = `<div class="rectd" style="top:30px;width:${dw * sc}px;height:${dh * sc}px">${labels}</div>`;
+    $('rcOut').innerHTML = `Area = ${w} x ${h} = <b>${w * h}</b> square pixels` + (ver === 'tuple' ? `<br><button class="btn sec" id="rcSwap">${swapped ? 'Undo the mix-up' : 'Mix up the order'}</button><span class="pic"> ${swapped ? 'The area is still the same, but the drawn shape is rotated, and nothing warns you.' : 'A mix-up would not change the area...'}</span>` : '');
+    if ($('rcSwap')) $('rcSwap').onclick = () => { swapped = !swapped; draw(); };
+  }
+  document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { ver = b.dataset.rv; swapped = false; draw(); });
+  ['rcW', 'rcH'].forEach(id => $(id).oninput = draw);
+  draw();
+})();
+
+/* ===== 7. printing structs ===== */
+(function () {
+  const DEF = ['struct Rectangle {', '    width: u32,', '    height: u32,', '}', ''];
+  const DEFD = ['#[derive(Debug)]'].concat(DEF);
+  const MAIN = (call) => ['fn main() {', '    let rect1 = Rectangle {', '        width: 30,', '        height: 50,', '    };', '', call, '}'];
+  let cur = 'disp';
+  const V = {
+    disp: { label: '{rect1}', code: () => DEF.concat(MAIN('    println!("rect1 is {rect1}");')), line: 'x', err: 'error[E0277]: `Rectangle` doesn\'t implement `std::fmt::Display`\n  |\nhelp: the trait `std::fmt::Display` is not implemented for `Rectangle`', why: 'The empty <code>{}</code> means <b>Display</b>: output for end users. Rust does not guess how a struct should look (commas? curly brackets? all fields?), so structs have no <code>Display</code>.', chips: true },
+    dbgno: { label: '{rect1:?} (no derive)', code: () => DEF.concat(MAIN('    println!("rect1 is {rect1:?}");')), err: 'error[E0277]: `Rectangle` doesn\'t implement `Debug`\n  |\n  = help: the trait `Debug` is not implemented for `Rectangle`\n  = note: add `#[derive(Debug)]` to `Rectangle` or manually `impl Debug for Rectangle`', why: '<code>:?</code> asks for the <b>Debug</b> format, meant for developers. Rust can print it, but you must <b>opt in</b>.' },
+    derive: { label: '+ #[derive(Debug)]', code: () => DEFD.concat(MAIN('    println!("rect1 is {rect1:?}");')), out: w => `rect1 is Rectangle { width: ${w[0]}, height: ${w[1]} }`, why: 'The attribute <code>#[derive(Debug)]</code> sits just before the struct. Now every field is printed.' },
+    pretty: { label: '{rect1:#?} (pretty)', code: () => DEFD.concat(MAIN('    println!("rect1 is {rect1:#?}");')), out: w => `rect1 is Rectangle {\n    width: ${w[0]},\n    height: ${w[1]},\n}`, why: '<code>{:#?}</code> spreads fields over several lines, easier to read for larger structs.' },
+    dbg: { label: 'dbg!', code: () => DEFD.concat(['fn main() {', '    let scale = 2;', '    let rect1 = Rectangle {', '        width: dbg!(30 * scale),', '        height: 50,', '    };', '', '    dbg!(&rect1);', '}']), out: () => '[src/main.rs:10:16] 30 * scale = 60\n[src/main.rs:14:5] &rect1 = Rectangle {\n    width: 60,\n    height: 50,\n}', why: '<code>dbg!</code> prints the file, line and value to <b>stderr</b>, then <b>returns ownership</b> of the value. Wrapping <code>30 * scale</code> does not change the field. We pass <code>&amp;rect1</code> so <code>dbg!</code> does not take <code>rect1</code> away.' }
+  };
+  function draw() {
+    const v = V[cur];
+    document.querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === cur));
+    const w = [parseInt($('pvW').value, 10) || 0, parseInt($('pvH').value, 10) || 0];
+    let src = v.code().map(l => l.replace('width: 30,', `width: ${w[0]},`).replace('height: 50,', `height: ${w[1]},`));
+    $('pvCode').innerHTML = code(src);
+    $('pvOut').innerHTML = v.err ? `<div class="err">${esc(v.err)}</div>` : `<div class="console">${esc(v.out(w))}</div>${cur === 'dbg' ? '<p class="pic">Goes to stderr, not stdout.</p>' : ''}`;
+    $('pvWhy').innerHTML = v.why;
+    $('pvChips').innerHTML = v.chips ? '<h4>Which Display format would you want?</h4><div class="chips2"><span>Rectangle(30, 50)</span><span>30 x 50</span><span>{30, 50}</span><span>width=30</span><span>30,50</span></div><p class="pic">Too many possibilities, so Rust makes you choose.</p>' : '';
+  }
+  document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { cur = b.dataset.pv; draw(); });
+  ['pvW', 'pvH'].forEach(id => $(id).oninput = draw);
+  $('pvBtns').innerHTML = Object.keys(V).map(k => `<button data-pv="${k}">${esc(V[k].label)}</button>`).join('');
+  $('pvBtns').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.pv; draw(); });
+  draw();
+})();
+
+/* ===== 8. function to method refactor ===== */
+(function () {
+  const S = (extra) => ['struct Rectangle { width: u32, height: u32 }', ''].concat(extra);
+  const steps = [
+    { lines: S(['fn area(rectangle: &Rectangle) -> u32 {', '    rectangle.width * rectangle.height', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '    println!("{}", area(&rect1));', '}']), hot: [2, 3, 4, 8], msg: 'Start: a plain <b>function</b> that takes a borrowed <code>Rectangle</code>. It only works for rectangles, so tie it to the type.' },
+    { lines: S(['impl Rectangle {', '    fn area(rectangle: &Rectangle) -> u32 {', '        rectangle.width * rectangle.height', '    }', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '    println!("{}", area(&rect1));', '}']), hot: [2, 6], msg: 'Step 1: move the function inside an <code>impl Rectangle</code> block. Everything in it is now <b>associated with the Rectangle type</b>.' },
+    { lines: S(['impl Rectangle {', '    fn area(&self) -> u32 {', '        rectangle.width * rectangle.height', '    }', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '    println!("{}", area(&rect1));', '}']), hot: [3], msg: 'Step 2: the first parameter becomes <code>&amp;self</code>. It is short for <code>self: &amp;Self</code>, where <code>Self</code> is an alias for <code>Rectangle</code>. The <code>&amp;</code> still means "borrow".' },
+    { lines: S(['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '    println!("{}", area(&rect1));', '}']), hot: [4], msg: 'Step 3: inside the body, use <code>self</code> instead of <code>rectangle</code>.' },
+    { lines: S(['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '}', '', 'fn main() {', '    let rect1 = Rectangle { width: 30, height: 50 };', '    println!("{}", rect1.area());', '}']), hot: [10], msg: 'Step 4: call it with <b>method syntax</b>: a dot after the instance, then the method name, parentheses and any arguments.' }
+  ];
+  makeStepper($('rfBtns'), steps.length, i => { $('rfCode').innerHTML = code(steps[i].lines, steps[i].hot); $('rfMsg').innerHTML = steps[i].msg; }).reset();
+})();
+
+/* ===== 9. field vs method with the same name ===== */
+(function () {
+  function draw() {
+    const w = Math.max(0, parseInt($('fmW').value, 10) || 0);
+    const pick = document.querySelector('[data-fv].on').dataset.fv;
+    $('fmCode2').innerHTML = code(['impl Rectangle {', '    fn width(&self) -> bool {', '        self.width > 0', '    }', '}', '', `let rect1 = Rectangle { width: ${w}, height: 50 };`, pick === 'field' ? 'let a = rect1.width;' : 'let a = rect1.width();'], [7]);
+    $('fmRes').innerHTML = pick === 'field'
+      ? `No parentheses: Rust reads the <b>field</b>. <code>a</code> = <b>${w}</b> (<span class="chip">u32</span>)`
+      : `With parentheses: Rust calls the <b>method</b>. <code>a</code> = <b>${w > 0}</b> (<span class="chip">bool</span>), because <code>${w} &gt; 0</code> is ${w > 0}`;
+  }
+  document.querySelectorAll('[data-fv]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-fv]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  $('fmW').oninput = draw; draw();
+})();
+
+/* ===== 10. automatic referencing ===== */
+(function () {
+  const M = {
+    ref: { sig: '&self', call: '(&object).something()', why: 'The method only <b>reads</b>, so Rust adds <code>&amp;</code>.' },
+    mut: { sig: '&mut self', call: '(&mut object).something()', why: 'The method <b>changes</b> the instance, so Rust adds <code>&amp;mut</code>.' },
+    own: { sig: 'self', call: 'object.something()', why: 'The method <b>consumes</b> the instance, so nothing is added: it is moved in.' }
+  };
+  let cur = 'ref';
+  function draw() {
+    const m = M[cur];
+    document.querySelectorAll('[data-ar]').forEach(b => b.classList.toggle('on', b.dataset.ar === cur));
+    $('arOut').innerHTML = `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl('object.something()')}</span></div></div><div style="text-align:center;font-size:28px;color:#c4401f">&darr; Rust knows the receiver is <code>${m.sig}</code></div><div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(m.call)}</span></div></div><div class="msgline">${m.why}</div>`;
+  }
+  document.querySelectorAll('[data-ar]').forEach(b => b.onclick = () => { cur = b.dataset.ar; draw(); });
+  draw();
+})();
+
+/* ===== 11. can_hold ===== */
+(function () {
+  const ids = ['chW', 'chH', 'chW2', 'chH2'];
+  function draw() {
+    const [a, b, c, d] = ids.map(i => Math.max(1, parseInt($(i).value, 10) || 1));
+    const sc = Math.min(4, 200 / Math.max(a, b, c, d));
+    const wide = c >= a, tall = d >= b;
+    const res = a > c && b > d;
+    $('chDraw').innerHTML = `<div class="rectd" style="left:14px;top:14px;width:${a * sc}px;height:${b * sc}px"><span class="lbl" style="left:4px;top:2px">self ${a} x ${b}</span></div><div class="rectd o" style="left:14px;top:14px;width:${c * sc}px;height:${d * sc}px"><span class="lbl" style="left:4px;bottom:2px;color:#e65100">other ${c} x ${d}</span></div>`;
+    $('chDraw').style.minHeight = (Math.max(b, d) * sc + 40) + 'px';
+    $('chOut').innerHTML = `<code>self.width &gt; other.width &amp;&amp; self.height &gt; other.height</code><br><code>${a} &gt; ${c}</code> is <b>${a > c}</b> &nbsp; and &nbsp; <code>${b} &gt; ${d}</code> is <b>${b > d}</b><br>Result: <span class="pill ${res ? 'y' : 'n'}">rect1.can_hold(&amp;rect2) = ${res}</span>` +
+      (!res ? `<p class="pic">${wide ? 'The other rectangle is not narrower.' : ''} ${tall ? 'The other rectangle is not shorter.' : ''} Both dimensions must be <b>strictly smaller</b>.</p>` : '');
+  }
+  ids.forEach(i => $(i).oninput = draw);
+  document.querySelectorAll('[data-chp]').forEach(btn => btn.onclick = () => { const [w, h] = btn.dataset.chp.split(',');  $('chW2').value = w; $('chH2').value = h; draw(); });
+  draw();
+})();
+
+/* ===== 12. associated function: square ===== */
+(function () {
+  function draw() {
+    const n = parseInt($('sqN').value, 10);
+    if (!(n >= 1)) { $('sqOut').innerHTML = '<div class="err">Type a whole number, 1 or more (u32).</div>'; return; }
+    const sc = Math.min(8, 140 / n);
+    $('sqOut').innerHTML = `<div class="code"><div class="ln"><span class="no"></span><span class="tx">${hl(`let sq = Rectangle::square(${n});`)}</span></div></div><div class="rectbox" style="min-height:${n * sc + 30}px"><div class="rectd" style="top:14px;width:${n * sc}px;height:${n * sc}px"></div></div><p>Result: <code>Rectangle { width: ${n}, height: ${n} }</code>. Called with <code>::</code> on the <b>type</b>, because there is no instance yet.</p>`;
+  }
+  $('sqN').oninput = draw; draw();
+})();
+
+classify('assocQuiz', [
+  { c: 'String::from("hi")', a: 'assoc', why: 'No <code>self</code> parameter: an associated function that is <b>not</b> a method. Called with <code>::</code>.' },
+  { c: 'rect1.area()', a: 'method', why: 'First parameter is <code>&self</code> and it is called on an instance with a dot: a <b>method</b>.' },
+  { c: 'Rectangle::square(3)', a: 'assoc', why: '<code>square</code> takes <code>size</code>, not <code>self</code>. Often used as a constructor.' },
+  { c: 'rect1.can_hold(&rect2)', a: 'method', why: 'A method with an extra parameter after <code>self</code>.' }
+], [['method', 'Method', 'green'], ['assoc', 'Associated function (not a method)', 'sec']], 'assocScore');
+
+/* ===== 13. multiple impl blocks ===== */
+(function () {
+  let multi = false;
+  const one = ['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '', '    fn can_hold(&self, other: &Rectangle) -> bool {', '        self.width > other.width && self.height > other.height', '    }', '}'];
+  const two = ['impl Rectangle {', '    fn area(&self) -> u32 {', '        self.width * self.height', '    }', '}', '', 'impl Rectangle {', '    fn can_hold(&self, other: &Rectangle) -> bool {', '        self.width > other.width && self.height > other.height', '    }', '}'];
+  function draw() {
+    document.querySelectorAll('[data-mi]').forEach(b => b.classList.toggle('on', (b.dataset.mi === 'two') === multi));
+    $('miCode').innerHTML = code(multi ? two : one);
+    $('miMsg').innerHTML = multi ? 'Listing 5-16: one <code>impl</code> block per method. Valid, and it behaves <b>exactly the same</b>. There is no reason to split them here, but Chapter 10 (generics and traits) shows when it helps.' : 'Listing 5-15: both methods together in one <code>impl</code> block, so all the things you can do with a <code>Rectangle</code> are in one place.';
+  }
+  document.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { multi = b.dataset.mi === 'two'; draw(); });
+  draw();
+})();
+
+/* ===== quiz ===== */
+classify('finalQuiz', [
+  { c: 'let user1 = User { active: true, username: String::from("a"), email: String::from("b"), sign_in_count: 1 };\nuser1.email = String::from("c");', a: 'err', why: '<code>user1</code> is not <code>mut</code>. The whole instance must be mutable to change a field.' },
+  { c: 'let mut user1 = User { /* ... */ };\nuser1.email = String::from("c");', a: 'ok', why: 'The whole instance is mutable, so a single field can change.' },
+  { c: 'let user2 = User { email: String::from("c"), ..user1 };\nprintln!("{}", user1.username);', a: 'err', why: '<code>username</code> was a <code>String</code> taken from <code>user1</code>: it moved to <code>user2</code>.' },
+  { c: 'let user2 = User { email: String::from("c"), ..user1 };\nprintln!("{}", user1.email);', a: 'ok', why: '<code>user1.email</code> was replaced in <code>user2</code>, so it was not moved. Using one field is fine.' },
+  { c: 'let user2 = User {\n    email: String::from("c"),\n    username: String::from("d"),\n    ..user1\n};\nprintln!("{}", user1.username);', a: 'ok', why: 'Only <code>Copy</code> fields came from <code>user1</code>, so nothing was moved.' },
+  { c: 'struct Color(i32, i32, i32);\nstruct Point(i32, i32, i32);\nfn paint(c: Color) {}\nlet origin = Point(0, 0, 0);\npaint(origin);', a: 'err', why: 'Each struct is its own type, even with identical fields.' },
+  { c: 'struct User {\n    username: &str,\n}', a: 'err', why: 'A reference in a struct needs a lifetime specifier (E0106). Use <code>String</code> for now.' },
+  { c: '#[derive(Debug)]\nstruct Rectangle { width: u32, height: u32 }\nprintln!("{rect1}");', a: 'err', why: '<code>{}</code> needs <code>Display</code>. <code>derive(Debug)</code> only enables <code>{:?}</code>.' },
+  { c: '#[derive(Debug)]\nstruct Rectangle { width: u32, height: u32 }\nprintln!("{rect1:?}");', a: 'ok', why: 'Debug is derived, so <code>:?</code> works.' },
+  { c: 'let sq = Rectangle::square(3);', a: 'ok', why: 'An associated function without <code>self</code> is called with <code>::</code> on the type.' },
+  { c: 'let sq = rect1.square(3);', a: 'err', why: '<code>square</code> has no <code>self</code>, so it is not a method and cannot be called with a dot.' },
+  { c: 'let a = rect1.area;', a: 'err', why: 'Without parentheses Rust looks for a <b>field</b> named <code>area</code>. There is none: <code>area</code> is a method, so write <code>rect1.area()</code>.' }
+], [['ok', 'Compiles', 'green'], ['err', 'Error', 'sec']], 'finalScore');
+
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>
