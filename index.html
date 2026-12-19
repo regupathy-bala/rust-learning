@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Book Chapter 4: Ownership, Visual Guide</title>
+<style>
+:root { --rust:#c4401f; --ink:#2b2b2b; --bg:#fbf5ec; --line:#e6d9c6; --ok:#2e7d32; --bad:#c62828; --blue:#1565c0; --code:#1f2430; --amber:#f9a825; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+header { background:var(--rust); color:#fff; padding:22px 18px 16px; text-align:center; }
+header h1 { margin:0 0 4px; font-size:28px; }
+header p { margin:2px 0; }
+header a { color:#ffe0b2; }
+nav { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--rust); display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; }
+nav button { font:inherit; font-weight:600; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:20px; padding:4px 14px; cursor:pointer; }
+nav button.on { background:var(--rust); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:18px 14px 70px; }
+.panel[hidden] { display:none; }
+h2 { color:var(--rust); margin:6px 0 4px; font-size:28px; }
+h3 { margin:0 0 6px; font-size:20px; }
+h4 { margin:0 0 6px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#777; }
+.lead { font-size:18px; margin:4px 0 16px; }
+.card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 18px; box-shadow:0 3px 0 var(--line); overflow-x:auto; }
+.card p { margin:4px 0 10px; }
+.remember { background:#fff3e0; border-left:6px solid var(--rust); border-radius:8px; padding:8px 14px; margin:10px 0 0; }
+.two { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start; }
+.two.even { grid-template-columns:1fr 1fr; }
+.three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.two > *, .three > * { min-width:0; }
+@media (max-width:760px){ .two, .two.even { grid-template-columns:1fr; } table { display:block; overflow-x:auto; max-width:100%; } }
+code, .code, .console, .err, pre { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; }
+p code, li code, td code, h3 code { background:#f1e7d8; padding:1px 6px; border-radius:5px; }
+.code { background:var(--code); color:#e6e6e6; border-radius:10px; padding:8px 0; overflow-x:auto; }
+.code .ln { display:flex; padding:0 12px 0 0; }
+.code .ln.on { background:rgba(249,168,37,.28); box-shadow:inset 4px 0 0 var(--amber); }
+.code .no { width:34px; text-align:right; padding-right:10px; color:#6b7280; user-select:none; flex:none; }
+.code .tx { white-space:pre; }
+.kw { color:#ff7b72; } .ty { color:#79c0ff; } .st { color:#a5d6a7; } .cm { color:#8b949e; font-style:italic; } .nu { color:#ffb86c; } .mac { color:#d2a8ff; }
+.console { background:#101418; color:#7ee787; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; }
+.err { background:#fff1f0; color:#8b1a10; border:2px solid #f5a199; border-radius:10px; padding:8px 12px; white-space:pre-wrap; margin-top:8px; overflow-x:auto; }
+.okbox { background:#e8f5e9; border:2px solid #81c784; border-radius:10px; padding:8px 12px; margin-top:8px; }
+.btn { font:inherit; font-weight:700; color:#fff; background:var(--rust); border:none; border-radius:22px; padding:6px 16px; margin:4px 4px 4px 0; cursor:pointer; box-shadow:0 3px 0 #8d2d14; }
+.btn:active { transform:translateY(3px); box-shadow:none; }
+.btn.sec { background:#8d6e63; box-shadow:0 3px 0 #5d4037; }
+.btn.green { background:#2e7d32; box-shadow:0 3px 0 #1b5e20; }
+.btn:disabled { background:#bbb; box-shadow:0 3px 0 #888; cursor:default; }
+.seg { display:inline-flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.seg button { font:600 13px ui-monospace,Menlo,monospace; border:2px solid var(--rust); background:#fff; color:var(--rust); border-radius:10px; padding:4px 10px; cursor:pointer; }
+.seg button.on { background:var(--rust); color:#fff; }
+input[type=text], input[type=number] { font:inherit; padding:4px 8px; border:2px solid #c9b79c; border-radius:8px; background:#fffdf7; }
+.chip { display:inline-block; font:600 12px ui-monospace,Menlo,monospace; color:#0b4a8b; background:#e3f2fd; border:1px solid #90caf9; padding:0 7px; border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+th { background:#fff3e0; }
+.msgline { min-height:46px; background:#e3f2fd; border:2px solid #90caf9; border-radius:10px; padding:6px 12px; margin:10px 0 4px; }
+.banner { background:#fff3e0; border:2px dashed var(--rust); border-radius:10px; padding:4px 12px; margin:0 0 8px; font-weight:600; }
+.banner.bad { background:#ffebee; border-color:#c62828; color:#8b1a10; }
+.counter { color:#777; font-size:14px; margin-left:8px; }
+.pic { font-size:13px; color:#555; }
+.map { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.map .card { cursor:pointer; margin:0; }
+.map .card:hover { border-color:var(--rust); }
+.rule { display:flex; gap:12px; align-items:center; border:3px solid var(--rust); border-radius:14px; padding:8px 14px; margin:8px 0; background:#fff3e0; font-size:17px; }
+.rule b.n { width:34px; height:34px; border-radius:50%; background:var(--rust); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+.shake { animation:shake .4s; }
+.new { animation:pop .35s; }
+
+/* ---------- memory picture ---------- */
+.mem { position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px 56px; padding:4px; min-height:230px; align-items:start; }
+.mem svg.arrows { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5; }
+.col { border:3px solid #1565c0; border-radius:12px; padding:6px 8px 10px; background:#e8f1fb; min-height:200px; }
+.col.heap { border-color:#6a1b9a; background:#f6eefa; }
+.col.rodata { border-color:#8d6e63; background:#fff8e1; }
+.col h4 { margin:0 0 6px; text-align:center; }
+.frames { display:flex; flex-direction:column-reverse; gap:8px; min-height:150px; justify-content:flex-start; }
+.frame { border:3px solid #1565c0; border-radius:10px; background:#fff; padding:4px 6px; }
+.fh { font:700 12px ui-monospace,monospace; color:#1565c0; margin-bottom:3px; }
+.fvars { display:flex; flex-direction:column-reverse; gap:7px; min-height:20px; }
+.var { border:2px solid #455a64; border-radius:8px; padding:3px 8px; background:#fffde7; position:relative; }
+.var .vn { font:700 13px ui-monospace,monospace; }
+.var .ty { font:600 11px ui-monospace,monospace; color:#0b4a8b; background:#e3f2fd; border-radius:4px; padding:0 4px; }
+.var .vv { font:700 22px ui-monospace,monospace; }
+.var table { width:auto; border-collapse:collapse; font:12px ui-monospace,monospace; }
+.var td { border:1px solid #cfd8dc; padding:1px 8px; }
+.var .rf { font:12px ui-monospace,monospace; }
+i.ptr { display:inline-block; width:12px; height:12px; border-radius:50%; background:#37474f; vertical-align:middle; }
+i.ptr[data-kind=shared] { background:#1565c0; } i.ptr[data-kind=mut] { background:#e65100; }
+i.ptr[data-kind=moved] { background:#9e9e9e; } i.ptr[data-kind=dangling] { background:#c62828; }
+.var.moved { opacity:.5; border-style:dashed; background:#eee; }
+.var.moved .vn { text-decoration:line-through; }
+.var.lent { box-shadow:0 0 0 3px #90caf9; } .var.lentmut { box-shadow:0 0 0 3px #ffab91; }
+.var.ghost { border-style:dashed; border-color:#c62828; background:#ffebee; color:#c62828; opacity:.8; }
+.tagx { position:absolute; right:4px; top:-10px; background:#ef6c00; color:#fff; font:700 10px system-ui; border-radius:8px; padding:0 6px; }
+.block { border:3px solid #6a1b9a; border-radius:8px; background:#fff; padding:4px 6px; margin-bottom:8px; }
+.bh { font:700 11px ui-monospace,monospace; color:#6a1b9a; margin-bottom:2px; }
+.bytes { display:flex; flex-wrap:wrap; }
+.bc { width:26px; text-align:center; border:1px solid #9e9e9e; margin-left:-1px; background:#e1bee7; }
+.bc b { display:block; font:700 15px ui-monospace,monospace; height:22px; line-height:22px; }
+.bc small { display:block; font:10px ui-monospace,monospace; color:#555; background:#f5f5f5; }
+.bc.empty { background:#fafafa; }
+.bc.hl { background:#ffd54f !important; outline:2px solid #f57f17; z-index:1; position:relative; }
+.bc.cur { background:#90caf9 !important; }
+.rodata .bc { background:#ffe0b2; } .rodata .block { border-color:#8d6e63; } .rodata .bh { color:#6d4c41; }
+.block.freed { border-color:#e57373; background:#ffebee; } .block.freed .bc { background:#ffcdd2; } .block.freed .bc b { text-decoration:line-through; color:#999; }
+.block.freed .bh { color:#c62828; }
+.block.double { border-color:#c62828; background:#ffcdd2; animation:shake .4s; } .block.double .bh { color:#c62828; }
+
+/* plates and heap grid */
+.plates { display:flex; flex-direction:column-reverse; gap:4px; min-height:160px; background:#e8f1fb; border:3px solid #1565c0; border-radius:10px; padding:6px; justify-content:flex-start; }
+.plate { background:#fff; border:3px solid #455a64; border-radius:30px; text-align:center; font:700 18px ui-monospace,monospace; padding:2px; cursor:pointer; }
+.plate.top { border-color:#2e7d32; background:#e8f5e9; }
+.hgrid { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; }
+.hc { height:34px; border:2px solid #bbb; border-radius:6px; text-align:center; font:700 12px ui-monospace,monospace; line-height:30px; background:#fff; }
+.hc.other { background:#cfd8dc; color:#78909c; } .hc.mine { background:#ce93d8; border-color:#6a1b9a; color:#4a148c; }
+.hc.scan { outline:3px solid #f9a825; }
+
+/* timeline */
+table.tl { width:auto; border-collapse:collapse; font:13px ui-monospace,monospace; }
+.tl td, .tl th { border:none; padding:0 8px; height:26px; vertical-align:middle; white-space:pre; }
+.tl th { background:none; font-size:12px; text-align:center; }
+.tl td.cd { background:#1f2430; color:#e6e6e6; }
+.tl tr.conf td.cd { background:#7f1d1d; }
+.tl td.bx { padding:0 10px; text-align:center; }
+.tl .bar { height:26px; margin:0 -10px; }
+.tl .bar.shared { background:#42a5f5; } .tl .bar.mut { background:#ef5350; }
+.tl td.mk { color:#c62828; font-weight:700; }
+
+/* slices and strings */
+.cellrow { display:flex; flex-wrap:wrap; gap:0; margin:6px 0; }
+.sc2 { text-align:center; min-width:34px; }
+.sc2 .b { border:2px solid #455a64; margin-left:-2px; padding:4px 0; font:700 18px ui-monospace,monospace; background:#fffde7; min-width:36px; }
+.sc2 .i { font:11px ui-monospace,monospace; color:#555; }
+.sc2.in .b { background:#a5d6a7; border-color:#2e7d32; }
+.sc2.cur .b { background:#90caf9; }
+.sc2.gone .b { background:#eee; color:#ccc; border-style:dashed; }
+.sc2.sp .b { color:#c62828; }
+.mark { font:700 12px ui-monospace,monospace; color:#c62828; height:16px; }
+.sq { border:2px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; }
+.sq pre { flex:1; min-width:200px; margin:0; background:#1f2430; color:#e6e6e6; padding:6px 10px; border-radius:6px; white-space:pre-wrap; }
+.sq.ok { background:#e8f5e9; border-color:#81c784; }
+.sq .m { flex-basis:100%; font-size:14px; } .sq .m.why { color:#2e7d32; } .sq .m.hint { color:var(--bad); }
+.pill { display:inline-block; border-radius:12px; padding:1px 10px; font-weight:700; font-size:13px; }
+.pill.y { background:#c8e6c9; color:#1b5e20; } .pill.n { background:#ffcdd2; color:#8b1a10; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Book, Chapter 4: Understanding Ownership</h1>
+  <p>See memory move. Every example is from the book: step through it and watch the stack, the heap and the arrows.</p>
+  <p><a href="https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html" target="_blank" rel="noopener">Read the original chapter</a></p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- ======================= OVERVIEW ======================= -->
+<section id="p-map" class="panel">
+  <h2>The big picture</h2>
+  <p class="lead">Ownership is Rust's most unique feature. It keeps memory safe <b>without a garbage collector</b> and <b>without slowing your program down</b>. The compiler checks a few rules, and if you break one, the program does not compile.</p>
+
+  <div class="card">
+    <h3>Three ways to manage memory</h3>
+    <div class="three">
+      <div><h4>Garbage collector</h4><p>A janitor sweeps up memory nobody uses while the program runs. Easy for you, but it costs run-time work.</p></div>
+      <div><h4>By hand (C-style)</h4><p>You allocate and free yourself. Forget: memory leaks. Free too early: broken variable. Free twice: a bug. Exactly one allocate must pair with exactly one free.</p></div>
+      <div><h4>Ownership (Rust)</h4><p>Memory is freed automatically when its owner leaves scope. Rules are checked <b>at compile time</b>, so there is <b>no run-time cost</b>.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>The three ownership rules</h3>
+    <div class="rule"><b class="n">1</b><span>Each value in Rust has an <b>owner</b>.</span></div>
+    <div class="rule"><b class="n">2</b><span>There can only be <b>one owner at a time</b>.</span></div>
+    <div class="rule"><b class="n">3</b><span>When the owner goes <b>out of scope</b>, the value is <b>dropped</b>.</span></div>
+    <h3 style="margin-top:14px">The two rules of references</h3>
+    <div class="rule"><b class="n">A</b><span>At any time: <b>either one mutable reference</b> <b>or</b> any number of immutable references.</span></div>
+    <div class="rule"><b class="n">B</b><span>References must <b>always be valid</b> (never dangling).</span></div>
+  </div>
+
+  <div class="map">
+    <div class="card" data-tab-go="sh"><h3>Stack &amp; Heap</h3><p>Plates versus restaurant tables: two kinds of memory.</p></div>
+    <div class="card" data-tab-go="own"><h3>Ownership</h3><p>Scope, <code>drop</code>, and why a String is special.</p></div>
+    <div class="card" data-tab-go="mcc"><h3>Move, Clone, Copy</h3><p>What <code>let b = a;</code> really does.</p></div>
+    <div class="card" data-tab-go="fns"><h3>Functions</h3><p>Passing and returning ownership.</p></div>
+    <div class="card" data-tab-go="bor"><h3>Borrowing</h3><p>References, <code>&amp;mut</code>, and dangling pointers.</p></div>
+    <div class="card" data-tab-go="sl"><h3>Slices</h3><p>A window onto part of a collection.</p></div>
+    <div class="card" data-tab-go="quiz"><h3>Quiz</h3><p>Will it compile? Test yourself.</p></div>
+  </div>
+</section>
+
+<!-- ======================= STACK & HEAP ======================= -->
+<section id="p-sh" class="panel" hidden>
+  <h2>The Stack and the Heap</h2>
+  <p class="lead">Both are memory your program uses while running, but they work differently. Most of ownership exists to manage <b>heap</b> data.</p>
+
+  <div class="card">
+    <h3>1. The stack: a pile of plates</h3>
+    <p>Last in, first out. Everything on it must have a <b>known, fixed size</b>. Try to pull out a plate from the middle.</p>
+    <div class="two even">
+      <div><div class="plates" id="plates"></div></div>
+      <div>
+        <label>Value <input type="number" id="stVal" value="42" style="width:90px"></label><br>
+        <button class="btn" id="stPush">Push</button><button class="btn sec" id="stPop">Pop</button>
+        <div class="counter" id="stCount"></div>
+        <div class="msgline" id="stMsg">Click a plate, or push and pop.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. The heap: a restaurant with tables</h3>
+    <p>You say how much room you need. The allocator <b>searches</b> for a big-enough empty spot, marks it as used, and gives you a <b>pointer</b> (the address). The pointer has a fixed size, so it can live on the stack. Grey squares are already used by someone else.</p>
+    <div class="hgrid" id="hgrid"></div>
+    <div style="margin-top:8px">
+      <button class="btn" data-alloc="2">Allocate 2</button><button class="btn" data-alloc="3">Allocate 3</button><button class="btn" data-alloc="4">Allocate 4</button><button class="btn" data-alloc="5">Allocate 5</button><button class="btn sec" id="hReset">Reset</button>
+    </div>
+    <div class="msgline" id="hMsg">Press an Allocate button.</div>
+    <div id="hlist"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Stack versus heap</h3>
+    <table>
+      <tr><th></th><th>Stack</th><th>Heap</th></tr>
+      <tr><td>Organisation</td><td>Orderly, last in first out</td><td>Less organised: the allocator finds gaps</td></tr>
+      <tr><td>Size of data</td><td>Known and fixed at compile time</td><td>Unknown, or may change</td></tr>
+      <tr><td>Adding data</td><td>Fast: always the top</td><td>Slower: must find a spot and do bookkeeping</td></tr>
+      <tr><td>Reading data</td><td>Fast and close together</td><td>Slower: follow a pointer</td></tr>
+      <tr><td>Analogy</td><td>Stack of plates</td><td>Being led to a table at a restaurant</td></tr>
+    </table>
+    <p>When you call a function, its arguments and local variables are pushed on the stack as a <b>frame</b>. When it ends, the frame is popped.</p>
+  </div>
+
+  <div class="card">
+    <h3>4. A <code>String</code> lives in both places</h3>
+    <div id="sc-anatomy"></div>
+    <div class="remember"><b>Remember:</b> keeping track of who uses which heap data, avoiding duplicates, and cleaning up unused data are exactly the problems ownership solves.</div>
+  </div>
+</section>
+
+<!-- ======================= OWNERSHIP ======================= -->
+<section id="p-own" class="panel" hidden>
+  <h2>Ownership, Scope and <code>drop</code></h2>
+  <p class="lead">A variable is valid from where it is declared until the end of its scope. When the <b>owner</b> leaves scope, Rust cleans up automatically.</p>
+
+  <div class="card">
+    <h3>1. Where does the text live?</h3>
+    <p>A string literal is baked into the program file. A <code>String</code> uses the heap, so it can grow.</p>
+    <div id="sc-where"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Scope and <code>drop</code> (Listing 4-1 with a <code>String</code>)</h3>
+    <div id="sc-scope"></div>
+    <div class="remember"><b>Remember:</b> in C++ this pattern is called RAII (Resource Acquisition Is Initialization). Rust calls <code>drop</code> for you at the closing curly bracket.</div>
+  </div>
+
+  <div class="card">
+    <h3>3. A <code>String</code> can grow</h3>
+    <div id="sc-grow"></div>
+  </div>
+</section>
+
+<!-- ======================= MOVE CLONE COPY ======================= -->
+<section id="p-mcc" class="panel" hidden>
+  <h2>Move, Clone and Copy</h2>
+  <p class="lead">What happens when two variables want the same data? It depends on the type.</p>
+
+  <div class="card">
+    <h3>1. Move: <code>let s2 = s1;</code></h3>
+    <p>Pick a variant, then press Next. The dashed grey arrow is a pointer that is no longer valid.</p>
+    <div id="sc-move"></div>
+    <div class="remember"><b>Remember:</b> a <i>shallow copy</i> that also <b>invalidates</b> the first variable is called a <b>move</b>. Rust never silently makes expensive deep copies.</div>
+  </div>
+
+  <div class="card">
+    <h3>2. Assigning a new value drops the old one</h3>
+    <div id="sc-reassign"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Clone: an explicit deep copy</h3>
+    <div id="sc-clone"></div>
+    <div class="remember"><b>Remember:</b> when you see <code>.clone()</code>, expect that something possibly expensive is happening.</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Copy: stack-only data is simply copied</h3>
+    <div id="sc-copy"></div>
+    <h4 style="margin-top:14px">Copy or Move? Decide for each type.</h4>
+    <div id="copyQuiz"></div>
+    <div class="msgline" id="copyScore"></div>
+    <p class="pic">Rule of thumb from the book: any group of simple scalar values can be <code>Copy</code>. Nothing that requires allocation, or is some form of resource, can be.</p>
+  </div>
+</section>
+
+<!-- ======================= FUNCTIONS ======================= -->
+<section id="p-fns" class="panel" hidden>
+  <h2>Ownership and Functions</h2>
+  <p class="lead">Passing a value to a function works like assignment: it either <b>moves</b> or <b>copies</b>. Returning a value can move ownership back out.</p>
+
+  <div class="card">
+    <h3>1. Passing into a function (Listing 4-3)</h3>
+    <div id="sc-fn"></div>
+  </div>
+  <div class="card">
+    <h3>2. Returning values (Listing 4-4)</h3>
+    <div id="sc-ret"></div>
+  </div>
+  <div class="card">
+    <h3>3. The tedious way: give it back in a tuple (Listing 4-5)</h3>
+    <p>This works, but passing everything in and out is a lot of ceremony. Rust has a better answer: <b>references</b>.</p>
+    <div id="sc-tuple"></div>
+  </div>
+</section>
+
+<!-- ======================= BORROWING ======================= -->
+<section id="p-bor" class="panel" hidden>
+  <h2>References and Borrowing</h2>
+  <p class="lead">A <b>reference</b> lets you use a value <b>without owning it</b>, like borrowing a book. When you are done, you give it back. You never owned it.</p>
+
+  <div class="card">
+    <h3>1. Borrowing with <code>&amp;</code></h3>
+    <p>The blue arrow is a reference. It points at the variable <code>s1</code>, which in turn owns the heap data.</p>
+    <div id="sc-ref"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Changing something you borrowed</h3>
+    <p>References are immutable by default, just like variables. Use <code>&amp;mut</code> (orange arrow) to allow changes.</p>
+    <div id="sc-mut"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. The borrowing rules, as lifelines</h3>
+    <p><b>One writer or many readers</b>, never both at once. Many people can read a page together. But if someone is editing it, nobody else may read or edit. This prevents <b>data races</b>, which need three things at once: two or more pointers to the same data, at least one writing, and no synchronisation. Rust refuses to compile that.</p>
+    <div id="tlBorrow"></div>
+    <div class="remember"><b>Remember:</b> a reference's scope runs from where it is created to its <b>last use</b>, not to the end of the block.</div>
+  </div>
+
+  <div class="card">
+    <h3>4. Dangling references</h3>
+    <p>A dangling reference points at memory that has been freed. Rust's compiler guarantees it can never happen.</p>
+    <div id="sc-dangle"></div>
+  </div>
+</section>
+
+<!-- ======================= SLICES ======================= -->
+<section id="p-sl" class="panel" hidden>
+  <h2>The Slice Type</h2>
+  <p class="lead">A <b>slice</b> is a reference to a <b>contiguous part</b> of a collection: a pointer to the first element plus a length. It does not own anything.</p>
+
+  <div class="card">
+    <h3>1. The problem: an index that goes stale (Listing 4-8)</h3>
+    <div class="two even"><div id="ixCode"></div><div><div id="ixCells"></div></div></div>
+    <div class="msgline" id="ixMsg"></div>
+    <div id="ixBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Make your own slice</h3>
+    <p>The range <code>[start..end]</code> includes <code>start</code> and stops <b>before</b> <code>end</code>. Try a bad range such as 0..12.</p>
+    <div class="seg"><button data-sk="str">String</button><button data-sk="arr">Array</button></div>
+    <div><code id="slSrc"></code></div>
+    <label>start <input type="number" id="slA" style="width:70px"></label>
+    <label>end <input type="number" id="slB" style="width:70px"></label>
+    <div id="slMem" style="margin-top:8px"></div>
+    <div id="slOut"></div>
+    <p class="pic">String slice indexes are byte positions and must fall on valid UTF-8 character boundaries. This demo uses ASCII only (more in Chapter 8).</p>
+  </div>
+
+  <div class="card">
+    <h3>3. <code>first_word</code> returning a slice</h3>
+    <p>Type your own text and watch the loop look for a space.</p>
+    <input type="text" id="fwText" value="hello world" size="22"> <button class="btn" id="fwGo">Load</button> <span id="fwErr" style="color:#c62828"></span>
+    <div class="two even" style="margin-top:8px"><div id="fwCode"></div><div id="fwCells"></div></div>
+    <div class="msgline" id="fwMsg"></div>
+    <div id="fwBtns"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Slices make the stale-index bug a compile error</h3>
+    <div id="tlSlice"></div>
+  </div>
+
+  <div class="card">
+    <h3>5. String literals are slices</h3>
+    <p><code>let s = "Hello, world!";</code> has type <code>&amp;str</code>: a slice pointing into the program file. That is why literals are immutable: <code>&amp;str</code> is an immutable reference.</p>
+    <h3 style="margin-top:14px">6. Take <code>&amp;str</code>, not <code>&amp;String</code></h3>
+    <div class="seg"><button data-sig="str">fn first_word(s: &amp;str)</button><button data-sig="string">fn first_word(s: &amp;String)</button></div>
+    <div id="sigTable"></div>
+    <div class="msgline" id="sigNote"></div>
+  </div>
+
+  <div class="card">
+    <h3>7. Other slices</h3>
+    <p>Arrays can be sliced too: <code>let slice = &amp;a[1..3];</code> has type <code>&amp;[i32]</code> and holds <code>[2, 3]</code>. Switch the demo above to <b>Array</b> to try it. The same pointer-plus-length idea works for every collection.</p>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="p-quiz" class="panel" hidden>
+  <h2>Will it compile?</h2>
+  <p class="lead">Decide for each snippet. Think about who owns what, and who is borrowing.</p>
+  <div class="card">
+    <div id="finalQuiz"></div>
+    <div class="msgline" id="finalScore"></div>
+  </div>
+  <div class="remember"><b>Summary:</b> ownership, borrowing and slices ensure memory safety <b>at compile time</b>. Because the owner cleans up automatically, you do not write or debug extra code to free memory. Next in the book: Chapter 5, structs.</div>
+</section>
+
+</main>
+
+<script>
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(let|mut|const|fn|if|else|loop|while|for|in|break|continue|return|true|false)$/;
+const TY = /^(i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|bool|char|str|String)$/;
+function hl(src) {
+  return esc(src).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b([A-Za-z_][A-Za-z0-9_]*!?)|(\b\d[\d_.]*\b)/gmu, (m, c, s, ch, id, nu) => {
+    if (c) return `<span class="cm">${c}</span>`;
+    if (s || ch) return `<span class="st">${m}</span>`;
+    if (id) {
+      if (KW.test(id)) return `<span class="kw">${id}</span>`;
+      if (TY.test(id)) return `<span class="ty">${id}</span>`;
+      if (id.endsWith('!')) return `<span class="mac">${id}</span>`;
+      return id;
+    }
+    if (nu) return `<span class="nu">${m}</span>`;
+    return m;
+  });
+}
+function code(lines, active = []) {
+  return '<div class="code">' + lines.map((l, i) =>
+    `<div class="ln${active.includes(i) ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx">${hl(l) || '&nbsp;'}</span></div>`).join('') + '</div>';
+}
+
+/* ===== redraw registry (arrows need visible layout) ===== */
+const redrawers = [];
+const registerRedraw = f => redrawers.push(f);
+function redrawAll() { requestAnimationFrame(() => redrawers.forEach(f => f())); }
+window.addEventListener('resize', redrawAll);
+
+/* ===== tabs ===== */
+const TABS = [['map', 'Overview'], ['sh', 'Stack & Heap'], ['own', 'Ownership'], ['mcc', 'Move, Clone, Copy'], ['fns', 'Functions'], ['bor', 'Borrowing'], ['sl', 'Slices'], ['quiz', 'Quiz']];
+function showTab(id) {
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  redrawAll();
+}
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('tabs').onclick = e => { if (e.target.dataset.t) showTab(e.target.dataset.t); };
+document.querySelectorAll('[data-tab-go]').forEach(c => c.onclick = () => showTab(c.dataset.tabGo));
+
+/* ===== stepper: Back / Next / Start over / Auto-play ===== */
+function makeStepper(root, count, render) {
+  root.innerHTML = '<button class="btn sec" data-a="back">Back</button><button class="btn" data-a="next">Next</button><button class="btn sec" data-a="reset">Start over</button><button class="btn green" data-a="auto">Auto-play</button><span class="counter"></span>';
+  let i = 0, timer = null;
+  const b = a => root.querySelector(`[data-a=${a}]`);
+  function stop() { if (timer) { clearInterval(timer); timer = null; } b('auto').textContent = 'Auto-play'; }
+  function draw() {
+    b('back').disabled = i === 0;
+    b('next').disabled = i >= count - 1;
+    b('auto').disabled = i >= count - 1;
+    root.querySelector('.counter').textContent = `Step ${i + 1} of ${count}`;
+    root.style.display = count > 1 ? '' : 'none';
+    render(i);
+    if (i >= count - 1) stop();
+  }
+  b('next').onclick = () => { if (i < count - 1) { i++; draw(); } };
+  b('back').onclick = () => { stop(); if (i > 0) { i--; draw(); } };
+  b('reset').onclick = () => { stop(); i = 0; draw(); };
+  b('auto').onclick = () => {
+    if (timer) { stop(); return; }
+    b('auto').textContent = 'Pause';
+    timer = setInterval(() => { if (i < count - 1) { i++; draw(); } else stop(); }, 1700);
+  };
+  return { reset(n) { stop(); if (n !== undefined) count = n; i = 0; draw(); }, draw };
+}
+
+/* ===== arrows between pointers and what they point at ===== */
+let uidCounter = 0;
+const KINDCOL = { own: '#37474f', shared: '#1565c0', mut: '#e65100', moved: '#9e9e9e', dangling: '#c62828' };
+function drawArrows(mem) {
+  const svg = mem && mem.querySelector('svg.arrows');
+  if (!svg) return;
+  const box = mem.getBoundingClientRect();
+  if (!box.width) return;
+  const uid = 'm' + (svg.dataset.uid || (svg.dataset.uid = ++uidCounter));
+  let h = '<defs>' + Object.entries(KINDCOL).map(([k, c]) =>
+    `<marker id="${uid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  mem.querySelectorAll('[data-to]').forEach(src => {
+    const t = mem.querySelector('[id="' + src.dataset.to + '"]');
+    if (!t) return;
+    const a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - box.left, sy = a.top + a.height / 2 - box.top;
+    const kind = src.dataset.kind || 'own';
+    let d;
+    if (b.left > a.right + 6) {
+      const ex = b.left - box.left - 2, ey = b.top + b.height / 2 - box.top, dx = Math.max(30, (ex - sx) / 2);
+      d = `M${sx} ${sy} C${sx + dx} ${sy},${ex - dx} ${ey},${ex} ${ey}`;
+    } else if (Math.abs(b.top + b.height / 2 - (a.top + a.height / 2)) < 12 && b.right < a.left) {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top;
+      d = `M${sx} ${sy} L${ex} ${ey}`;
+    } else {
+      const ex = b.right - box.left + 2, ey = b.top + b.height / 2 - box.top, out = Math.max(sx, ex) + 38;
+      d = `M${sx} ${sy} C${out} ${sy},${out} ${ey},${ex} ${ey}`;
+    }
+    h += `<path d="${d}" fill="none" stroke="${KINDCOL[kind]}" stroke-width="2.5" ${kind === 'moved' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${uid}-${kind})"/>`;
+  });
+  svg.innerHTML = h;
+}
+
+/* ===== memory picture: stack + heap (+ program binary) ===== */
+const I = (n, v, st) => ({ k: 'int', n, v, st });
+const S = (n, p, len, cap, st) => ({ k: 'str', n, p, len, cap, st });
+const R = (n, to, mut, st, x) => Object.assign({ k: 'ref', n, to, mut, st }, x);
+const SL = (n, p, len, ty, st) => ({ k: 'slice', n, p, len, ty, st });
+const F = (name, ...vars) => ({ name, vars });
+const H = (id, text, cap, st) => ({ id, text, cap: cap || text.length, st });
+const stp = (line, msg, stack, heap, x) => Object.assign({ line, msg, stack, heap: heap || [] }, x || {});
+const MAIN = (...v) => [F('main', ...v)];
+
+function memHTML(st, cols, prev, ids) {
+  const nw = id => { ids.add(id); return prev && !prev.has(id) ? ' new' : ''; };
+  const TAGS = { moved: 'moved', lent: 'borrowed', lentmut: '&amp;mut lent' };
+  const varHTML = (fn, v) => {
+    const id = `v-${fn}.${v.n}`;
+    const cls = `var ${v.k}${v.st ? ' ' + v.st : ''}${nw(id)}`;
+    const tg = TAGS[v.st] ? `<span class="tagx">${TAGS[v.st]}</span>` : '';
+    if (v.k === 'int') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n}</div><div class="vv">${esc(v.v)}</div></div>`;
+    if (v.k === 'str') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">String</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="${v.st === 'moved' ? 'moved' : 'own'}" data-to="c-${v.p}:0"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr><tr><td>capacity</td><td>${v.cap}</td></tr></table></div>`;
+    if (v.k === 'ref') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${v.mut ? '&amp;mut String' : '&amp;String'}</span></div><div class="rf">address of ${esc(v.to.split('.')[1])} <i class="ptr" data-kind="${v.dangling ? 'dangling' : v.mut ? 'mut' : 'shared'}" data-to="v-${v.to}"></i></div></div>`;
+    if (v.k === 'slice') return `<div class="${cls}" id="${id}">${tg}<div class="vn">${v.n} <span class="ty">${esc(v.ty)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-${v.p}"></i></td></tr><tr><td>len</td><td>${v.len}</td></tr></table></div>`;
+    return '';
+  };
+  const blockHTML = (b, label) => {
+    const id = 'b-' + b.id;
+    const cells = Array.from({ length: b.cap }, (_, i) => {
+      const has = i < b.text.length, ch = has ? (b.text[i] === ' ' ? '\u2423' : esc(b.text[i])) : '';
+      return `<div class="bc${has ? '' : ' empty'}" id="c-${b.id}:${i}"><b>${ch}</b><small>${i}</small></div>`;
+    }).join('');
+    const head = b.st === 'freed' ? `${b.id} - FREED by drop` : b.st === 'double' ? `${b.id} - FREED TWICE!` : `${b.id} - ${label}`;
+    return `<div class="block ${b.st || ''}${nw(id)}" id="${id}"><div class="bh">${head}</div><div class="bytes">${cells}</div></div>`;
+  };
+  let h = '<svg class="arrows"></svg>';
+  if (cols.includes('stack')) {
+    const frames = st.stack.map(f => `<div class="frame${nw('f-' + f.name)}" id="f-${f.name}"><div class="fh">${esc(f.name)}${f.name === 'main' ? '' : '()'}</div><div class="fvars">${f.vars.map(v => varHTML(f.name, v)).join('') || '<span class="pic">(nothing yet)</span>'}</div></div>`).join('');
+    const ghosts = (st.ghosts || []).map(g => `<div class="var ghost" id="v-${g.id}"><div class="vn">${esc(g.label)}</div></div>`).join('');
+    h += `<div class="col stack"><h4>Stack</h4><div class="frames">${frames}${ghosts}</div></div>`;
+  }
+  if (cols.includes('heap')) h += `<div class="col heap"><h4>Heap</h4>${st.heap.map(b => blockHTML(b, 'heap memory')).join('') || '<span class="pic">(empty)</span>'}</div>`;
+  if (cols.includes('rodata')) h += `<div class="col rodata"><h4>Program file (read-only)</h4>${(st.lit || []).map(b => blockHTML(b, 'baked into the program')).join('')}</div>`;
+  return `<div class="mem">${h}</div>`;
+}
+
+/* ===== Scene: code on the left, memory on the right, step through ===== */
+function Scene(mountId, def) {
+  const root = $(mountId);
+  const vs = def.variants || { main: def };
+  const keys = Object.keys(vs);
+  let cur = keys[0], prev = null;
+  root.innerHTML = (keys.length > 1 ? '<div class="seg"></div>' : '') +
+    '<div class="banner"></div><div class="two"><div class="sc-code"></div><div class="sc-stage"></div></div><div class="msgline"></div><div class="sc-out"></div><div class="sc-err"></div><div class="sc-btns"></div>';
+  const seg = root.querySelector('.seg'), codeEl = root.querySelector('.sc-code'), stageEl = root.querySelector('.sc-stage'),
+    msgEl = root.querySelector('.msgline'), outEl = root.querySelector('.sc-out'), errEl = root.querySelector('.sc-err'), banner = root.querySelector('.banner');
+  function render(i) {
+    const v = vs[cur], st = v.steps[i];
+    codeEl.innerHTML = code(v.code, [st.line]);
+    const ids = new Set();
+    stageEl.innerHTML = memHTML(st, v.cols || ['stack', 'heap'], prev, ids);
+    prev = ids;
+    msgEl.innerHTML = st.msg;
+    outEl.innerHTML = st.out && st.out.length ? `<div class="console">${esc(st.out.join('\n'))}</div>` : '';
+    errEl.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '';
+    requestAnimationFrame(() => drawArrows(stageEl.querySelector('.mem')));
+  }
+  const stepper = makeStepper(root.querySelector('.sc-btns'), vs[cur].steps.length, render);
+  function setVariant(k) {
+    cur = k; prev = null;
+    banner.className = 'banner' + (vs[k].whatif ? ' bad' : '');
+    banner.innerHTML = vs[k].banner || '';
+    banner.style.display = vs[k].banner ? '' : 'none';
+    if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    stepper.reset(vs[k].steps.length);
+  }
+  if (seg) {
+    seg.innerHTML = keys.map(k => `<button data-k="${k}">${esc(vs[k].label)}</button>`).join('');
+    seg.onclick = e => { if (e.target.dataset.k) setVariant(e.target.dataset.k); };
+  }
+  registerRedraw(() => drawArrows(stageEl.querySelector('.mem')));
+  setVariant(cur);
+}
+
+/* ===== quiz helper: classify snippets with two buttons ===== */
+function classify(mountId, items, choices, scoreId) {
+  const root = $(mountId), done = new Set();
+  root.innerHTML = items.map((it, i) => `<div class="sq" data-i="${i}"><pre>${hl(it.c)}</pre>${choices.map(c => `<button class="btn ${c[2] || ''}" data-a="${c[0]}">${c[1]}</button>`).join('')}<div class="m"></div></div>`).join('');
+  const score = () => { $(scoreId).innerHTML = `Correct: <b>${done.size} / ${items.length}</b>${done.size === items.length ? ' - well done!' : ''}`; };
+  root.querySelectorAll('.sq').forEach(el => {
+    const it = items[+el.dataset.i];
+    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const m = el.querySelector('.m');
+      if (b.dataset.a === it.a) {
+        el.classList.add('ok'); done.add(+el.dataset.i);
+        m.className = 'm why'; m.innerHTML = it.why;
+        el.querySelectorAll('button').forEach(x => x.disabled = true); score();
+      } else {
+        m.className = 'm hint'; m.textContent = it.hint || 'Not quite. Think again.';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      }
+    });
+  });
+  score();
+}
+
+/* ===== Scenes: every example comes from the book ===== */
+
+/* String anatomy (static picture) */
+Scene('sc-anatomy', { code: ['let s = String::from("hello");'], steps: [
+  stp(0, 'A <code>String</code> is really <b>two parts</b>. On the <b>stack</b>: a small fixed-size card with a pointer, a length and a capacity. On the <b>heap</b>: the actual text. The arrow is the pointer you must follow to reach the text. <b>Length</b> = bytes used now; <b>capacity</b> = bytes received from the allocator.',
+    MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')])
+] });
+
+/* 1. Where does text live? */
+Scene('sc-where', { variants: {
+  lit: { label: 'let s = "hello";', code: ['let s = "hello";'], cols: ['stack', 'rodata'], steps: [
+    stp(0, 'Before the line runs. The text "hello" is already baked into the program file, because the compiler knew it when it compiled.', MAIN(), [], { lit: [H('l1', 'hello')] }),
+    stp(0, '<code>s</code> is a <b>slice</b>: a pointer plus a length, pointing into the program file. Fast, but the text cannot change (immutable).', MAIN(SL('s', 'l1:0', 5, '&str')), [], { lit: [H('l1', 'hello')] })
+  ] },
+  str: { label: 'let s = String::from("hello");', code: ['let s = String::from("hello");'], cols: ['stack', 'heap'], steps: [
+    stp(0, 'Before the line runs. A <code>String</code> can grow, so its text cannot be baked into the program.', MAIN()),
+    stp(0, '<code>String::from</code> asks the allocator for room on the <b>heap</b> and copies "hello" there. The stack keeps pointer, length and capacity.', MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')])
+  ] }
+} });
+
+/* 2. Scope and drop */
+Scene('sc-scope', { code: ['{                                   // s is not valid here', '    let s = String::from("hello"); // s is valid from this point', '    // do stuff with s', '}                                   // scope over: s is dropped'], steps: [
+  stp(0, 'A new scope begins. <code>s</code> is not valid yet because it has not been declared.', MAIN()),
+  stp(1, '<code>s</code> comes into scope and is valid from here. It <b>owns</b> the heap memory.', MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')]),
+  stp(2, 'While <code>s</code> is in scope we can use it freely.', MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')]),
+  stp(3, 'The closing <code>}</code> ends the scope. Rust automatically calls <b><code>drop</code></b>, which hands the memory back to the allocator.', MAIN(), [H('h1', 'hello', 5, 'freed')])
+] });
+
+/* 3. push_str grows the String */
+Scene('sc-grow', { code: ['let mut s = String::from("hello");', 's.push_str(", world!");', 'println!("{s}");'], steps: [
+  stp(0, 'A mutable String with 5 bytes of text and room for exactly 5.', MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')]),
+  stp(1, '", world!" does not fit, so the String asks for a bigger heap block, copies the text over and returns the old block. (The allocator may sometimes extend in place; the idea is the same.) <code>s</code> now points to the new block and length and capacity change.',
+    MAIN(S('s', 'h2', 13, 13)), [H('h1', 'hello', 5, 'freed'), H('h2', 'hello, world!')]),
+  stp(2, 'Prints the whole text.', MAIN(S('s', 'h2', 13, 13)), [H('h1', 'hello', 5, 'freed'), H('h2', 'hello, world!')], { out: ['hello, world!'] })
+] });
+
+/* 4. Move */
+const m1 = MAIN(S('s1', 'h1', 5, 5)), hh = [H('h1', 'hello')];
+const E0382 = 'error[E0382]: borrow of moved value: `s1`\n --> src/main.rs:5:16\n  |\n2 |     let s1 = String::from("hello");\n  |         -- move occurs because `s1` has type `String`, which does not implement the `Copy` trait\n3 |     let s2 = s1;\n  |              -- value moved here\n4 |\n5 |     println!("{s1}, world!");\n  |                ^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s2 = s1.clone();\n  |                ++++++++';
+Scene('sc-move', { variants: {
+  ok: { label: 'A move (compiles)', code: ['let s1 = String::from("hello");', 'let s2 = s1;', 'println!("{s2}, world!");', '// end of scope'], steps: [
+    stp(0, '<code>s1</code> owns the heap data.', m1, hh),
+    stp(1, 'This is a <b>move</b>. Only the pointer, length and capacity on the stack are copied. The heap data is <b>not</b> copied. Then <code>s1</code> is invalidated, so there is still only one owner.', MAIN(S('s1', 'h1', 5, 5, 'moved'), S('s2', 'h1', 5, 5)), hh),
+    stp(2, 'Use <code>s2</code>. That is fine.', MAIN(S('s1', 'h1', 5, 5, 'moved'), S('s2', 'h1', 5, 5)), hh, { out: ['hello, world!'] }),
+    stp(3, 'Scope ends. <code>s2</code>, the only owner, drops the heap data exactly once. <code>s1</code> was moved, so it does nothing.', MAIN(), [H('h1', 'hello', 5, 'freed')])
+  ] },
+  err: { label: 'Use s1 after the move (error)', code: ['let s1 = String::from("hello");', 'let s2 = s1;', 'println!("{s1}, world!");'], steps: [
+    stp(0, '<code>s1</code> owns the heap data.', m1, hh),
+    stp(1, 'Move: <code>s1</code> is no longer valid.', MAIN(S('s1', 'h1', 5, 5, 'moved'), S('s2', 'h1', 5, 5)), hh),
+    stp(2, 'Using <code>s1</code> now is a <b>compile-time error</b>. Rust protects you from using the invalidated variable.', MAIN(S('s1', 'h1', 5, 5, 'moved'), S('s2', 'h1', 5, 5)), hh, { err: E0382 })
+  ] },
+  whatif: { label: 'Why? A double free (imaginary)', whatif: true, banner: 'Imaginary! Rust does NOT do this. It shows what would go wrong if both variables stayed valid.', code: ['let s1 = String::from("hello");', 'let s2 = s1;   // pretend s1 stays valid', '// end of scope: s2 is dropped...', '// ...and then s1 is dropped'], steps: [
+    stp(0, '<code>s1</code> owns the heap data.', m1, hh),
+    stp(1, 'If both copies of the pointer were valid, two variables would think they own the same heap memory.', MAIN(S('s1', 'h1', 5, 5), S('s2', 'h1', 5, 5)), hh),
+    stp(2, '<code>s2</code> goes out of scope and frees the heap memory.', MAIN(S('s1', 'h1', 5, 5)), [H('h1', 'hello', 5, 'freed')]),
+    stp(3, '<code>s1</code> goes out of scope and frees the <b>same memory again</b>. That is a <b>double free</b>, a memory-safety bug that can corrupt memory and open security holes. Moves exist to prevent exactly this.', MAIN(), [H('h1', 'hello', 5, 'double')], { err: 'double free: the same memory was freed twice' })
+  ] }
+} });
+
+/* 5. Reassign */
+Scene('sc-reassign', { code: ['let mut s = String::from("hello");', 's = String::from("ahoy");', 'println!("{s}, world!");'], steps: [
+  stp(0, '<code>s</code> owns "hello".', MAIN(S('s', 'h1', 5, 5)), [H('h1', 'hello')]),
+  stp(1, 'Assigning a brand-new value: nothing refers to "hello" any more, so Rust calls <code>drop</code> and frees it <b>immediately</b>.', MAIN(S('s', 'h2', 4, 4)), [H('h1', 'hello', 5, 'freed'), H('h2', 'ahoy')]),
+  stp(2, 'Prints the new value.', MAIN(S('s', 'h2', 4, 4)), [H('h1', 'hello', 5, 'freed'), H('h2', 'ahoy')], { out: ['ahoy, world!'] })
+] });
+
+/* 6. Clone */
+Scene('sc-clone', { code: ['let s1 = String::from("hello");', 'let s2 = s1.clone();', 'println!("s1 = {s1}, s2 = {s2}");', '// end of scope'], steps: [
+  stp(0, '<code>s1</code> owns "hello".', m1, hh),
+  stp(1, '<code>clone</code> makes a <b>deep copy</b>: new heap memory and a copy of the text. Now there are two owners of two separate blocks, so both variables stay valid. It can be expensive, so Rust makes you write it out.',
+    MAIN(S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5)), [H('h1', 'hello'), H('h2', 'hello')]),
+  stp(2, 'Both are valid.', MAIN(S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5)), [H('h1', 'hello'), H('h2', 'hello')], { out: ['s1 = hello, s2 = hello'] }),
+  stp(3, 'Scope ends. Each owner drops its own block.', MAIN(), [H('h1', 'hello', 5, 'freed'), H('h2', 'hello', 5, 'freed')])
+] });
+
+/* 7. Copy */
+Scene('sc-copy', { code: ['let x = 5;', 'let y = x;', 'println!("x = {x}, y = {y}");'], cols: ['stack'], steps: [
+  stp(0, 'An integer lives entirely on the stack. No heap, so nothing to free.', MAIN(I('x', 5))),
+  stp(1, 'Integers implement the <b><code>Copy</code></b> trait, so the value is simply copied. <code>x</code> stays valid. Copying a fixed-size stack value is cheap, so there is no reason to invalidate <code>x</code>.', MAIN(I('x', 5), I('y', 5))),
+  stp(2, 'Both can be used.', MAIN(I('x', 5), I('y', 5)), [], { out: ['x = 5, y = 5'] })
+] });
+
+/* 8. Functions: takes_ownership / makes_copy */
+const FN3 = ['fn main() {', '    let s = String::from("hello");', '    takes_ownership(s);', '    let x = 5;', '    makes_copy(x);', '}', '', 'fn takes_ownership(some_string: String) {', '    println!("{some_string}");', '}', '', 'fn makes_copy(some_integer: i32) {', '    println!("{some_integer}");', '}'];
+Scene('sc-fn', { variants: {
+  ok: { label: 'Listing 4-3', code: FN3, steps: [
+    stp(1, '<code>s</code> comes into scope and owns the heap data.', MAIN(S('s', 'h1', 5, 5)), hh),
+    stp(2, 'Passing <code>s</code> to a function <b>moves</b> it, exactly like assignment. A new frame is pushed on the stack, and <code>main</code>\'s <code>s</code> is no longer valid.', [F('main', S('s', 'h1', 5, 5, 'moved')), F('takes_ownership', S('some_string', 'h1', 5, 5))], hh),
+    stp(8, 'The function owns the String now and can use it.', [F('main', S('s', 'h1', 5, 5, 'moved')), F('takes_ownership', S('some_string', 'h1', 5, 5))], hh, { out: ['hello'] }),
+    stp(9, 'The function ends: its frame is popped and <code>some_string</code> goes out of scope, so <code>drop</code> frees the heap memory.', [F('main', S('s', 'h1', 5, 5, 'moved'))], [H('h1', 'hello', 5, 'freed')], { out: ['hello'] }),
+    stp(3, '<code>x</code> comes into scope.', [F('main', S('s', 'h1', 5, 5, 'moved'), I('x', 5))], [H('h1', 'hello', 5, 'freed')], { out: ['hello'] }),
+    stp(4, 'An <code>i32</code> is <code>Copy</code>, so <code>x</code> is <b>copied</b> into the function. <code>x</code> stays valid in <code>main</code>.', [F('main', S('s', 'h1', 5, 5, 'moved'), I('x', 5)), F('makes_copy', I('some_integer', 5))], [H('h1', 'hello', 5, 'freed')], { out: ['hello'] }),
+    stp(12, 'Uses its own copy.', [F('main', S('s', 'h1', 5, 5, 'moved'), I('x', 5)), F('makes_copy', I('some_integer', 5))], [H('h1', 'hello', 5, 'freed')], { out: ['hello', '5'] }),
+    stp(13, 'The function ends and its frame is popped. Nothing special happens, because there was nothing to free.', [F('main', S('s', 'h1', 5, 5, 'moved'), I('x', 5))], [H('h1', 'hello', 5, 'freed')], { out: ['hello', '5'] }),
+    stp(5, 'End of <code>main</code>: <code>x</code> is popped, then <code>s</code>. Because <code>s</code> was moved, nothing is freed twice.', MAIN(), [H('h1', 'hello', 5, 'freed')], { out: ['hello', '5'] })
+  ] },
+  err: { label: 'Use s after the call (error)', code: ['fn main() {', '    let s = String::from("hello");', '    takes_ownership(s);', '    println!("{s}");', '}'], steps: [
+    stp(1, '<code>s</code> owns the String.', MAIN(S('s', 'h1', 5, 5)), hh),
+    stp(2, 'The call moves <code>s</code> into the function, which drops it when it ends. The heap memory is already gone.', MAIN(S('s', 'h1', 5, 5, 'moved')), [H('h1', 'hello', 5, 'freed')]),
+    stp(3, 'Using <code>s</code> now would use freed memory, so Rust refuses to compile.', MAIN(S('s', 'h1', 5, 5, 'moved')), [H('h1', 'hello', 5, 'freed')], { err: 'error[E0382]: borrow of moved value: `s`\n  |\n2 |     let s = String::from("hello");\n  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait\n3 |     takes_ownership(s);\n  |                     - value moved here\n4 |     println!("{s}");\n  |                ^ value borrowed here after move' })
+  ] }
+} });
+
+/* 9. Return values */
+const RV = ['fn main() {', '    let s1 = gives_ownership();', '    let s2 = String::from("hello");', '    let s3 = takes_and_gives_back(s2);', '}', '', 'fn gives_ownership() -> String {', '    let some_string = String::from("yours");', '    some_string', '}', '', 'fn takes_and_gives_back(a_string: String) -> String {', '    a_string', '}'];
+Scene('sc-ret', { code: RV, steps: [
+  stp(1, '<code>main</code> calls <code>gives_ownership</code>. A new frame is pushed.', [F('main'), F('gives_ownership')]),
+  stp(7, 'Inside, <code>some_string</code> owns new heap data.', [F('main'), F('gives_ownership', S('some_string', 'h1', 5, 5))], [H('h1', 'yours')]),
+  stp(8, 'The last expression is returned, so ownership <b>moves out</b> to the caller.', [F('main'), F('gives_ownership', S('some_string', 'h1', 5, 5, 'moved'))], [H('h1', 'yours')]),
+  stp(1, 'The frame is popped. The heap data is <b>not</b> dropped, because its ownership moved to <code>s1</code>.', MAIN(S('s1', 'h1', 5, 5)), [H('h1', 'yours')]),
+  stp(2, '<code>s2</code> owns a second String.', MAIN(S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5)), [H('h1', 'yours'), H('h2', 'hello')]),
+  stp(3, '<code>s2</code> is moved into the function.', [F('main', S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5, 'moved')), F('takes_and_gives_back', S('a_string', 'h2', 5, 5))], [H('h1', 'yours'), H('h2', 'hello')]),
+  stp(12, 'It hands the same String straight back.', [F('main', S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5, 'moved')), F('takes_and_gives_back', S('a_string', 'h2', 5, 5, 'moved'))], [H('h1', 'yours'), H('h2', 'hello')]),
+  stp(3, 'The frame is popped and <code>s3</code> becomes the owner.', MAIN(S('s1', 'h1', 5, 5), S('s2', 'h2', 5, 5, 'moved'), S('s3', 'h2', 5, 5)), [H('h1', 'yours'), H('h2', 'hello')]),
+  stp(4, 'End of <code>main</code>: <code>s3</code> drops its data, <code>s2</code> does nothing (it was moved), <code>s1</code> drops its data.', MAIN(), [H('h1', 'yours', 5, 'freed'), H('h2', 'hello', 5, 'freed')])
+] });
+
+/* 10. The tedious tuple */
+const TU = ['fn main() {', '    let s1 = String::from("hello");', '    let (s2, len) = calculate_length(s1);', '    println!("The length of \'{s2}\' is {len}.");', '}', '', 'fn calculate_length(s: String) -> (String, usize) {', '    let length = s.len();', '    (s, length)', '}'];
+Scene('sc-tuple', { code: TU, steps: [
+  stp(1, '<code>s1</code> owns the String.', m1, hh),
+  stp(2, '<code>s1</code> is moved into the function.', [F('main', S('s1', 'h1', 5, 5, 'moved')), F('calculate_length', S('s', 'h1', 5, 5))], hh),
+  stp(7, 'We measure the length.', [F('main', S('s1', 'h1', 5, 5, 'moved')), F('calculate_length', S('s', 'h1', 5, 5), I('length', 5))], hh),
+  stp(8, 'We must give the String <b>back</b> inside a tuple, or it would be dropped.', [F('main', S('s1', 'h1', 5, 5, 'moved')), F('calculate_length', S('s', 'h1', 5, 5, 'moved'), I('length', 5))], hh),
+  stp(3, 'The caller unpacks the tuple into <code>s2</code> and <code>len</code>.', MAIN(S('s1', 'h1', 5, 5, 'moved'), S('s2', 'h1', 5, 5), I('len', 5)), hh, { out: ["The length of 'hello' is 5."] })
+] });
+
+/* 11. References */
+const REF = ['fn main() {', '    let s1 = String::from("hello");', '    let len = calculate_length(&s1);', '    println!("The length of \'{s1}\' is {len}.");', '}', '', 'fn calculate_length(s: &String) -> usize {', '    s.len()', '}'];
+Scene('sc-ref', { code: REF, steps: [
+  stp(1, '<code>s1</code> owns the String.', m1, hh),
+  stp(2, '<code>&amp;s1</code> creates a <b>reference</b>: just the address of <code>s1</code>. This is called <b>borrowing</b>. <code>s1</code> keeps ownership.', [F('main', S('s1', 'h1', 5, 5, 'lent')), F('calculate_length', R('s', 'main.s1', false))], hh),
+  stp(7, '<code>s.len()</code> follows the reference to the String and reads the length.', [F('main', S('s1', 'h1', 5, 5, 'lent')), F('calculate_length', R('s', 'main.s1', false))], hh),
+  stp(8, 'The function ends. <code>s</code> goes out of scope, but because it does <b>not own</b> the String, nothing is dropped. No need to give anything back.', MAIN(S('s1', 'h1', 5, 5), I('len', 5)), hh),
+  stp(3, '<code>s1</code> is still ours and still valid.', MAIN(S('s1', 'h1', 5, 5), I('len', 5)), hh, { out: ["The length of 'hello' is 5."] }),
+  stp(4, 'End of <code>main</code>: <code>s1</code> drops the heap data.', MAIN(), [H('h1', 'hello', 5, 'freed')], { out: ["The length of 'hello' is 5."] })
+] });
+
+/* 12. Mutating through a reference */
+const CH = ['fn main() {', '    let s = String::from("hello");', '    change(&s);', '}', '', 'fn change(some_string: &String) {', '    some_string.push_str(", world");', '}'];
+const CHM = ['fn main() {', '    let mut s = String::from("hello");', '    change(&mut s);', '}', '', 'fn change(some_string: &mut String) {', '    some_string.push_str(", world");', '}'];
+Scene('sc-mut', { variants: {
+  shared: { label: '&String (Listing 4-6)', code: CH, steps: [
+    stp(1, '<code>s</code> owns the String.', MAIN(S('s', 'h1', 5, 5)), hh),
+    stp(2, 'A normal reference <code>&amp;s</code> is borrowed. Just like variables, references are <b>immutable by default</b>.', [F('main', S('s', 'h1', 5, 5, 'lent')), F('change', R('some_string', 'main.s', false))], hh),
+    stp(6, 'We try to change something we only borrowed read-only. Compile error.', [F('main', S('s', 'h1', 5, 5, 'lent')), F('change', R('some_string', 'main.s', false))], hh, { err: 'error[E0596]: cannot borrow `*some_string` as mutable, as it is behind a `&` reference\n --> src/main.rs:8:5\n  |\n8 |     some_string.push_str(", world");\n  |     ^^^^^^^^^^^ `some_string` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference\n  |\n7 | fn change(some_string: &mut String) {\n  |                         +++' })
+  ] },
+  mut: { label: '&mut String (works)', code: CHM, steps: [
+    stp(1, '<code>s</code> must be <code>mut</code> to be changed.', MAIN(S('s', 'h1', 5, 5)), hh),
+    stp(2, '<code>&amp;mut s</code> creates a <b>mutable reference</b>. While it exists, nobody else may touch <code>s</code>.', [F('main', S('s', 'h1', 5, 5, 'lentmut')), F('change', R('some_string', 'main.s', true))], hh),
+    stp(6, '<code>push_str</code> changes the borrowed String. It outgrows its block, so the memory moves to a bigger block.', [F('main', S('s', 'h2', 12, 12, 'lentmut')), F('change', R('some_string', 'main.s', true))], [H('h1', 'hello', 5, 'freed'), H('h2', 'hello, world')]),
+    stp(3, 'The borrow ends. <code>s</code> is still the owner and now holds "hello, world".', MAIN(S('s', 'h2', 12, 12)), [H('h1', 'hello', 5, 'freed'), H('h2', 'hello, world')])
+  ] }
+} });
+
+/* 13. Dangling references */
+Scene('sc-dangle', { variants: {
+  bad: { label: 'dangle() (error)', code: ['fn main() {', '    let reference_to_nothing = dangle();', '}', '', 'fn dangle() -> &String {', '    let s = String::from("hello");', '    &s', '}'], steps: [
+    stp(1, '<code>main</code> calls <code>dangle</code>.', [F('main'), F('dangle')]),
+    stp(5, '<code>s</code> is created <b>inside</b> <code>dangle</code>. It lives in this function\'s frame.', [F('main'), F('dangle', S('s', 'h1', 5, 5))], hh),
+    stp(6, 'We return <code>&amp;s</code>, a reference to <code>s</code>.', [F('main', R('reference_to_nothing', 'dangle.s', false)), F('dangle', S('s', 'h1', 5, 5))], hh),
+    stp(7, 'The function ends, so <code>s</code> is dropped and its memory freed. But the reference we returned still points at it: a <b>dangling reference</b>. Rust refuses to compile this.',
+      MAIN(R('reference_to_nothing', 'dangle.s', false, null, { dangling: true })), [H('h1', 'hello', 5, 'freed')],
+      { ghosts: [{ id: 'dangle.s', label: 's (gone)' }], err: 'error[E0106]: missing lifetime specifier\n --> src/main.rs:5:16\n  |\n5 | fn dangle() -> &String {\n  |                ^ expected named lifetime parameter\n  |\n  = help: this function\'s return type contains a borrowed value, but there is no value for it to be borrowed from' })
+  ] },
+  good: { label: 'no_dangle() (fixed)', code: ['fn main() {', '    let string = no_dangle();', '}', '', 'fn no_dangle() -> String {', '    let s = String::from("hello");', '    s', '}'], steps: [
+    stp(1, '<code>main</code> calls <code>no_dangle</code>.', [F('main'), F('no_dangle')]),
+    stp(5, '<code>s</code> is created inside the function.', [F('main'), F('no_dangle', S('s', 'h1', 5, 5))], hh),
+    stp(6, 'We return <code>s</code> itself, not a reference. Ownership <b>moves out</b>.', [F('main'), F('no_dangle', S('s', 'h1', 5, 5, 'moved'))], hh),
+    stp(1, 'Nothing is deallocated. <code>string</code> now owns the data. Safe.', MAIN(S('string', 'h1', 5, 5)), hh)
+  ] }
+} });
+
+/* ===== Stack of plates ===== */
+(function () {
+  let plates = [3, 7], pushes = 0, pops = 0;
+  const msg = $('stMsg');
+  function draw() {
+    $('plates').innerHTML = plates.map((v, i) => `<div class="plate${i === plates.length - 1 ? ' top' : ''}" data-i="${i}">${v}${i === plates.length - 1 ? ' &nbsp;(top)' : ''}</div>`).join('') || '<span class="pic" style="text-align:center">(empty)</span>';
+    $('stCount').textContent = `pushes: ${pushes}   pops: ${pops}`;
+    document.querySelectorAll('.plate').forEach(p => p.onclick = () => {
+      if (+p.dataset.i !== plates.length - 1) msg.textContent = 'You cannot pull a plate from the middle or bottom. Only the top one can be popped (last in, first out).';
+      else msg.textContent = 'That is the top plate. Press Pop to take it off.';
+    });
+  }
+  $('stPush').onclick = () => {
+    const v = parseInt($('stVal').value, 10);
+    if (Number.isNaN(v)) { msg.textContent = 'Type a whole number. Stack values need a known, fixed size.'; return; }
+    if (plates.length >= 8) { msg.textContent = 'This toy stack is full (8 plates).'; return; }
+    plates.push(v); pushes++; msg.textContent = `Pushed ${v} onto the top. Instant: the spot is always the top, nothing to search for.`; draw();
+  };
+  $('stPop').onclick = () => {
+    if (!plates.length) { msg.textContent = 'Nothing to pop.'; return; }
+    const v = plates.pop(); pops++; msg.textContent = `Popped ${v} off the top.`; draw();
+  };
+  draw();
+})();
+
+/* ===== Heap allocator (first fit) ===== */
+(function () {
+  const N = 24, others = new Set([1, 2, 6, 7, 8, 12, 13, 17, 18, 19]);
+  let allocs = [], next = 0, scan = [];
+  const used = i => others.has(i) || allocs.some(a => i >= a.start && i < a.start + a.size);
+  const addr = s => '0x' + (0x1000 + s * 8).toString(16);
+  function draw() {
+    $('hgrid').innerHTML = Array.from({ length: N }, (_, i) => {
+      const a = allocs.find(x => i >= x.start && i < x.start + x.size);
+      return `<div class="hc${others.has(i) ? ' other' : a ? ' mine' : ''}${scan.includes(i) ? ' scan' : ''}">${a ? a.name : others.has(i) ? 'x' : i}</div>`;
+    }).join('');
+    $('hlist').innerHTML = allocs.length
+      ? allocs.map(a => `<div class="sq"><b>${a.name}</b>: ${a.size} bytes at ${addr(a.start)} <span class="chip">pointer ${addr(a.start)} lives on the stack</span> <button class="btn sec" data-f="${a.name}">Free</button></div>`).join('')
+      : '<span class="pic">No allocations yet.</span>';
+    document.querySelectorAll('#hlist [data-f]').forEach(b => b.onclick = () => { allocs = allocs.filter(a => a.name !== b.dataset.f); scan = []; $('hMsg').textContent = `Freed ${b.dataset.f}. The spot can be reused.`; draw(); });
+  }
+  function alloc(size) {
+    let run = 0, looked = 0, found = -1; scan = [];
+    for (let i = 0; i < N; i++) {
+      looked++; scan.push(i);
+      if (used(i)) run = 0; else { run++; if (run === size) { found = i - size + 1; break; } }
+    }
+    if (found < 0) {
+      let free = 0; for (let i = 0; i < N; i++) if (!used(i)) free++;
+      $('hMsg').textContent = `No gap of ${size} in a row. The allocator looked at ${looked} spots and gave up, even though ${free} squares are free in total, because they are split into small gaps. Try a smaller size, or free something.`;
+      draw(); return;
+    }
+    const name = String.fromCharCode(65 + next++ % 26);
+    allocs.push({ name, start: found, size });
+    $('hMsg').textContent = `The allocator checked ${looked} spots to find a big-enough gap, marked it used, and returned a pointer (${addr(found)}). Compare with the stack, where the spot is always the top.`;
+    draw();
+  }
+  document.querySelectorAll('[data-alloc]').forEach(b => b.onclick = () => alloc(+b.dataset.alloc));
+  $('hReset').onclick = () => { allocs = []; scan = []; next = 0; $('hMsg').textContent = 'Reset.'; draw(); };
+  draw();
+})();
+
+/* ===== Copy or Move? ===== */
+classify('copyQuiz', [
+  { c: 'u32', a: 'copy', why: 'Integers are simple fixed-size stack values: <b>Copy</b>.' },
+  { c: 'bool', a: 'copy', why: '<code>bool</code> is <b>Copy</b>.' },
+  { c: 'f64', a: 'copy', why: 'Floating-point types are <b>Copy</b>.' },
+  { c: 'char', a: 'copy', why: '<code>char</code> is <b>Copy</b>.' },
+  { c: '(i32, i32)', a: 'copy', why: 'A tuple is <b>Copy</b> if every part is Copy.' },
+  { c: '(i32, String)', a: 'move', why: 'It contains a <code>String</code>, which needs heap allocation, so the tuple is <b>not</b> Copy: it moves.' },
+  { c: 'String', a: 'move', why: 'Anything that allocates or owns a resource cannot be Copy: assigning it <b>moves</b>.' }
+], [['copy', 'Copy', 'green'], ['move', 'Move', 'sec']], 'copyScore');
+
+/* ===== Borrow timeline ===== */
+function timeline(mountId, scenarios) {
+  const root = $(mountId);
+  let cur = 0;
+  root.innerHTML = '<div class="seg"></div><div class="tlbox"></div>';
+  const seg = root.querySelector('.seg'), box = root.querySelector('.tlbox');
+  seg.innerHTML = scenarios.map((s, i) => `<button data-i="${i}">${esc(s.label)}</button>`).join('');
+  seg.onclick = e => { if (e.target.dataset.i !== undefined) { cur = +e.target.dataset.i; draw(); } };
+  function draw() {
+    const sc = scenarios[cur];
+    seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    const live = (r, L) => L >= r.from && L <= r.to;
+    let anyConflict = false;
+    const rows = sc.lines.map((ln, L) => {
+      const liveRefs = sc.refs.filter(r => live(r, L));
+      const conflict = liveRefs.length >= 2 && liveRefs.some(r => r.kind === 'mut');
+      if (conflict) anyConflict = true;
+      return `<tr class="${conflict ? 'conf' : ''}"><td class="cd">${hl(ln) || ' '}</td>${sc.refs.map(r => `<td class="bx">${live(r, L) ? `<div class="bar ${r.kind}"></div>` : ''}</td>`).join('')}<td class="mk">${conflict ? 'conflict' : ''}</td></tr>`;
+    }).join('');
+    const head = `<tr><th></th>${sc.refs.map(r => `<th>${esc(r.n)}<br>${r.kind === 'mut' ? '<span style="color:#ef5350">&amp;mut</span>' : '<span style="color:#42a5f5">&amp;</span>'}</th>`).join('')}<th></th></tr>`;
+    box.innerHTML = `<div style="overflow-x:auto"><table class="tl">${head}${rows}</table></div>
+      <p class="pic">A bar shows how long each reference is <b>alive</b>: from where it is created to the last place it is used. <span style="color:#42a5f5">Blue</span> = shared (read-only). <span style="color:#ef5350">Red</span> = mutable.</p>
+      ${anyConflict ? `<div class="err">${esc(sc.err)}</div>` : `<div class="okbox"><b>Compiles.</b> ${sc.ok}</div>`}`;
+  }
+  draw();
+}
+timeline('tlBorrow', [
+  { label: 'Two &mut', lines: ['let mut s = String::from("hello");', '', 'let r1 = &mut s;', 'let r2 = &mut s;', '', 'println!("{r1}, {r2}");'],
+    refs: [{ n: 'r1', kind: 'mut', from: 2, to: 5 }, { n: 'r2', kind: 'mut', from: 3, to: 5 }],
+    err: 'error[E0499]: cannot borrow `s` as mutable more than once at a time\n  |\n4 |     let r1 = &mut s;\n  |              ------ first mutable borrow occurs here\n5 |     let r2 = &mut s;\n  |              ^^^^^^ second mutable borrow occurs here\n7 |     println!("{r1}, {r2}");\n  |                -- first borrow later used here' },
+  { label: '& and &mut together', lines: ['let mut s = String::from("hello");', 'let r1 = &s; // no problem', 'let r2 = &s; // no problem', 'let r3 = &mut s; // BIG PROBLEM', '', 'println!("{r1}, {r2}, and {r3}");'],
+    refs: [{ n: 'r1', kind: 'shared', from: 1, to: 5 }, { n: 'r2', kind: 'shared', from: 2, to: 5 }, { n: 'r3', kind: 'mut', from: 3, to: 5 }],
+    err: 'error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  |\n4 |     let r1 = &s; // no problem\n  |              -- immutable borrow occurs here\n6 |     let r3 = &mut s; // BIG PROBLEM\n  |              ^^^^^^ mutable borrow occurs here\n8 |     println!("{r1}, {r2}, and {r3}");\n  |                -- immutable borrow later used here' },
+  { label: 'Many & (fine)', lines: ['let mut s = String::from("hello");', 'let r1 = &s;', 'let r2 = &s;', 'println!("{r1} and {r2}");'],
+    refs: [{ n: 'r1', kind: 'shared', from: 1, to: 3 }, { n: 'r2', kind: 'shared', from: 2, to: 3 }], ok: 'Any number of read-only references may exist together. Nobody can change the data under them.' },
+  { label: 'Finish with &, then &mut', lines: ['let mut s = String::from("hello");', 'let r1 = &s; // no problem', 'let r2 = &s; // no problem', 'println!("{r1} and {r2}");', '// r1 and r2 are not used after this point', 'let r3 = &mut s; // no problem', 'println!("{r3}");'],
+    refs: [{ n: 'r1', kind: 'shared', from: 1, to: 3 }, { n: 'r2', kind: 'shared', from: 2, to: 3 }, { n: 'r3', kind: 'mut', from: 5, to: 6 }], ok: 'The bars never overlap. A reference lives only until its <b>last use</b>, so the compiler can see r1 and r2 are finished before r3 begins.' },
+  { label: 'Curly-bracket scope', lines: ['let mut s = String::from("hello");', '{', '    let r1 = &mut s;', '} // r1 goes out of scope here', 'let r2 = &mut s;'],
+    refs: [{ n: 'r1', kind: 'mut', from: 2, to: 3 }, { n: 'r2', kind: 'mut', from: 4, to: 4 }], ok: 'Several mutable references are allowed, just not <b>at the same time</b>.' }
+]);
+
+/* ===== Index bug (Listing 4-8) ===== */
+(function () {
+  const word = 'hello world';
+  const lines = ['let mut s = String::from("hello world");', 'let word = first_word(&s); // returns 5', 's.clear(); // empties the String', '// word is still 5. It is now meaningless!'];
+  const steps = [
+    { line: 0, text: 'The String holds "hello world" (11 bytes).', s: word, w: null, msg: '' },
+    { line: 1, text: '<code>first_word</code> returns the index <b>5</b>: the end of the first word. But 5 is just a plain number, not connected to <code>s</code> in any way.', s: word, w: 5, msg: '' },
+    { line: 2, text: '<code>s.clear()</code> empties the String. Nothing stops us: <code>word</code> has no link to <code>s</code>.', s: '', w: 5, msg: '' },
+    { line: 3, text: '<code>word</code> still says 5, but there is nothing at index 5 any more. The program compiles, and the bug only shows up later. Slices fix this.', s: '', w: 5, msg: 'word is now totally invalid' }
+  ];
+  const st = makeStepper($('ixBtns'), steps.length, i => {
+    const s = steps[i];
+    $('ixCode').innerHTML = code(lines, [s.line]);
+    $('ixCells').innerHTML = '<div class="cellrow">' + Array.from({ length: 11 }, (_, k) => {
+      const here = k < s.s.length;
+      return `<div class="sc2${here ? '' : ' gone'}${s.w === k ? ' cur' : ''}"><div class="mark">${s.w === k ? 'word = 5' : ''}</div><div class="b">${here ? (word[k] === ' ' ? '\u2423' : word[k]) : ''}</div><div class="i">${k}</div></div>`;
+    }).join('') + '</div>' + (s.msg ? `<div class="err">${s.msg}</div>` : '');
+    $('ixMsg').innerHTML = s.text;
+  });
+  st.reset();
+})();
+
+/* ===== Slice maker ===== */
+(function () {
+  const DATA = { str: { items: 'hello world'.split(''), type: '&str', name: 'world' }, arr: { items: [1, 2, 3, 4, 5], type: '&[i32]', name: 'slice' } };
+  let kind = 'str';
+  const el = id => $(id);
+  function render() {
+    const d = DATA[kind], items = d.items, n = items.length;
+    const a = parseInt(el('slA').value, 10), b = parseInt(el('slB').value, 10);
+    const base = kind === 'str' ? 's' : 'a';
+    document.querySelectorAll('[data-sk]').forEach(x => x.classList.toggle('on', x.dataset.sk === kind));
+    $('slSrc').innerHTML = kind === 'str' ? 'let s = String::from("hello world");' : 'let a = [1, 2, 3, 4, 5];';
+    if (Number.isNaN(a) || Number.isNaN(b) || a < 0 || b < 0) { $('slOut').innerHTML = '<div class="err">Type whole numbers (0 or more).</div>'; $('slMem').innerHTML = ''; return; }
+    const cells = items.map((v, i) => `<div class="sc2${i >= a && i < b && a <= b && b <= n ? ' in' : ''}${v === ' ' ? ' sp' : ''}" id="c-sm:${i}"><div class="b">${v === ' ' ? '\u2423' : v}</div><div class="i">${i}</div></div>`).join('');
+    const ok = a <= b && b <= n;
+    const forms = [];
+    if (ok) { forms.push(`&${base}[${a}..${b}]`); if (a === 0) forms.push(`&${base}[..${b}]`); if (b === n) forms.push(`&${base}[${a}..]`); if (a === 0 && b === n) forms.push(`&${base}[..]`); }
+    const sliceVals = ok ? items.slice(a, b) : [];
+    $('slMem').innerHTML = `<div class="mem" style="min-height:0;grid-template-columns:1fr"><svg class="arrows"></svg>
+      <div><h4>${kind === 'str' ? 'String data' : 'Array'} (the slice borrows part of this)</h4><div class="cellrow">${cells}</div></div>
+      ${ok ? `<div class="var slice" style="max-width:230px;margin-left:${Math.min(a, 8) * 4}px"><div class="vn">${d.name} <span class="ty">${esc(d.type)}</span></div><table><tr><td>ptr</td><td><i class="ptr" data-kind="shared" data-to="c-sm:${Math.min(a, n - 1)}"></i></td></tr><tr><td>len</td><td>${b - a}</td></tr></table></div>` : ''}</div>`;
+    if (!ok) {
+      $('slOut').innerHTML = `<div class="err">${a > b ? `panic: slice index starts at ${a} but ends at ${b} (the start must not be after the end)` : `panic: index ${b} is out of range for length ${n}`}\nRust stops the program instead of reading memory that is not there.</div>`;
+    } else {
+      $('slOut').innerHTML = `<div class="okbox">Slice = <b>${kind === 'str' ? '"' + sliceVals.join('') + '"' : '[' + sliceVals.join(', ') + ']'}</b> (pointer to index ${a}, length ${b - a}, type <span class="chip">${esc(d.type)}</span>)<br>Same slice, shorter spellings: ${forms.map(f => `<code>${f}</code>`).join(' &nbsp; ')}</div>`;
+    }
+    requestAnimationFrame(() => drawArrows($('slMem').querySelector('.mem')));
+  }
+  document.querySelectorAll('[data-sk]').forEach(x => x.onclick = () => { kind = x.dataset.sk; $('slA').value = kind === 'str' ? 6 : 1; $('slB').value = kind === 'str' ? 11 : 3; render(); });
+  ['slA', 'slB'].forEach(id => $(id).oninput = render);
+  registerRedraw(() => drawArrows($('slMem').querySelector('.mem')));
+  $('slA').value = 6; $('slB').value = 11; render();
+})();
+
+/* ===== first_word stepper ===== */
+(function () {
+  const lines = ['fn first_word(s: &str) -> &str {', '    let bytes = s.as_bytes();', '', '    for (i, &item) in bytes.iter().enumerate() {', "        if item == b' ' {", '            return &s[0..i];', '        }', '    }', '', '    &s[..]', '}'];
+  let st = null, text = 'hello world';
+  function build() {
+    const steps = [{ line: 1, i: -1, text: `<code>as_bytes</code> turns the text into a row of bytes we can check one by one.` }];
+    for (let i = 0; i < text.length; i++) {
+      const sp = text[i] === ' ';
+      steps.push({ line: 4, i, text: `i = ${i}, byte <b>${sp ? 'space' : "'" + esc(text[i]) + "'"}</b>. Is it a space? <b>${sp ? 'Yes!' : 'No.'}</b>` });
+      if (sp) { steps.push({ line: 5, i, res: [0, i], text: `Found the space at ${i}. Return the slice <code>&amp;s[0..${i}]</code>: ${i === 0 ? 'an empty slice' : 'pointer to byte 0, length ' + i}.` }); return steps; }
+    }
+    steps.push({ line: 9, i: -1, res: [0, text.length], text: `No space anywhere, so the whole string is one word. Return <code>&amp;s[..]</code>.` });
+    return steps;
+  }
+  let steps = build();
+  const stepper = makeStepper($('fwBtns'), steps.length, k => {
+    const s = steps[k];
+    $('fwCode').innerHTML = code(lines, [s.line]);
+    $('fwCells').innerHTML = '<div class="cellrow">' + text.split('').map((c, j) => `<div class="sc2${s.i === j ? ' cur' : ''}${s.res && j >= s.res[0] && j < s.res[1] ? ' in' : ''}${c === ' ' ? ' sp' : ''}"><div class="b">${c === ' ' ? '\u2423' : esc(c)}</div><div class="i">${j}</div></div>`).join('') + '</div>' +
+      (s.res ? `<div class="okbox">Result: <b>"${esc(text.slice(s.res[0], s.res[1]))}"</b> (a <span class="chip">&amp;str</span>: pointer + length ${s.res[1] - s.res[0]})</div>` : '');
+    $('fwMsg').innerHTML = s.text;
+  });
+  function load() {
+    const t = $('fwText').value;
+    if (!/^[\x20-\x7e]{1,16}$/.test(t)) { $('fwErr').textContent = 'Use 1 to 16 plain ASCII characters (the book assumes ASCII here).'; return; }
+    $('fwErr').textContent = ''; text = t; steps = build(); stepper.reset(steps.length);
+  }
+  $('fwGo').onclick = load;
+  stepper.reset();
+})();
+
+/* ===== &String vs &str parameter ===== */
+(function () {
+  let sig = 'str';
+  const calls = [
+    ['first_word(&my_string)', 'a reference to a String', true, true],
+    ['first_word(&my_string[0..6])', 'a slice of a String', false, true],
+    ['first_word(&my_string[..])', 'a whole slice of a String', false, true],
+    ['first_word(my_string_literal)', 'a string literal (already a &str)', false, true],
+    ['first_word(&my_string_literal[0..6])', 'a slice of a literal', false, true]
+  ];
+  function draw() {
+    document.querySelectorAll('[data-sig]').forEach(b => b.classList.toggle('on', b.dataset.sig === sig));
+    $('sigTable').innerHTML = `<table><tr><th>Call</th><th>You are passing</th><th>Works?</th></tr>${calls.map(c => {
+      const ok = sig === 'str' ? c[3] : c[2];
+      return `<tr><td><code>${esc(c[0])}</code></td><td>${c[1]}</td><td><span class="pill ${ok ? 'y' : 'n'}">${ok ? 'yes' : 'no'}</span></td></tr>`;
+    }).join('')}</table>`;
+    $('sigNote').innerHTML = sig === 'str'
+      ? 'With <code>s: &amp;str</code> every call works. <code>&amp;my_string</code> is converted automatically (deref coercion, Chapter 15). More general, nothing lost.'
+      : 'With <code>s: &amp;String</code> only a reference to a real <code>String</code> is accepted. Slices and literals are <code>&amp;str</code>, a different type.';
+  }
+  document.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => { sig = b.dataset.sig; draw(); });
+  draw();
+})();
+
+/* ===== Slice timeline (Listing: clear after first_word) ===== */
+timeline('tlSlice', [{
+  label: 'first_word + s.clear()',
+  lines: ['let mut s = String::from("hello world");', 'let word = first_word(&s);', 's.clear(); // error!', 'println!("the first word is: {word}");'],
+  refs: [{ n: 'word', kind: 'shared', from: 1, to: 3 }, { n: 's.clear()', kind: 'mut', from: 2, to: 2 }],
+  err: 'error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  |\n16 |     let word = first_word(&s);\n   |                           -- immutable borrow occurs here\n18 |     s.clear(); // error!\n   |     ^^^^^^^^^ mutable borrow occurs here\n20 |     println!("the first word is: {word}");\n   |                                   ---- immutable borrow later used here'
+}, {
+  label: 'Without the println',
+  lines: ['let mut s = String::from("hello world");', 'let word = first_word(&s);', 's.clear();'],
+  refs: [{ n: 'word', kind: 'shared', from: 1, to: 1 }, { n: 's.clear()', kind: 'mut', from: 2, to: 2 }],
+  ok: '<code>word</code> is never used after <code>s.clear()</code>, so its borrow already ended. Nothing can go stale.'
+}]);
+
+/* ===== Final quiz ===== */
+classify('finalQuiz', [
+  { c: 'let s1 = String::from("hi");\nlet s2 = s1;\nprintln!("{s1}");', a: 'err', why: 'Error E0382: <code>s1</code> was <b>moved</b> into <code>s2</code>.' },
+  { c: 'let x = 5;\nlet y = x;\nprintln!("{x} {y}");', a: 'ok', why: 'Integers are <code>Copy</code>, so <code>x</code> is still valid.' },
+  { c: 'let s1 = String::from("hi");\nlet s2 = s1.clone();\nprintln!("{s1} {s2}");', a: 'ok', why: '<code>clone</code> made a real second copy on the heap.' },
+  { c: 'let s = String::from("hi");\ntakes_ownership(s);\nprintln!("{s}");', a: 'err', why: 'Passing <code>s</code> to a function <b>moves</b> it, so it cannot be used afterwards.' },
+  { c: 'let s = String::from("hi");\nlet n = calculate_length(&s);\nprintln!("{s} {n}");', a: 'ok', why: 'Only a <b>borrow</b> was passed, so <code>s</code> keeps ownership.' },
+  { c: 'let mut s = String::from("hi");\nlet r1 = &mut s;\nlet r2 = &mut s;\nprintln!("{r1} {r2}");', a: 'err', why: 'Error E0499: two mutable borrows at the same time.' },
+  { c: 'let mut s = String::from("hi");\nlet r1 = &s;\nlet r2 = &s;\nprintln!("{r1} {r2}");', a: 'ok', why: 'Many read-only references together are fine.' },
+  { c: 'let mut s = String::from("hi");\nlet r1 = &s;\nlet r2 = &mut s;\nprintln!("{r1} {r2}");', a: 'err', why: 'Error E0502: a mutable borrow while a shared one is still in use.' },
+  { c: 'let mut s = String::from("hi");\nlet r1 = &s;\nprintln!("{r1}");\nlet r2 = &mut s;\nprintln!("{r2}");', a: 'ok', why: '<code>r1</code> is last used before <code>r2</code> is created, so the borrows do not overlap.' },
+  { c: 'fn dangle() -> &String {\n    let s = String::from("hi");\n    &s\n}', a: 'err', why: 'Error E0106: the reference would outlive <code>s</code>. Return <code>String</code> instead.' },
+  { c: 'let mut s = String::from("hello world");\nlet word = first_word(&s);\ns.clear();\nprintln!("{word}");', a: 'err', why: 'Error E0502: <code>word</code> borrows <code>s</code> and is used after <code>s.clear()</code> needs a mutable borrow.' }
+], [['ok', 'Compiles', 'green'], ['err', 'Error', 'sec']], 'finalScore');
+
+
+/* ---- start ---- */
+const start = location.hash.slice(1);
+showTab(TABS.some(([k]) => k === start) ? start : 'map');
+</script>
+</body>
+</html>
